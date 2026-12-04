@@ -21,6 +21,7 @@ def main():
     p.add_argument('--data-dir',type=Path,default=DATA);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--split',choices=['train','val','test'],default='test')
     p.add_argument('--limit',type=int,default=0)
+    p.add_argument('--tasks-file',type=Path,help='Explicit frozen task file, including training-only student rollouts')
     a=p.parse_args()
     if a.output.exists():raise FileExistsError('Evaluation already exists')
     a.output.parent.mkdir(parents=True,exist_ok=True)
@@ -44,7 +45,8 @@ def main():
         if message.get('tool_calls') and message.get('content'):
             return {'message':{},'protocol_error':'mixed_tool_request_and_final_text',**metadata}
         return {'message':message,**metadata}
-    rows=read(a.data_dir/f'tasks_{a.split}.jsonl')
+    task_file=a.tasks_file or a.data_dir/f'tasks_{a.split}.jsonl'
+    rows=read(task_file)
     if a.limit:rows=rows[:a.limit]
     records=[];started=time.monotonic();journal=a.output.with_suffix('.episodes.jsonl')
     for task in rows:
@@ -57,7 +59,7 @@ def main():
     for r in records:
         g=groups[r['family']];g['total']+=1;g['passed']+=int(r['passed']);g['actual_calls']+=len(r['calls'])
     report={'adapter_sha256':sha(Path(a.adapter)/'adapter_model.safetensors'),
-            'split':a.split,'task_file_sha256':sha(a.data_dir/f'tasks_{a.split}.jsonl'),
+            'split':a.split,'task_file_sha256':sha(task_file),
             'passed':sum(r['passed'] for r in records),'total':len(records),
             'by_family':dict(groups),'statuses':dict(Counter(r['status'] for r in records)),
             'actual_calls':sum(len(r['calls']) for r in records),

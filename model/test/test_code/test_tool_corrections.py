@@ -1,0 +1,43 @@
+import copy,json,unittest
+from model.distillation.tool_learning.environment import Environment
+from model.distillation.tool_learning.round3_data import make
+from model.distillation.tool_learning.rollout import run
+
+class CorrectionTests(unittest.TestCase):
+    def test_student_seed_is_reexecuted_and_cannot_forge_observations(self):
+        t=make('train','lookup',0);env=Environment(t)
+        import re
+        code=re.search(r'EQ-[a-f0-9]+',t['question']).group()
+        result=env.run('search',{'query':code})
+        def complete(messages,tools):
+            hit=json.loads(messages[-1]['content'])['hits'][0]
+            final={'status':'answerable','answer':hit['text'],'citations':[{'doc_id':hit['doc_id'],'locator':hit['locator'],'quote':hit['text']}]}
+            return {'message':{'content':json.dumps(final)},'stop_reason':'stop'}
+        r=run(t,complete,seed_calls=env.calls)
+        self.assertTrue(r['passed']);self.assertEqual(r['teacher_start_message_index'],4)
+        from model.distillation.tool_learning.round3_teacher import training_rows
+        rows=training_rows(t,r,'corrections')
+        self.assertEqual(len(rows),1)
+        self.assertTrue(rows[0]['supervise_last_assistant'])
+        self.assertEqual(len(rows[0]['messages']),5)
+        fake=copy.deepcopy(env.calls);fake[0]['result']['hits'][0]['text']='编造资料'
+        with self.assertRaises(ValueError):run(t,complete,seed_calls=fake)
+
+    def test_time_gold_follows_randomized_position_and_requested_year(self):
+        for split in ['train','val','test']:
+            for i in range(10):
+                t=make(split,'time',i);id,loc=t['required_evidence'][0]
+                d=next(d for d in t['documents'] if d['doc_id']==id)
+                self.assertEqual(d['segments'][int(loc.split(':')[1])-1],t['expected_clauses'][0])
+                import re
+                year=re.search(r'在(\d{4})年',t['expected_clauses'][0]).group(1)
+                self.assertIn(year,t['question'])
+
+    def test_fresh_splits_do_not_share_document_ids(self):
+        from model.distillation.tool_learning.environment import FAMILIES
+        sets=[]
+        for split in ['train','val','test']:
+            sets.append({d['doc_id'] for f in FAMILIES for i in range(3) for d in make(split,f,i)['documents']})
+        self.assertFalse(sets[0]&sets[1]);self.assertFalse(sets[0]&sets[2]);self.assertFalse(sets[1]&sets[2])
+
+if __name__=='__main__':unittest.main()

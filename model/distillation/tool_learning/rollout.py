@@ -5,9 +5,18 @@ import time
 from .environment import Environment, SYSTEM, TOOLS, canonical
 from .scoring import validate
 
-def run(task, complete, *, max_rounds=10, max_calls=12):
+def run(task, complete, *, max_rounds=10, max_calls=12, seed_calls=()):
     env = Environment(task)
     messages = [{'role':'system','content':SYSTEM}, {'role':'user','content':task['question']}]
+    for index,call in enumerate(seed_calls):
+        result=env.run(call['name'],call['arguments'])
+        if canonical(result)!=canonical(call['result']):
+            raise ValueError('Seed observation differs from actual environment execution')
+        id=f'seed_{index}'
+        messages.append({'role':'assistant','content':'','reasoning_content':'','tool_calls':[{'id':id,'type':'function',
+                         'function':{'name':call['name'],'arguments':canonical(call['arguments'])}}]})
+        messages.append({'role':'tool','tool_call_id':id,'content':canonical(result)})
+    teacher_start=len(messages)
     turns, final, status = [], None, 'round_budget_exhausted'
     started = time.monotonic()
     for _ in range(max_rounds):
@@ -61,4 +70,5 @@ def run(task, complete, *, max_rounds=10, max_calls=12):
             'passed':status=='finished' and check['passed'],'status':status,'validation':check,
             'messages':[{k:v for k,v in m.items() if k!='reasoning_content'} for m in messages],
             'calls':env.calls,'turns':turns,
+            'seed_call_count':len(seed_calls),'teacher_start_message_index':teacher_start,
             'rounds':len(turns),'seconds':round(time.monotonic()-started,3)}
