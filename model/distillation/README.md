@@ -228,7 +228,8 @@ TRAINPILOT_GPU_UUID=已核对空闲的GPU_UUID bash model/distillation/run_round
 
 2026-12-04 按项目所有者要求固定模型为
 [student-distill-r2-20261204](../releases/student-distill-r2-20261204/README.md)。
-仓库保存版本清单，GitHub Release 发布经过路径脱敏的 adapter／tokenizer 附件；权重字节不变。
+仓库保存版本清单；按项目所有者决定，adapter／tokenizer 附件仅保存在本机与训练服务器，不公开发布。
+本地附件经过路径脱敏，权重字节不变。
 附件不含项目 Full SFT 底座，清单固定底座来源及全部导出分片 SHA256。
 `python -m model.distillation.freeze_release` 可从本机原始产物重建固定副本与附件。
 

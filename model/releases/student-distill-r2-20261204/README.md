@@ -7,15 +7,16 @@
 - 主要无语义编号合成测试：195/200；旧业务 JSON：100/105；历史首轮测试：49/54。
 - 相比首轮蒸馏，历史 54 题仍有 3 条新退化；本版没有自主工具学习验收，也未部署到日常网页。
 
-权重附件位于 [同名 GitHub Release](https://github.com/CHT-1026/TrainPilot/releases/tag/student-distill-r2-20261204)。
-附件含 adapter 和配套 tokenizer；[manifest.json](manifest.json) 固定附件、权重及底座分片哈希。
+按项目所有者决定，**权重仅保存在本机与训练服务器，不公开上传 GitHub Release**。
+仓库只保存代码、实验记录与 [manifest.json](manifest.json)，清单固定本地附件、权重及底座分片哈希。
+本地归档含 adapter 和配套 tokenizer。
 adapter 配置中的原机器绝对路径已改为相对路径，权重字节保持不变。
 
 **附件不含项目 Full SFT 底座**。必须使用来源 checkpoint SHA256 为
 `22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0`
 的底座导出，不能用官方原始 Qwen 权重替代。
 
-下载后先核对附件 SHA256，再解压；逐项核对 `adapter/` 文件与 manifest。
+从项目所有者取得归档后先核对 SHA256，再解压；逐项核对 `adapter/` 文件与 manifest。
 加载方法是显式加载匹配的底座，再执行 `PeftModel.from_pretrained(base, adapter_path)`。
 本机固定副本在 `runs/frozen/student-distill-r2-20261204/adapter/`，原训练断点和优化器仍保留。
 
