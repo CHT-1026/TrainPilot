@@ -34,11 +34,16 @@ def training_rows(task,result,origin):
     for m in messages:
         if m.get('tool_calls'):m['tool_calls']=canonical(m['tool_calls'])
     start=result.get('teacher_start_message_index',2)
+    returned={m['tool_call_id']:json.loads(m['content']) for m in result['messages'] if m['role']=='tool'}
+    def valid_action(message):
+        calls=message.get('tool_calls')
+        if isinstance(calls,str):calls=json.loads(calls)
+        return not calls or all('error' not in returned[c['id']] for c in calls)
     return [{'id':result['id']+f':{origin}:{i}','group_id':task['group_id'],
              'mode':'executed_tool_decision','family':task['family'],'origin':origin,
              'source_episode_id':task['id'],'supervise_last_assistant':True,
              'messages':messages[:i+1],'tools':canonical(TOOLS)}
-            for i,m in enumerate(messages) if i>=start and m['role']=='assistant']
+            for i,m in enumerate(messages) if i>=start and m['role']=='assistant' and valid_action(m)]
 
 def collect(mode,workers,limit):
     import httpx
@@ -125,11 +130,13 @@ def assemble():
         assert json.loads((DATA/(name+'_summary.json')).read_text(encoding='utf-8'))['complete'],name
     assert json.loads((DATA/'demonstrations_summary.json').read_text(encoding='utf-8'))['accepted']>=400
     tasks={r['id']:r for s in ['train','val'] for r in read(DATA/f'tasks_{s}.jsonl')}
-    examples=[];validation=[];counts=Counter();episode_counts=Counter()
+    examples=[];validation=[];counts=Counter();episode_counts=Counter();excluded=Counter()
     for name in ['demonstrations','corrections']:
         for r in read(DATA/(name+'_episodes.jsonl')):
             if not r['passed']:continue
             t=tasks[r['id']];rows=training_rows(t,r,name)
+            decisions=sum(m['role']=='assistant' for m in r['messages'][r.get('teacher_start_message_index',2):])
+            excluded[name+'/'+t['split']]+=decisions-len(rows)
             episode_counts[name+'/'+t['split']]+=1
             if t['split']=='val':validation.extend(rows);continue
             for _ in range(3 if name=='corrections' else 1):examples.extend(rows)
@@ -144,7 +151,10 @@ def assemble():
              'correction_weight':3,'old_replay_rows':4204,'prior_tool_decisions':1654,
              'training_rows':len(combined),'validation_decisions':len(validation),
              'train_sha256':sha(DATA/'train.jsonl'),'val_sha256':sha(DATA/'val.jsonl'),
-             'student_states_from_train_only':True,'student_actions_are_context_not_labels':True}
+             'student_states_from_train_only':True,'student_actions_are_context_not_labels':True,
+             'invalid_teacher_decisions_excluded':dict(excluded),
+             'invalid_teacher_actions_preserved_as_masked_context':True,
+             'seed_history_normalization':'one assistant message per reexecuted call'}
     (DATA/'assembly.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8');print(canonical(summary))
 
 if __name__=='__main__':

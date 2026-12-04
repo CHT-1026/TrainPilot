@@ -4,6 +4,30 @@ from model.distillation.tool_learning.round3_data import make
 from model.distillation.tool_learning.rollout import run
 
 class CorrectionTests(unittest.TestCase):
+    def test_invalid_teacher_action_is_context_but_never_a_label(self):
+        from model.distillation.tool_learning.round3_teacher import training_rows
+        t=make('train','lookup',0)
+        import re
+        code=re.search(r'EQ-[a-f0-9]+',t['question']).group()
+        replies=iter([
+            {'tool_calls':[{'id':'bad','type':'function','function':{'name':'read','arguments':json.dumps({'doc_id':'not-discovered','offset':0})}}]},
+            {'tool_calls':[{'id':'good','type':'function','function':{'name':'search','arguments':json.dumps({'query':code})}}]},
+        ])
+        def complete(messages,tools):
+            try:message=next(replies)
+            except StopIteration:
+                hit=json.loads(messages[-1]['content'])['hits'][0]
+                message={'content':json.dumps({'status':'answerable','answer':hit['text'],
+                    'citations':[{'doc_id':hit['doc_id'],'locator':hit['locator'],'quote':hit['text']}]})}
+            return {'message':message,'stop_reason':'stop'}
+        result=run(t,complete)
+        self.assertTrue(result['passed'])
+        rows=training_rows(t,result,'demonstrations')
+        self.assertEqual(len(rows),2)
+        self.assertIn('error',json.loads(rows[0]['messages'][3]['content']))
+        self.assertEqual(json.loads(rows[0]['messages'][-1]['tool_calls'])[0]['id'],'good')
+        self.assertTrue(all(row['supervise_last_assistant'] for row in rows))
+
     def test_student_seed_is_reexecuted_and_cannot_forge_observations(self):
         t=make('train','lookup',0);env=Environment(t)
         import re
