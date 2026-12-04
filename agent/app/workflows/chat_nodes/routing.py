@@ -1,7 +1,8 @@
 """任务路由：纯代码映射，不交给模型决定。"""
 import logging
 
-from agent.app.workflows.chat_nodes.enterprise_scope import looks_enterprise, looks_oa_policy
+from agent.app.workflows.chat_nodes.enterprise_scope import looks_enterprise, looks_oa_policy, looks_oa_policy_question
+from agent.app.capabilities.retrieval.catalog import is_catalog_question
 from agent.app.workflows.chat_state import ChatState
 from agent.app.workflows.dialog_state import is_knowledge_followup
 from agent.app.workflows.source_policy import (
@@ -38,6 +39,8 @@ def create_routing_nodes():
             current_task == "general_chat"
             and (
                 (looks_enterprise(message) and not looks_oa_policy(message))
+                or is_catalog_question(message)
+                or (source["kind"] != SOURCE_BUSINESS and looks_oa_policy_question(message))
                 or (not state.get("pending_action") and is_knowledge_followup(
                     message, state.get("messages", []), previous_dialog
                 ))

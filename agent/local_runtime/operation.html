@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6bd8'/%3E%3Cpath d='M8 22V10h3l5 8 5-8h3v12h-3v-7l-4 6h-2l-4-6v7z' fill='white'/%3E%3C/svg%3E">
-<title>TrainPilot · V7 本地 Agent</title>
+<title>TrainPilot · {{MODEL_VERSION}} 本地 Agent</title>
 <script>
 try{var saved=localStorage.getItem("trainpilot.demo.theme");}catch(e){var saved=null;}
 document.documentElement.dataset.theme=saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
@@ -443,7 +443,7 @@ async function send(text){
    else{show(finalText,true);}
    if(data.tool_execution&&data.tool_execution.trace){
     const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");
-    summary.textContent="V7 工具调用记录（原始生成、参数与真实返回）";
+    summary.textContent="工具调用记录（原始生成、参数与真实返回）";
     pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";
     pre.textContent=JSON.stringify(data.tool_execution,null,2);
     details.append(summary,pre);answer.append(details);

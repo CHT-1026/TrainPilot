@@ -4,6 +4,7 @@ import json
 import threading
 import unittest
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 from model.test.test_code.qwen_agent_api import make_handler
 
@@ -69,10 +70,20 @@ class LocalModelAPIChecks(unittest.TestCase):
             self.assertEqual({v["id"] for v in json.loads(response.read())["data"]},
                              {"trainpilot-sft", "trainpilot-lora"})
 
-    def test_model_identity_endpoint_exposes_adapter_hash_only(self):
+    def test_model_identity_endpoint_exposes_identity_and_capability_only(self):
         with urlopen(self.url + "/local/model-info") as response:
             info = json.load(response)
-        self.assertEqual(info, {"adapter_sha256": "test-v6", "adapter": "model/test/path", "decode": "greedy"})
+        self.assertEqual(info, {"adapter_sha256": "test-v6", "adapter": "model/test/path", "decode": "greedy", "tool_calls": False})
+
+    def test_text_only_endpoint_rejects_tool_requests(self):
+        request = Request(self.url + "/v1/chat/completions", data=json.dumps({
+            "model": "trainpilot-lora", "messages": [{"role": "user", "content": "查询资料"}],
+            "tools": [{"type": "function", "function": {"name": "search"}}]
+        }).encode(), headers={"Content-Type": "application/json"})
+        with self.assertRaises(HTTPError) as raised:
+            urlopen(request)
+        self.assertEqual(raised.exception.code, 400)
+        self.assertIn("does not support tools", json.load(raised.exception)["error"]["message"])
 
     def test_business_grading_rejects_extra_fields_and_wrong_intent(self):
         from model.test.test_code.evaluate_agent_lora import score_business

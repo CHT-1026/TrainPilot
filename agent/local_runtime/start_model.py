@@ -1,4 +1,4 @@
-"""Load the pinned V7 adapter; never replace an unrelated model server."""
+"""Load the configured pinned adapter; never replace an unrelated model server."""
 import json
 import subprocess
 import time
@@ -19,38 +19,44 @@ def model_info():
         raise RuntimeError("模型端口已被其他接口占用，未覆盖该进程。") from error
     except (urllib.error.URLError, TimeoutError):
         return None
-    if data.get("adapter_sha256") != config["adapter_sha256"] or not data.get("tool_calls"):
-        raise RuntimeError("模型端口上的权重或工具协议与固定 V7 不一致，未切换其他模型。")
+    if (data.get("adapter_sha256") != config["adapter_sha256"]
+            or bool(data.get("tool_calls")) != bool(config.get("tool_calls", True))):
+        raise RuntimeError(f"模型端口上的权重或工具协议与固定 {config['model_version']} 不一致，未切换其他模型。")
     return data
 
 
 def ensure_model():
     config = load_config()
+    if config.get("model_backend", "local") == "external":
+        print("使用外部模型 API，跳过本地 GPU 权重加载。", flush=True)
+        return None
+    version = config["model_version"]
     if model_info():
-        print("固定 V7 模型接口已就绪。", flush=True)
+        print(f"固定 {version} 模型接口已就绪。", flush=True)
         return None
     log_path = AGENT_ROOT / "local_runtime/logs/model.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    command = [str(project_path(config["model_python"])), "-u", "-m", "model.serving.tools_api",
+    module = "model.serving.tools_api" if config.get("tool_calls", True) else "model.serving.api"
+    command = [str(project_path(config["model_python"])), "-u", "-m", module,
         "--checkpoint", str(project_path(config["checkpoint"])),
         "--config-dir", str(project_path(config["config_dir"])),
         "--adapter-dir", str(project_path(config["adapter_dir"])),
         "--expected-adapter-sha256", config["adapter_sha256"],
         "--port", str(config["model_port"]), "--max-new-tokens", str(config["max_new_tokens"]),
-        "--output-dir", str(PROJECT_ROOT / "runs/local-agent-v7")]
+        "--output-dir", str(PROJECT_ROOT / f"runs/local-agent-{version.lower()}")]
     with log_path.open("ab") as log:
         process = subprocess.Popen(command, cwd=PROJECT_ROOT, stdout=log, stderr=log,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    print("正在加载固定 V7，日志：" + str(log_path), flush=True)
+    print(f"正在加载固定 {version}，日志：" + str(log_path), flush=True)
     try:
         for _ in range(180):
             if process.poll() is not None:
-                raise RuntimeError("V7 加载失败，请查看模型日志。")
+                raise RuntimeError(f"{version} 加载失败，请查看模型日志。")
             if model_info():
-                print("固定 V7 模型接口已就绪。", flush=True)
+                print(f"固定 {version} 模型接口已就绪。", flush=True)
                 return process
             time.sleep(1)
-        raise RuntimeError("V7 加载超时，请查看模型日志。")
+        raise RuntimeError(f"{version} 加载超时，请查看模型日志。")
     except BaseException:
         if process.poll() is None:
             process.terminate()

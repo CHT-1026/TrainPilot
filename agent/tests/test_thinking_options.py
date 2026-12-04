@@ -5,10 +5,23 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-from agent.app.core.config import thinking_extra_body
+from agent.app.core.config import thinking_extra_body, completion_token_budget, llm_client_options
 
 
 class ThinkingOptionsTest(unittest.TestCase):
+    def test_glm_uses_required_reasoning_and_reserves_output_budget(self):
+        self.assertEqual(thinking_extra_body('glm-5.3', value='true'),
+                         {'thinking': {'type': 'enabled'}, 'reasoning_effort': 'low'})
+        self.assertEqual(completion_token_budget('glm-5.3', 220), 2048)
+        self.assertEqual(completion_token_budget('glm-5.3', 4096), 4096)
+        self.assertEqual(completion_token_budget('trainpilot-lora', 220), 220)
+
+    def test_explicit_direct_connection_is_used_for_sync_and_async(self):
+        with patch('agent.app.core.config.get_settings', return_value=SimpleNamespace(llm_trust_env=False)), \
+                patch('agent.app.core.config._direct_http_client', side_effect=['sync', 'async']):
+            self.assertEqual(llm_client_options(include_async=True),
+                             {'http_client': 'sync', 'http_async_client': 'async'})
+
     def test_deepseek_uses_documented_thinking_object(self):
         self.assertEqual(thinking_extra_body('deepseek-v4-flash',value='false'),{'thinking':{'type':'disabled'}})
         self.assertEqual(thinking_extra_body('deepseek-v4-flash',value='true'),{'thinking':{'type':'enabled'}})

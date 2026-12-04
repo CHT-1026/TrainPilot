@@ -55,3 +55,17 @@ def looks_oa_policy(text: str) -> bool:
 def looks_oa_action(text: str) -> bool:
     lowered = (text or "").lower()
     return any(hint in lowered for hint in OA_HINTS)
+
+
+def looks_oa_policy_question(text: str) -> bool:
+    """Recover explicit policy questions misclassified as chat, not write requests."""
+    text = (text or "").strip()
+    if not looks_oa_policy(text):
+        return False
+    if re.search(
+        r"(?:帮我|替我|给我).{0,6}(?:提交|请假|撤销|撤回|审批)"
+        r"|^(?:我要|我想|我需要)(?:申请|提交|办理)?(?:请假|撤销|撤回)"
+        r"|^(?:请|麻烦)(?:帮我)?(?:提交|撤销|撤回|批准|驳回|通过)", text
+    ):
+        return False
+    return bool(re.search(r"多少|几天|几点|何时|什么时候|如何|怎么|规定|制度|流程|标准|办法|政策|条件|材料", text))

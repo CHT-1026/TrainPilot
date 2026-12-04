@@ -18,16 +18,25 @@ def is_catalog_question(text):
     return bool(re.search(r"(知识咨询|资料范围|知识范围|咨询范围)", text)
                 and re.search(r"哪些|什么|范围|覆盖|能问|能查", text)
                 or "知识库" in text and re.search(r"(?:哪些|什么)(?:方面|类型|类别|主题|内容|资料|知识|文档)|覆盖.{0,6}(?:领域|主题|范围|方面|内容)", text)
-                or re.search(r"(?:你|助手).{0,12}(?:能|可以).{0,10}(?:问|查|咨询).{0,8}(?:哪些|什么)(?:资料|知识|业务|内容)", text))
+                or re.search(r"(?:你|助手).{0,12}(?:能|可以).{0,10}(?:问|查|咨询).{0,8}(?:哪些|什么)(?:资料|知识|业务|内容)", text)
+                or re.search(r"(?:我|我们).{0,6}(?:能|可以).{0,6}(?:查询|查阅|查|咨询).{0,4}(?:哪些|什么)(?:资料|文档|知识)", text)
+                or re.fullmatch(r"(?:请|帮我|我想|我要)?(?:查询|查阅|查看|浏览)(?:一下)?(?:公司|企业|内部|已有|已入库)?的?(?:制度|资料|文档)(?:资料|文档)?[。？?！!]*", text))
 
 
 def visible_catalog(user):
     from agent.enterprise_rag.config import RAG_NAMESPACE
+    from agent.enterprise_rag.scope import EvidenceScope
     documents = {}
     for namespace in dict.fromkeys((RAG_NAMESPACE, DEFAULT_NAMESPACE)):
-        for chunk in get_index(namespace=namespace).chunks:
-            if chunk_allowed(chunk, user):
-                documents.setdefault((namespace, chunk["doc_id"]), chunk)
+        chunks = get_index(namespace=namespace).chunks
+        # Enterprise department is ownership metadata; use the same ACL as
+        # enterprise retrieval. OA documents retain their department boundary.
+        if namespace == RAG_NAMESPACE:
+            chunks = EvidenceScope.from_request(user, namespace=namespace).filter(chunks)
+        else:
+            chunks = [chunk for chunk in chunks if chunk_allowed(chunk, user)]
+        for chunk in chunks:
+            documents.setdefault((namespace, chunk["doc_id"]), chunk)
     groups = {}
     for chunk in sorted(documents.values(), key=lambda c: c.get("title", "")):
         groups.setdefault(chunk.get("category") or "other", []).append(chunk)

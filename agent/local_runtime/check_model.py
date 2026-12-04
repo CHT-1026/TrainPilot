@@ -13,13 +13,18 @@ from dotenv import dotenv_values
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agent.app.core.config import thinking_extra_body
+from agent.app.core.config import thinking_extra_body, completion_token_budget
 REPORT = ROOT / "local_runtime" / "model_check.json"
+MODEL_ENV_NAMES = (
+    "OPENAI_API_KEY", "OPENAI_API_BASE", "OPENAI_MODEL", "OPENAI_ENABLE_THINKING",
+    "LLM_TRUST_ENV", "LLM_MAX_TOKENS", "LLM_TIMEOUT_SECONDS", "LLM_MAX_RETRIES",
+    "RAG_LLM_MODEL", "RAG_MODEL_SIMPLE", "RAG_MODEL_COMPLEX", "RAG_TOOL_CALLS",
+)
 
 
 def fingerprint(values):
     text = "\n".join(values.get(name, "") or "" for name in
-                     ("OPENAI_API_KEY", "OPENAI_API_BASE", "OPENAI_MODEL", "OPENAI_ENABLE_THINKING"))
+                     MODEL_ENV_NAMES)
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -35,7 +40,7 @@ def check(if_changed=False):
     if not values.get("OPENAI_API_KEY"):
         result.update(status=0, error_code="missing_key", message="请在 .env.local 填写有效的模型密钥。")
     else:
-        body = {"model": values["OPENAI_MODEL"], "max_tokens": 128, "temperature": 0,
+        body = {"model": values["OPENAI_MODEL"], "max_tokens": completion_token_budget(values["OPENAI_MODEL"], 128), "temperature": 0,
                 "messages": [{"role": "user", "content": "请只回复OK。"}]}
         extra = thinking_extra_body(values["OPENAI_MODEL"], value=values.get("OPENAI_ENABLE_THINKING") or "")
         if extra:
@@ -45,13 +50,24 @@ def check(if_changed=False):
             data=json.dumps(body).encode(), headers={"Content-Type": "application/json",
             "Authorization": "Bearer " + values["OPENAI_API_KEY"]})
         try:
-            no_proxy = values.get("NO_PROXY")
-            bypass = bool(no_proxy and urllib.request.proxy_bypass_environment(
-                urllib.parse.urlsplit(values["OPENAI_API_BASE"]).hostname or "", {"no": no_proxy}))
-            open_url = (urllib.request.build_opener(urllib.request.ProxyHandler({})).open
-                        if bypass else urllib.request.urlopen)
-            with open_url(request, timeout=30) as response:
-                data = json.load(response)
+            if (values.get("LLM_TRUST_ENV") or "true").lower() == "false":
+                import httpx
+                with httpx.Client(trust_env=False, timeout=60) as client:
+                    response = client.post(request.full_url, content=request.data, headers=dict(request.header_items()))
+                    # Preserve the same sanitized provider-error handling for both transports.
+                    if response.is_error:
+                        import io
+                        raise urllib.error.HTTPError(request.full_url, response.status_code, "provider_error",
+                                                     {}, io.BytesIO(response.content))
+                    data = response.json()
+            else:
+                no_proxy = values.get("NO_PROXY")
+                bypass = bool(no_proxy and urllib.request.proxy_bypass_environment(
+                    urllib.parse.urlsplit(values["OPENAI_API_BASE"]).hostname or "", {"no": no_proxy}))
+                open_url = (urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+                            if bypass else urllib.request.urlopen)
+                with open_url(request, timeout=60) as response:
+                    data = json.load(response)
             text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
             result.update(ok=bool(text), status=200, message="模型请求成功。" if text else "接口返回了空回答。")
         except urllib.error.HTTPError as exc:

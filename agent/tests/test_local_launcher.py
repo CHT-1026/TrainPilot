@@ -52,6 +52,13 @@ class LauncherStopTest(unittest.TestCase):
             "--adapter-dir",str(launcher.project_path(config["adapter_dir"]))],role="model")
         parent.terminate.assert_called_once()
 
+    def test_pinned_text_only_adapter_process_can_be_stopped(self):
+        config=launcher.load_config()
+        parent=self.run_stop(["python.exe","-m","model.serving.api",
+            "--expected-adapter-sha256",config["adapter_sha256"],
+            "--adapter-dir",str(launcher.project_path(config["adapter_dir"]))],role="model")
+        parent.terminate.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

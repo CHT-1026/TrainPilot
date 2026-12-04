@@ -181,7 +181,9 @@ class KnowledgeFlowTest(unittest.IsolatedAsyncioTestCase):
         with patch("agent.app.workflows.chat_nodes.policy_qa.retrieve", return_value=[{"text": "年假5天", "score": 100.0}]):
             events, _ = await run_route(graph, "年假几天？")
         complete = final_reply(events)
-        self.assertEqual(complete["response"], REFUSAL_TEXT)
+        self.assertIn("已检索到相关资料", complete["response"])
+        self.assertNotIn("未覆盖", complete["response"])
+        self.assertEqual(complete["answer_method"], "generation_unverified")
         self.assertNotIn("DO_NOT_EXPOSE", json.dumps(events))
         self.assertEqual(complete["citations"], [])
 
@@ -204,6 +206,20 @@ class KnowledgeFlowTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(complete["response"].startswith(api["answer"]))
         self.assertNotIn("DO_NOT_EXPOSE", json.dumps(events))
         self.assertIn("苏州", complete["response"])
+
+    async def test_oa_generation_failure_keeps_locatable_source_readable(self):
+        graph = build_graph(FakeLLM(oa_failure=True))
+        chunk = {'text':'入职满1年享有5天年假。','score':100.0,'doc_id':'handbook',
+                 'chunk_id':'handbook#c1','title':'员工手册'}
+        with patch('agent.app.workflows.chat_nodes.policy_qa.retrieve', return_value=[chunk]):
+            events, _ = await run_route(graph, '年假几天？')
+        complete = final_reply(events)
+        self.assertEqual(complete['answer_method'], 'retrieved_excerpt')
+        self.assertIn('> '+chunk['text'], complete['response'])
+        self.assertIn('尚未形成可靠总结', complete['response'])
+        self.assertEqual(complete['citations'][0]['doc_id'], 'handbook')
+        self.assertNotIn('DO_NOT_EXPOSE', complete['response'])
+        self.assertFalse(complete['grounded'])
 
     async def test_enterprise_generation_crash_returns_only_generic_sse_error(self):
         graph = build_graph(FakeLLM())

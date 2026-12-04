@@ -4,7 +4,7 @@ import logging
 
 from langgraph.config import get_stream_writer
 
-from agent.app.capabilities.retrieval.answer import REFUSAL_TEXT, build_prompt, format_with_sources, verify_answer
+from agent.app.capabilities.retrieval.answer import REFUSAL_TEXT, build_prompt, format_with_sources, verify_answer, retrieved_excerpt
 from agent.app.capabilities.retrieval.search import retrieve, to_citations
 from agent.app.core.config import get_settings
 from agent.app.core.metrics import inc
@@ -133,12 +133,19 @@ def create_policy_nodes(llm):
                     raw = response.content if hasattr(response, "content") else str(response)
                 except Exception as exc:
                     logger.warning("知识问答生成失败（第 %s 次）: %s", attempt + 1, type(exc).__name__)
-                    raw = REFUSAL_TEXT
+                    raw = ""
                 answer, cited, grounded = verify_answer(raw, chunks)
                 if grounded:
                     break
             citations, text = to_citations(cited), format_with_sources(answer, cited)
             method = "llm_verified" if cited else "refusal"
+            if not grounded:
+                excerpt_text, excerpt_chunks = retrieved_excerpt(chunks)
+                if excerpt_chunks:
+                    text, citations, method = excerpt_text, to_citations(excerpt_chunks), "retrieved_excerpt"
+                else:
+                    text = "已检索到相关资料，但回答未通过引用校验，暂时无法提供可靠总结。请尝试缩小问题范围或指定文档。"
+                    method = "generation_unverified"
         _emit_status("verified", "answer")
         try:
             get_stream_writer()({"type": "token", "delta": text, "mode": "verified"})

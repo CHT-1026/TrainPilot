@@ -27,12 +27,51 @@ def build_prompt(question: str, chunks: list[dict]) -> str:
     return ANSWER_PROMPT.format(context=build_context(chunks), question=question)
 
 
+def _bind_verbatim_clause_citations(answer: str, chunks: list[dict]) -> str:
+    """Share a trailing citation only across clauses present in that evidence.
+
+    This handles source-faithful semicolon lists without accepting an uncited
+    extra claim merely because the paragraph ends in a valid source number.
+    """
+    def key(text):
+        return re.sub(r"[\s，,。；;：:、！？!?]", "", text)
+
+    def source_units(text):
+        # Require complete source clauses/list items, not substrings that
+        # could drop a negation, a digit, or a case-sensitive unit.
+        return {key(re.sub(r"^\s*(?:[-*]\s+|\d+[、)]\s*)", "", part))
+                for part in re.split(r"[。！？!?\n；;:：]", text) if key(part)}
+
+    def bind(match):
+        sentence = match.group()
+        if not re.search(r"[；;]", sentence):
+            return sentence
+        tail = re.search(r"(?P<refs>(?:\[\d+\][ \t]*)+)[。！？!?]?$", sentence)
+        if tail is None:
+            return sentence
+        prefix = sentence[:tail.start()]
+        if re.search(r"\[\d+\]", prefix):
+            return sentence
+        indices = {int(value) for value in re.findall(r"\[(\d+)\]", tail['refs'])}
+        if any(not 1 <= index <= len(chunks) for index in indices):
+            return sentence
+        evidence = [source_units(chunks[index - 1].get('text', '')) for index in indices]
+        for clause in re.split(r"[；;]", prefix):
+            fragments = [key(part) for part in re.split(r"[:：]", clause) if key(part)]
+            if not fragments or not any(all(part in units for part in fragments) for units in evidence):
+                return sentence
+        return re.sub(r"[；;]", lambda separator: tail['refs'].strip() + separator.group(), prefix) + sentence[tail.start():]
+
+    return re.sub(r"[^。！？!?\n]+[。！？!?]?(?:[ \t]*\[\d+\])*", bind, answer)
+
+
 def verify_answer(answer: str, chunks: list[dict]) -> tuple[str, list[dict], bool]:
     answer = (answer or "").strip()
     markers = re.findall(r"\[(\d+)\]", answer)
     # Never silently discard bad markers from an otherwise cited answer.
     if any(not 1 <= int(marker) <= len(chunks) for marker in markers):
         return REFUSAL_TEXT, [], False
+    answer = _bind_verbatim_clause_citations(answer, chunks)
     valid_indices = sorted({int(marker) for marker in markers})
     refusal = bool(re.fullmatch(
         r"(?:抱歉[，,。 ]*)?(?:(?:现有|当前|已有)(?:企业|制度)?资料|资料|知识库|文档)"
@@ -78,3 +117,20 @@ def format_with_sources(answer: str, citations: list[dict]) -> str:
             f"- [{index}] {chunk.get('title', '')} · {chunk.get('section', '')}（{version}）"
         )
     return "\n".join(lines)
+
+
+def retrieved_excerpt(chunks: list[dict]) -> tuple[str, list[dict]]:
+    """Expose already-authorized source text, never a failed model's claims."""
+    selected = [dict(chunk) for chunk in chunks
+                if chunk.get('doc_id') and chunk.get('chunk_id') and str(chunk.get('text') or '').strip()][:3]
+    if not selected:
+        return "", []
+    lines = ["已找到相关资料，但自动总结未通过校验。以下为检索到的原文片段，供查阅；尚未形成可靠总结："]
+    for index, chunk in enumerate(selected, 1):
+        chunk['citation_index'] = index
+        raw = chunk['text'].strip()
+        excerpt = raw[:1200]
+        lines.extend(['', f"原文片段 [{index}]：", *('> ' + line for line in excerpt.splitlines())])
+        if len(raw) > len(excerpt):
+            lines.append('（片段已截断，不代表完整文档。）')
+    return format_with_sources('\n'.join(lines), selected), selected

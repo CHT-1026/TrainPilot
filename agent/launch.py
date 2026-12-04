@@ -27,7 +27,8 @@ def owns_process(command, role):
                 and command[command.index("--env-file")+1:][:1] == [str(AGENT_ROOT / ".env.local")])
     if role == "model":
         config = load_config()
-        return ("model.serving.tools_api" in command and config["adapter_sha256"] in command
+        return (any(module in command for module in ("model.serving.tools_api", "model.serving.api"))
+                and config["adapter_sha256"] in command
                 and str(project_path(config["adapter_dir"])) in command)
     return role == "wsl" and any(MARKER in value for value in command)
 
@@ -103,7 +104,7 @@ def main():
         raise RuntimeError("请先安装 .venv-agent 环境，依赖见 agent/requirements-lock.txt。")
     if Path(sys.executable).resolve() != python.resolve():
         return subprocess.call([str(python), "-u", "-m", "agent", *sys.argv[1:]], cwd=PROJECT_ROOT)
-    parser = argparse.ArgumentParser(description="TrainPilot 本地完整 Agent，固定 V7")
+    parser = argparse.ArgumentParser(description=f"TrainPilot 本地完整 Agent，模型 {config['model_version']}")
     parser.add_argument("--background", action="store_true")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--stop", action="store_true")
@@ -119,9 +120,16 @@ def main():
     existing = status(args.port)
     url = f"http://127.0.0.1:{args.port}"
     if existing:
-        from agent.local_runtime.start_model import model_info
-        if not model_info():
-            raise RuntimeError("网页仍在运行，但固定 V7 不在线，请使用 --restart。")
+        if existing.get("restart_required") or existing.get("model_version") != config["model_version"]:
+            raise RuntimeError("模型配置已变更，请使用 --restart 重新加载。")
+        if config.get("model_backend", "local") == "external":
+            from agent.local_runtime.check_model import check
+            if not check(if_changed=True).get("ok"):
+                raise RuntimeError("外部模型 API 尚未就绪，请使用 --restart。")
+        else:
+            from agent.local_runtime.start_model import model_info
+            if not model_info():
+                raise RuntimeError(f"网页仍在运行，但固定 {config['model_version']} 不在线，请使用 --restart。")
         require_ready(args.port)
         print("TrainPilot 已运行：" + url)
         if not args.no_browser:
@@ -139,7 +147,7 @@ def main():
         for module in ("agent.local_runtime.setup_database", "agent.sql.apply_migrations",
                        "agent.enterprise_rag.ensure_ingested"):
             subprocess.run([str(python), "-u", "-m", module], cwd=PROJECT_ROOT, check=True)
-        print("[3/4] 校验并加载固定 V7……", flush=True)
+        print(f"[3/4] 准备并验证模型 {config['model_version']}……", flush=True)
         from agent.local_runtime.start_model import ensure_model
         model = ensure_model()
         from agent.local_runtime.check_model import check
@@ -165,7 +173,9 @@ def main():
             raise RuntimeError("后端启动超时，请查看后端日志。")
         require_ready(args.port)
         print("\nTrainPilot 已启动：" + url, flush=True)
-        print("模型：固定 V7；知识工具：search / read / list；本机独立数据库。", flush=True)
+        from agent.app.core.config import get_settings
+        knowledge_mode = "自主工具检索" if get_settings().rag_tool_calls else "固定检索"
+        print(f"模型：{config['model_version']}；知识问答：{knowledge_mode}；本机独立数据库。", flush=True)
         print("演示账号：admin / employee_zhao / manager_zhang，密码均为 admin123。", flush=True)
         if not args.no_browser:
             webbrowser.open(url)

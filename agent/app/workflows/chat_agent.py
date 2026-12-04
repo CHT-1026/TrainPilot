@@ -7,7 +7,7 @@ from langgraph.checkpoint.redis.aio import AsyncRedisSaver
 from langgraph.constants import END
 from langgraph.graph import StateGraph
 
-from agent.app.core.config import get_settings, thinking_extra_body
+from agent.app.core.config import get_settings, thinking_extra_body, llm_client_options
 from agent.app.database.connection import get_async_redis_client
 from agent.app.workflows.chat_nodes_factory import create_all_nodes
 from agent.app.workflows.chat_state import ChatState
@@ -72,7 +72,9 @@ async def create_chat_graph():
         temperature=0.2,
         timeout=settings.llm_timeout_seconds,
         max_retries=settings.llm_max_retries,
+        max_tokens=settings.llm_max_tokens,
         extra_body=thinking_extra_body(),
+        **llm_client_options(include_async=True),
     )
 
     from agent.app.workflows.retention import CHECKPOINT_RETENTION_DAYS

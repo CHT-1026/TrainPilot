@@ -28,7 +28,8 @@ def make_handler(infer, model_name, alternatives=None, metadata=None, tool_infer
         def do_GET(self):
             if self.path == "/local/model-info" and metadata is not None:
                 info = {"adapter_sha256": metadata.get("adapter_sha256"),
-                        "adapter": metadata.get("adapter"), "decode": "greedy"}
+                        "adapter": metadata.get("adapter"), "decode": "greedy",
+                        "tool_calls": bool(tool_inference)}
                 if tool_inference:
                     info.update(tool_calls=True, tool_protocol="qwen3-hermes+bare-json-v1")
                 self.send_json(200, info)
@@ -135,7 +136,13 @@ def main():
     parser.add_argument("--port", type=int, default=8011)
     parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--adapter-dir", type=Path, help="可选 LoRA 目录；同时开放 trainpilot-sft 与 trainpilot-lora")
+    parser.add_argument("--expected-adapter-sha256", help="启动前核对固定适配器")
     args = parser.parse_args()
+
+    if args.expected_adapter_sha256:
+        from model.serving.weights import sha256
+        if args.adapter_dir is None or sha256(args.adapter_dir / "adapter_model.safetensors") != args.expected_adapter_sha256:
+            raise ValueError("适配器 SHA256 与固定部署配置不符")
 
     from model.serving.weights import generate
     import torch

@@ -8,7 +8,10 @@ CONFIG_PATH = AGENT_ROOT / "config/local_demo.json"
 
 
 def load_config():
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    if config.get("model_backend", "local") not in {"local", "external"}:
+        raise ValueError("model_backend 只能是 local 或 external")
+    return config
 
 
 def project_path(value):

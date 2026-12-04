@@ -759,7 +759,7 @@ def _salvage_truncated_claims(raw_answer: str) -> list[dict]:
 def _llm_answer(question: str, chunks: list[dict], graph_paths: list[str] | None = None,
                 strict: bool = False, budget: RequestBudget | None = None,
                 plan: dict | None = None) -> ModelAnswer:
-    from agent.app.core.config import get_settings, thinking_extra_body
+    from agent.app.core.config import get_settings, thinking_extra_body, llm_client_options, completion_token_budget
 
     settings = get_settings()
     if not settings.openai_api_key:
@@ -776,6 +776,7 @@ def _llm_answer(question: str, chunks: list[dict], graph_paths: list[str] | None
         base_url=settings.openai_api_base or None,
         timeout=min(config.LLM_TIMEOUT, max(0.001, budget.remaining_seconds())) if budget else config.LLM_TIMEOUT,
         max_retries=0,
+        **llm_client_options(),
     )
     comparison = reasoning_plan(question)["comparison"]
     comparison_block = ""
@@ -805,7 +806,7 @@ def _llm_answer(question: str, chunks: list[dict], graph_paths: list[str] | None
             model=model,
             temperature=0.0,
             messages=messages,
-            max_tokens=route["max_tokens"],
+            max_tokens=completion_token_budget(model, route["max_tokens"]),
             response_format={"type": "json_object"},
             extra_body=thinking_extra_body(model),
         )

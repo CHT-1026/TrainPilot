@@ -18,7 +18,9 @@ def context_of(prompt):
 
 class IntentPromptChecks(unittest.TestCase):
     def test_bundled_rules_match_frozen_training_protocol(self):
-        self.assertEqual(hashlib.sha256(TEMPLATE_PATH.read_bytes()).hexdigest(),
+        # Validate the exact normalized text sent to the model; Windows Git
+        # checkouts may store the same source file with CRLF line endings.
+        self.assertEqual(hashlib.sha256(INTENT_TEMPLATE.encode("utf-8")).hexdigest(),
                          "d27a4b1560a3a1c9532fb592028bb1acd8c86f659167db0f10d8d436fc1308eb")
         training = Path(__file__).resolve().parents[2] / "model/dataset/datasets/trainpilot_agent/intent_prompt_v4.txt"
         if training.exists():

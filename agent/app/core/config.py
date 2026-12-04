@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     openai_enable_thinking: str = ""
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 2
+    llm_max_tokens: int | None = None
+    llm_trust_env: bool = True
 
     # MySQL
     mysql_host: str = "localhost"
@@ -81,8 +83,33 @@ def thinking_extra_body(model: str | None = None, *, value: str | None = None) -
         model = model or settings.openai_model
         value = settings.openai_enable_thinking if value is None else value
     value = value.strip().lower()
+    if model.lower().startswith("glm-5.3"):
+        # GLM-5.3 requires reasoning; keep its budget small for business routing.
+        return {"thinking": {"type": "enabled"}, "reasoning_effort": "low"}
     if value in {"true", "false"}:
         if model.lower().startswith("deepseek"):
             return {"thinking": {"type": "enabled" if value == "true" else "disabled"}}
         return {"enable_thinking": value == "true"}
     return None
+
+
+def completion_token_budget(model: str, requested: int) -> int:
+    """Reasoning and visible output share the provider's completion budget."""
+    return max(requested, 2048) if model.lower().startswith("glm-5.3") else requested
+
+
+@lru_cache(maxsize=2)
+def _direct_http_client(asynchronous: bool):
+    import httpx
+    factory = httpx.AsyncClient if asynchronous else httpx.Client
+    return factory(trust_env=False)
+
+
+def llm_client_options(*, include_async: bool = False) -> dict:
+    """Allow an explicit direct connection while retaining TLS verification."""
+    if getattr(get_settings(), "llm_trust_env", True):
+        return {}
+    options = {"http_client": _direct_http_client(False)}
+    if include_async:
+        options["http_async_client"] = _direct_http_client(True)
+    return options

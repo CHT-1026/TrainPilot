@@ -310,7 +310,7 @@ class QueryPlanError(RuntimeError):
 @lru_cache(maxsize=256)
 def _llm_query_plan_cached(question: str, model: str) -> tuple[str, ...]:
     """让生成模型只做检索式改写，不回答事实；失败抛出，避免缓存空结果。"""
-    from agent.app.core.config import get_settings, thinking_extra_body
+    from agent.app.core.config import get_settings, thinking_extra_body, llm_client_options, completion_token_budget
     from agent.enterprise_rag import config
     from agent.enterprise_rag.budget import current_budget
 
@@ -329,6 +329,7 @@ def _llm_query_plan_cached(question: str, model: str) -> tuple[str, ...]:
             base_url=settings.openai_api_base or None,
             timeout=timeout,
             max_retries=0,
+            **llm_client_options(),
         )
         prompt = (
             "你是企业知识库的检索查询改写器。只输出 JSON，不要回答问题，不要编造公司事实。\n"
@@ -343,7 +344,7 @@ def _llm_query_plan_cached(question: str, model: str) -> tuple[str, ...]:
             response = client.chat.completions.create(
                 model=model,
                 temperature=0,
-                max_tokens=220,
+                max_tokens=completion_token_budget(model, 220),
                 response_format={"type": "json_object"},
                 messages=[{"role": "user", "content": prompt}],
                 extra_body=thinking_extra_body(model),
@@ -410,7 +411,7 @@ def semantic_query_variants(question: str, allow_llm: bool = True) -> list[str]:
 @lru_cache(maxsize=128)
 def _hyde_hypothesis_cached(question: str, model: str) -> tuple[str, ...]:
     """Cache successful hypotheses only; exceptions are never lru-cached."""
-    from agent.app.core.config import get_settings, thinking_extra_body
+    from agent.app.core.config import get_settings, thinking_extra_body, llm_client_options, completion_token_budget
 
     settings = get_settings()
     if not settings.openai_api_key:
@@ -427,6 +428,7 @@ def _hyde_hypothesis_cached(question: str, model: str) -> tuple[str, ...]:
             base_url=settings.openai_api_base or None,
             timeout=timeout,
             max_retries=0,
+            **llm_client_options(),
         )
         prompt = (
             "你是企业文档检索引擎的假设片段生成器。不要回答用户，也不要声称事实为真。"
@@ -440,7 +442,7 @@ def _hyde_hypothesis_cached(question: str, model: str) -> tuple[str, ...]:
             response = client.chat.completions.create(
                 model=model,
                 temperature=0,
-                max_tokens=180,
+                max_tokens=completion_token_budget(model, 180),
                 messages=[{"role": "user", "content": prompt}],
                 extra_body=thinking_extra_body(model),
             )
