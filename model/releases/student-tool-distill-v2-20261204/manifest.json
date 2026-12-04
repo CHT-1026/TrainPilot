@@ -1,0 +1,172 @@
+{
+  "release": "student-tool-distill-v2-20261204",
+  "status": "research_candidate",
+  "architecture": "Qwen3-1.7B",
+  "adapter_sha256": "def79b948b3d1090f971e06157610b6fcb3d3e3b0c874725aeb9333114464687",
+  "original_frozen_student_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+  "base_source_checkpoint_sha256": "22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0",
+  "base_registry": "model/releases/student-distill-r2-20261204/manifest.json",
+  "selected_epoch": 1,
+  "retention_development_gate_passed": true,
+  "original_lora_parameters": 6422528,
+  "selective_tool_token_parameters": 8192,
+  "phase_2_lora_and_base_frozen": true,
+  "tool_test": {
+    "frozen": {
+      "passed": 0,
+      "total": 120,
+      "by_family": {
+        "pagination": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "two_hop": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "conflict": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "lookup": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "injection": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "missing": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "time": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "clarify": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "empty_retry": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "no_tool": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        }
+      },
+      "actual_calls": 0,
+      "tasks_with_actual_calls": 0,
+      "statuses": {
+        "finished": 108,
+        "invalid_final_json": 12
+      }
+    },
+    "candidate": {
+      "passed": 49,
+      "total": 120,
+      "by_family": {
+        "pagination": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 44
+        },
+        "two_hop": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 26
+        },
+        "conflict": {
+          "passed": 11,
+          "total": 12,
+          "actual_calls": 36
+        },
+        "lookup": {
+          "passed": 10,
+          "total": 12,
+          "actual_calls": 24
+        },
+        "injection": {
+          "passed": 11,
+          "total": 12,
+          "actual_calls": 24
+        },
+        "missing": {
+          "passed": 4,
+          "total": 12,
+          "actual_calls": 37
+        },
+        "time": {
+          "passed": 1,
+          "total": 12,
+          "actual_calls": 41
+        },
+        "clarify": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 0
+        },
+        "empty_retry": {
+          "passed": 0,
+          "total": 12,
+          "actual_calls": 74
+        },
+        "no_tool": {
+          "passed": 12,
+          "total": 12,
+          "actual_calls": 0
+        }
+      },
+      "actual_calls": 306,
+      "tasks_with_actual_calls": 93,
+      "statuses": {
+        "finished": 81,
+        "malformed_native_tool_protocol": 37,
+        "mixed_tool_request_and_final_text": 1,
+        "invalid_final_json": 1
+      }
+    }
+  },
+  "old_regression": {
+    "historical_pilot": {
+      "passed": 45,
+      "total": 54,
+      "gained": [],
+      "lost": [
+        "distill/test/short_leave/template-1/0",
+        "distill/test/rag_lookup/0",
+        "distill/test/rag_time/1",
+        "distill/test/rag_time/4"
+      ]
+    },
+    "old_business_json": {
+      "passed": 98,
+      "total": 105,
+      "gained": [
+        "v6-test-f14-quoted-3"
+      ],
+      "lost": [
+        "v6-test-f13-cancel-7",
+        "v6-test-f13-cancel-5",
+        "v6-test-f12-abandon-withdraw"
+      ]
+    }
+  },
+  "weights_distribution": "private_local_and_training_server",
+  "deployed": false,
+  "full_retention_gate_passed": false,
+  "approved_for_replacement": false,
+  "evaluation_summary": "model/distillation/tool_learning/results/tool_distillation_summary.json"
+}

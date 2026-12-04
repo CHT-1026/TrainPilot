@@ -74,6 +74,10 @@ TRAINPILOT_GPU_UUID=已核对的GPU_UUID bash model/distillation/run_remote.sh
 记录动作与真实观察，校验后做 LoRA SFT，并用独立任务及旧能力回归验收。
 方法、固定划分、预算和选模规则见 [工具学习实验](model/distillation/tool_learning/README.md)。
 本轮不改变日常演示；模型权重仅保存在本机与训练服务器。
+本轮已完成：同一套新工具合成测试从固定学生的 0/120 提升到 49/120，
+但两跳、空结果恢复和分页仍未通过，历史业务回归也有退化，保留为研究候选。
+结果见[工具学习验收](model/distillation/tool_learning/README.md#本轮验收结果)，
+权重标识见[固定候选清单](model/releases/student-tool-distill-v2-20261204/README.md)。
 
 ## 项目结构如下
 

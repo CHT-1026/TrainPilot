@@ -1,0 +1,933 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "method": "executed_teacher_trajectories -> per-decision LoRA SFT -> selective tied-token SFT",
+  "teacher_sampled_once": true,
+  "teacher_logits_used": false,
+  "environment_rl_used": false,
+  "student_state_correction_used": false,
+  "training_code_versions": {
+    "phase_1": "20a8215467a8598c20fe33bd71c9de1c5591c07c",
+    "phase_2": "dbe7178bbc435e5e481be0cda8b1fc041f959602"
+  },
+  "original_student_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+  "selected_adapter_sha256": "def79b948b3d1090f971e06157610b6fcb3d3e3b0c874725aeb9333114464687",
+  "base_source_sha256": "22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0",
+  "data": {
+    "train_tasks": 480,
+    "val_tasks": 60,
+    "test_tasks": 120,
+    "accepted_train_episodes": 480,
+    "accepted_val_episodes": 59,
+    "training_decisions": 1654,
+    "validation_decisions": 193,
+    "replay_rows": 768,
+    "training_rows": 2422,
+    "requests": 1871,
+    "reported_tokens": 1725904,
+    "actual_tool_calls": {
+      "search": 647,
+      "read": 725,
+      "list": 213
+    },
+    "successful_empty_recoveries": 92,
+    "successful_read_pagination": 53,
+    "ready_files": {
+      "train": {
+        "rows": 2422,
+        "max_tokens": 1485,
+        "sha256": "8b96c6c9495dde1f7e757312cd93ad84ab499b9395bc1555c4697f8a9f597842",
+        "modes": {
+          "executed_tool_decision": 1654,
+          "intent_parse": 612,
+          "enterprise_rag": 81,
+          "oa_rag": 65,
+          "direct_reply": 8,
+          "agent_reply": 2
+        }
+      },
+      "val": {
+        "rows": 193,
+        "max_tokens": 1485,
+        "sha256": "c323bf61774c5f8e1673d3aa8e117a5fa0c25088baeb229d317548dccba09ba6",
+        "modes": {
+          "executed_tool_decision": 193
+        }
+      }
+    },
+    "length_exclusions": 0,
+    "teacher_sees_gold": false
+  },
+  "scoring_audit": {
+    "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+    "reason": "Teacher validation review found factually correct pagination answers with descriptive headings.",
+    "introduced_after_teacher_sampling_before_student_training": true,
+    "original_outputs_preserved": true,
+    "new_model_calls": 0,
+    "original_passed": 534,
+    "audited_passed": 539,
+    "changed_ids": [
+      "task_ed7b377b3fbe",
+      "task_e0777474a873",
+      "task_b5389fb9dc6e",
+      "task_30f35fb1677b",
+      "task_a724aed46d0a"
+    ],
+    "scorer_sha256": "4fd09261c9f5f65650e156a871f2c57d172205c53a95abf851f4fc095ab3685a",
+    "test_outputs_seen": false,
+    "baseline_original_passed": 6,
+    "baseline_audited_passed": 6
+  },
+  "diagnosis": {
+    "four_tool_rows_identical_in_frozen_base": true,
+    "base_ties_embedding_and_output_head": true,
+    "only_qkvo_lora_cannot_separate_identical_output_rows": true,
+    "current_tokenizer_does_not_strip_tool_markers": true,
+    "precision_change_alone_did_not_fix_first_token": true
+  },
+  "token_repair": {
+    "source_adapter": "runs/tool_distill_v1/student/epoch_01/adapter",
+    "source_sha256": "bed0f159e0edc25aaf279ad1bc9248918a472cdea48ff3bff4cc114aec5a56ce",
+    "source_selected_using_validation_only": true,
+    "source_old_development_gate_passed": true,
+    "tokens": {
+      "<tool_call>": 151657,
+      "</tool_call>": 151658,
+      "<tool_response>": 151665,
+      "</tool_response>": 151666
+    },
+    "original_rows_identical": true,
+    "token_row_parameters": 8192,
+    "existing_lora_weights_unchanged": true,
+    "base_weights_modified_on_disk": false,
+    "initialized_adapter_sha256": "3265a83babfd8fc1cee2dd5a7bdae1186f1537b485cfa176045e216278853828"
+  },
+  "parameter_verification": {
+    "selected_adapter_sha256": "def79b948b3d1090f971e06157610b6fcb3d3e3b0c874725aeb9333114464687",
+    "source_lora_sha256": "bed0f159e0edc25aaf279ad1bc9248918a472cdea48ff3bff4cc114aec5a56ce",
+    "all_old_lora_tensors_identical": true,
+    "new_parameter_scope_only_four_token_rows": true,
+    "base_shards_unchanged": true,
+    "original_frozen_student_unchanged": true,
+    "tool_open_close_distinct_fp32": true,
+    "tool_open_close_distinct_bf16": true,
+    "all_four_rows_distinct_fp32": true,
+    "token_row_parameters": 8192
+  },
+  "phase_1": {
+    "training": {
+      "completed_epochs": 3,
+      "global_step": 909,
+      "loop_validation_export_seconds": 1286.9312922758982,
+      "peak_allocated_mib": 14834.3291015625
+    },
+    "selection": {
+      "candidates": [
+        {
+          "epoch": 1,
+          "tool_val_passed": 6,
+          "tool_val_total": 60,
+          "old_development_passed": 69,
+          "old_development_total": 70,
+          "old_development_regressions": [],
+          "eligible": true
+        },
+        {
+          "epoch": 2,
+          "tool_val_passed": 6,
+          "tool_val_total": 60,
+          "old_development_passed": 66,
+          "old_development_total": 70,
+          "old_development_regressions": [
+            "v6-val-f11-confirm-0",
+            "v6-val-f11-confirm-2",
+            "v6-val-f11-confirm-3"
+          ],
+          "eligible": false
+        },
+        {
+          "epoch": 3,
+          "tool_val_passed": 6,
+          "tool_val_total": 60,
+          "old_development_passed": 65,
+          "old_development_total": 70,
+          "old_development_regressions": [
+            "v6-val-f11-confirm-0",
+            "v6-val-f11-confirm-1",
+            "v6-val-f11-confirm-2",
+            "v6-val-f11-confirm-3"
+          ],
+          "eligible": false
+        }
+      ],
+      "selected_epoch": 1,
+      "candidate_adapter": "runs/tool_distill_v1/student/epoch_01/adapter",
+      "retention_gate_passed": true,
+      "deployed": false,
+      "selection_uses_test": false,
+      "fallback_if_no_eligible": "Best validation candidate is evaluated for research only; frozen checkpoint remains the accepted baseline."
+    },
+    "tool_test": {
+      "frozen": {
+        "passed": 0,
+        "total": 120,
+        "by_family": {
+          "pagination": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "two_hop": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "conflict": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "lookup": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "injection": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "missing": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "time": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "clarify": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "empty_retry": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "no_tool": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          }
+        },
+        "actual_calls": 0,
+        "tasks_with_actual_calls": 0,
+        "statuses": {
+          "finished": 108,
+          "invalid_final_json": 12
+        }
+      },
+      "candidate": {
+        "passed": 12,
+        "total": 120,
+        "by_family": {
+          "pagination": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "two_hop": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "conflict": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "lookup": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "injection": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "missing": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "time": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "clarify": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "empty_retry": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "no_tool": {
+            "passed": 12,
+            "total": 12,
+            "actual_calls": 0
+          }
+        },
+        "actual_calls": 0,
+        "tasks_with_actual_calls": 0,
+        "statuses": {
+          "malformed_native_tool_protocol": 89,
+          "finished": 31
+        }
+      }
+    }
+  },
+  "phase_2": {
+    "training": {
+      "completed_epochs": 2,
+      "global_step": 606,
+      "loop_validation_export_seconds": 877.0546958479099,
+      "peak_allocated_mib": 14771.791015625
+    },
+    "selection": {
+      "candidates": [
+        {
+          "epoch": 1,
+          "tool_val_passed": 24,
+          "tool_val_total": 60,
+          "old_development_passed": 69,
+          "old_development_total": 70,
+          "old_development_regressions": [],
+          "eligible": true
+        },
+        {
+          "epoch": 2,
+          "tool_val_passed": 20,
+          "tool_val_total": 60,
+          "old_development_passed": 69,
+          "old_development_total": 70,
+          "old_development_regressions": [],
+          "eligible": true
+        }
+      ],
+      "selected_epoch": 1,
+      "candidate_adapter": "runs/tool_distill_v2/student/epoch_01/adapter",
+      "retention_gate_passed": true,
+      "deployed": false,
+      "selection_uses_test": false,
+      "fallback_if_no_eligible": "Best validation candidate is evaluated for research only; frozen checkpoint remains the accepted baseline."
+    },
+    "trainable_parameters": 8192,
+    "lora_frozen": true,
+    "base_frozen": true,
+    "tool_test": {
+      "frozen": {
+        "passed": 0,
+        "total": 120,
+        "by_family": {
+          "pagination": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "two_hop": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "conflict": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "lookup": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "injection": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "missing": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "time": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "clarify": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "empty_retry": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "no_tool": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          }
+        },
+        "actual_calls": 0,
+        "tasks_with_actual_calls": 0,
+        "statuses": {
+          "finished": 108,
+          "invalid_final_json": 12
+        }
+      },
+      "candidate": {
+        "passed": 49,
+        "total": 120,
+        "by_family": {
+          "pagination": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 44
+          },
+          "two_hop": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 26
+          },
+          "conflict": {
+            "passed": 11,
+            "total": 12,
+            "actual_calls": 36
+          },
+          "lookup": {
+            "passed": 10,
+            "total": 12,
+            "actual_calls": 24
+          },
+          "injection": {
+            "passed": 11,
+            "total": 12,
+            "actual_calls": 24
+          },
+          "missing": {
+            "passed": 4,
+            "total": 12,
+            "actual_calls": 37
+          },
+          "time": {
+            "passed": 1,
+            "total": 12,
+            "actual_calls": 41
+          },
+          "clarify": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 0
+          },
+          "empty_retry": {
+            "passed": 0,
+            "total": 12,
+            "actual_calls": 74
+          },
+          "no_tool": {
+            "passed": 12,
+            "total": 12,
+            "actual_calls": 0
+          }
+        },
+        "actual_calls": 306,
+        "tasks_with_actual_calls": 93,
+        "statuses": {
+          "finished": 81,
+          "malformed_native_tool_protocol": 37,
+          "mixed_tool_request_and_final_text": 1,
+          "invalid_final_json": 1
+        }
+      }
+    },
+    "requires_tools_only": {
+      "frozen": {
+        "passed": 0,
+        "total": 96
+      },
+      "candidate": {
+        "passed": 37,
+        "total": 96
+      }
+    },
+    "paired_delta": {
+      "gained": [
+        "task_aa46e100d751",
+        "task_802f55ae33c4",
+        "task_50fb355fcba5",
+        "task_2f8cb7f8ee30",
+        "task_84e8b0cbe10d",
+        "task_44149063b821",
+        "task_6c5cdaabeb18",
+        "task_5422b8cf8df6",
+        "task_73e3a22cf6d0",
+        "task_5eddd280c7ca",
+        "task_3f811ab49ab5",
+        "task_b50b2e020ec2",
+        "task_98b5cfdfa0c1",
+        "task_19a285077554",
+        "task_550d64c52346",
+        "task_a24bb5e03a7c",
+        "task_0465b164c386",
+        "task_ba9b6f268788",
+        "task_da153aca3a0c",
+        "task_7c58e3c6cb9a",
+        "task_28c2284a93bf",
+        "task_d74f82789c56",
+        "task_b75cc463be26",
+        "task_fe394fcddf21",
+        "task_30e1fab38861",
+        "task_8f7a319c9051",
+        "task_8be37a47043f",
+        "task_396c0a1acac1",
+        "task_9a6d8115a484",
+        "task_45d5c7f94711",
+        "task_af3c03686a4e",
+        "task_2479397656cc",
+        "task_378c4288641c",
+        "task_aa189adc4647",
+        "task_d6b523f0ac22",
+        "task_d33cbc4bc184",
+        "task_7c5d35770422",
+        "task_e9b7647c85b0",
+        "task_33f3cb53c52b",
+        "task_72e92eb51c46",
+        "task_e57022a90ea9",
+        "task_91e645e9384e",
+        "task_8e150eb7a5f9",
+        "task_e3e2c605d618",
+        "task_97b67ef191ee",
+        "task_54e583a0901f",
+        "task_39325c8cf70c",
+        "task_9b3d710f87ee",
+        "task_8ec105b8df5a"
+      ],
+      "lost": []
+    },
+    "execution_details": {
+      "valid_calls_by_tool": {
+        "search": 153,
+        "read": 131,
+        "list": 22
+      },
+      "tool_errors": {},
+      "strict_literal_passed": 49,
+      "failure_validation_errors": {
+        "answer_not_exact_supported_facts": 32,
+        "missing_required_evidence": 20,
+        "malformed_native_tool_protocol": 37,
+        "wrong_status": 12,
+        "mixed_tool_request_and_final_text": 1,
+        "invalid_final_json": 1
+      },
+      "tasks_with_generation_truncation": 0
+    }
+  },
+  "old_regression": {
+    "historical_pilot": {
+      "passed": 45,
+      "total": 54,
+      "gained": [],
+      "lost": [
+        "distill/test/short_leave/template-1/0",
+        "distill/test/rag_lookup/0",
+        "distill/test/rag_time/1",
+        "distill/test/rag_time/4"
+      ]
+    },
+    "old_business_json": {
+      "passed": 98,
+      "total": 105,
+      "gained": [
+        "v6-test-f14-quoted-3"
+      ],
+      "lost": [
+        "v6-test-f13-cancel-7",
+        "v6-test-f13-cancel-5",
+        "v6-test-f12-abandon-withdraw"
+      ]
+    }
+  },
+  "old_round2_opaque": {
+    "frozen": {
+      "opaque_test": {
+        "passed": 195,
+        "total": 200,
+        "by_family": {
+          "short": {
+            "passed": 4,
+            "total": 4
+          },
+          "full": {
+            "passed": 3,
+            "total": 4
+          },
+          "relative": {
+            "passed": 4,
+            "total": 4
+          },
+          "reason": {
+            "passed": 4,
+            "total": 4
+          },
+          "dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "type": {
+            "passed": 4,
+            "total": 4
+          },
+          "edit_reason": {
+            "passed": 4,
+            "total": 4
+          },
+          "edit_dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_submit": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_approve": {
+            "passed": 4,
+            "total": 4
+          },
+          "abandon_submit": {
+            "passed": 4,
+            "total": 4
+          },
+          "abandon_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "other_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "approve": {
+            "passed": 2,
+            "total": 4
+          },
+          "reject": {
+            "passed": 4,
+            "total": 4
+          },
+          "suggest": {
+            "passed": 4,
+            "total": 4
+          },
+          "approve_missing": {
+            "passed": 4,
+            "total": 4
+          },
+          "mine": {
+            "passed": 4,
+            "total": 4
+          },
+          "pending": {
+            "passed": 4,
+            "total": 4
+          },
+          "policy": {
+            "passed": 4,
+            "total": 4
+          },
+          "quoted": {
+            "passed": 4,
+            "total": 4
+          },
+          "no_pending_confirm": {
+            "passed": 4,
+            "total": 4
+          },
+          "no_pending_cancel": {
+            "passed": 4,
+            "total": 4
+          },
+          "multi_task": {
+            "passed": 4,
+            "total": 4
+          },
+          "new_task": {
+            "passed": 4,
+            "total": 4
+          },
+          "vague_dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "identity": {
+            "passed": 4,
+            "total": 4
+          },
+          "ambiguous": {
+            "passed": 4,
+            "total": 4
+          },
+          "rag_lookup": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_year": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_entity": {
+            "passed": 6,
+            "total": 8
+          },
+          "rag_two_facts": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_multi_source": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_missing": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_conflict": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_ignore_injection": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_negation": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_table": {
+            "passed": 8,
+            "total": 8
+          }
+        }
+      }
+    },
+    "candidate": {
+      "opaque_test": {
+        "passed": 195,
+        "total": 200,
+        "by_family": {
+          "short": {
+            "passed": 4,
+            "total": 4
+          },
+          "full": {
+            "passed": 4,
+            "total": 4
+          },
+          "relative": {
+            "passed": 4,
+            "total": 4
+          },
+          "reason": {
+            "passed": 4,
+            "total": 4
+          },
+          "dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "type": {
+            "passed": 4,
+            "total": 4
+          },
+          "edit_reason": {
+            "passed": 4,
+            "total": 4
+          },
+          "edit_dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_submit": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_approve": {
+            "passed": 4,
+            "total": 4
+          },
+          "abandon_submit": {
+            "passed": 4,
+            "total": 4
+          },
+          "abandon_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "other_withdraw": {
+            "passed": 3,
+            "total": 4
+          },
+          "approve": {
+            "passed": 4,
+            "total": 4
+          },
+          "reject": {
+            "passed": 4,
+            "total": 4
+          },
+          "suggest": {
+            "passed": 4,
+            "total": 4
+          },
+          "approve_missing": {
+            "passed": 4,
+            "total": 4
+          },
+          "mine": {
+            "passed": 4,
+            "total": 4
+          },
+          "pending": {
+            "passed": 4,
+            "total": 4
+          },
+          "policy": {
+            "passed": 4,
+            "total": 4
+          },
+          "quoted": {
+            "passed": 4,
+            "total": 4
+          },
+          "no_pending_confirm": {
+            "passed": 4,
+            "total": 4
+          },
+          "no_pending_cancel": {
+            "passed": 4,
+            "total": 4
+          },
+          "multi_task": {
+            "passed": 4,
+            "total": 4
+          },
+          "new_task": {
+            "passed": 4,
+            "total": 4
+          },
+          "vague_dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "identity": {
+            "passed": 4,
+            "total": 4
+          },
+          "ambiguous": {
+            "passed": 4,
+            "total": 4
+          },
+          "rag_lookup": {
+            "passed": 7,
+            "total": 8
+          },
+          "rag_year": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_entity": {
+            "passed": 6,
+            "total": 8
+          },
+          "rag_two_facts": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_multi_source": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_missing": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_conflict": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_ignore_injection": {
+            "passed": 7,
+            "total": 8
+          },
+          "rag_negation": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_table": {
+            "passed": 8,
+            "total": 8
+          }
+        }
+      }
+    },
+    "paired_delta": {
+      "gained": [
+        "r2/test/intent/full/wording-0/2",
+        "r2/test/intent/approve/wording-0/2",
+        "r2/test/intent/approve/wording-0/3"
+      ],
+      "lost": [
+        "r2/test/intent/other_withdraw/wording-0/2",
+        "r2/test/rag/lookup/7",
+        "r2/test/rag/ignore_injection/5"
+      ]
+    }
+  },
+  "deployed": false,
+  "weights_distribution": "private_local_and_training_server",
+  "limitations": [
+    "One training seed and a small fictional extraction environment.",
+    "Teacher-accepted training episodes are filtered; evaluation includes all frozen tasks.",
+    "No production ACL, business-write or general semantic accuracy claim.",
+    "No logits KD, environment RL, or student-state correction in this first tool experiment.",
+    "Phase 2 follows validation/probe and token-parameter diagnosis; extra training also differs from phase 1.",
+    "Training loop timing excludes initialization, teacher sampling and capability evaluation.",
+    "Examples are chosen after evaluation for illustration, not for epoch selection."
+  ],
+  "full_retention_gate_passed": false
+}
