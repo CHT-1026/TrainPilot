@@ -21,7 +21,7 @@ def collect(folder=DATA,workers=4,smoke=0,retry_http=False):
     for n,h in manifest['files'].items():
         if sha(folder/n)!=h:raise ValueError('Frozen input changed: '+n)
     for n,h in manifest['sources'].items():
-        if sha(ROOT/n)!=h:raise ValueError('Frozen environment changed: '+n)
+        if sha(ROOT/Path(n.replace('\\','/')))!=h:raise ValueError('Frozen environment changed: '+n)
     settings=dotenv_values(ROOT/'agent/.env.local')
     if settings.get('OPENAI_MODEL')!='glm-5.3':raise ValueError('Expected verified teacher configuration')
     endpoint=settings['OPENAI_API_BASE'].rstrip('/')+'/chat/completions'

@@ -17,7 +17,7 @@ def prepare():
     if not summary['complete'] or summary['accepted_train_episodes']<300 or summary['accepted_val_episodes']<30:
         raise ValueError('Teacher collection incomplete or insufficient validated trajectories')
     for name,h in frozen['files'].items():assert sha(DATA/name)==h,name
-    for name,h in frozen['sources'].items():assert sha(ROOT/name)==h,name
+    for name,h in frozen['sources'].items():assert sha(ROOT/Path(name.replace('\\','/')))==h,name
     assert sha(DATA/'train.jsonl')==summary['train_sha256']
     assert sha(DATA/'val.jsonl')==summary['validation_sha256']
     audit=load(DATA/'scoring_audit.json')
