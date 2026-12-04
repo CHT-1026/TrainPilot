@@ -2,6 +2,72 @@
 
 本项目是基于minimind的自学习开发项目，目的是从零开始构建一个轻量级语言模型，为用户提供规模训练中的结果分析。本项目在考虑实用性的同时，更多的是模型构建的学习项目，从零开始对模型的训练过程进行拆分重构，并在原有基础上进行改进。本项目中可能涉及到学习过程的记录，可酌情参考。
 
+## 当前本地演示
+
+当前本机演示通过 OpenAI 兼容 API 使用 `glm-5.3`，用于对比模型能力对 Agent 可靠性的影响。
+使用固定检索，不启用模型自主工具调用；请假与审批继续走确认后的业务工作流。
+推理时，问题、对话上下文和检索到的资料片段会发送到配置的模型网关。
+制度问答的生成内容未通过校验时，会明确展示可定位的检索原文片段供查阅；片段不冒充可靠总结，无检索证据时仍拒答。
+部署配置见 `agent/config/local_demo.json`，`model_backend=external` 时启动器跳过本地权重加载，
+核验 API 后启动网页。本机 `.env.local` 同步设置 `OPENAI_MODEL`、`RAG_LLM_MODEL`、
+`RAG_MODEL_SIMPLE` 和 `RAG_MODEL_COMPLEX`，保持 `RAG_TOOL_CALLS=false`。
+GLM-5.3 使用启用思考、低推理强度，并为思考与正文共用的输出预算预留空间。
+本机设置 `LLM_TRUST_ENV=false` 以使用直接 HTTP 连接，TLS 证书验证保持开启。
+密钥只存于被 Git 忽略的 `.env.local`，不会随代码提交。
+
+原 V6 配置已备份在本机 `.qa/before-glm-api/`；恢复其中的 `env.local` 到 `agent/.env.local`、
+`local_demo.json` 到 `agent/config/local_demo.json`，然后重启即可回退。
+V6 权重仍在 `runs/trainpilot_agent_lora_v6/adapter/`，适配器 SHA256 为
+`4d89275137bee224b724f06b2ff9990ab784d19e3ded9e570499b9abfd6407b8`。
+权重与本机配置不随 Git 提交；历史 V7 实验和评测记录保留。
+
+## 输出蒸馏试验
+
+最新扩量版本采用**离线输出蒸馏＋校验过滤＋旧样本回放＋LoRA SFT**。
+完整方法、复现前提、评测结果与已知退化见 [蒸馏实验记录](model/distillation/README.md)，
+可提交的脱敏统计见 [第二轮实验摘要](model/distillation/results/round2_summary.json)。
+本轮已固定为 [student-distill-r2-20261204](model/releases/student-distill-r2-20261204/README.md)，
+后续工具学习在此固定 adapter 上另建实验，不覆盖原版。
+
+首轮以 GLM-5.3 为教师，学生从原 Full SFT 底座与 V6 LoRA 接续训练。
+数据构建、教师采样和过滤入口为 `model/distillation/output_data.py`；教师认证只在本机
+读取被 Git 忽略的 `.env.local`，服务器只接收合成任务、教师最终输出与已校验权重。
+不蒸馏教师思考文本，本轮也不训练自主工具调用。
+
+```powershell
+.\.venv-agent\Scripts\python.exe -m model.distillation.output_data build
+.\.venv-agent\Scripts\python.exe -m model.distillation.output_data collect --workers 4
+```
+
+任务、参考答案与数据划分在教师调用前固定；教师输出仅通过校验后进入 SFT。
+训练集混入原 V6 训练侧回放，完整新测试集和旧业务回归集不参与训练或挑选 epoch。
+原始 Full SFT 断点可用 `python -m model.distillation.export_base` 流式导出为 BF16 分片，
+保留来源 SHA256；这与原本 BF16 本地推理使用的底座精度一致，不合并 V6。
+
+服务器使用独立环境、单张已核对的 GPU，执行：
+
+```bash
+TRAINPILOT_GPU_UUID=已核对的GPU_UUID bash model/distillation/run_remote.sh
+```
+
+配置位于 `model/config/distill_glm53_pilot.json`。入口先核验权重和数据哈希、监督目标未截断、
+划分无交叉，再测原 V6，执行两次更新的试跑并恢复完成三轮训练。
+通过新验证集选择 epoch，再对比完整新测试集和旧业务 JSON 回归集。
+数据、断点、逐题输出和实验报告保存在 `runs/distill_glm53_pilot/`，不会自动替换网页模型。
+这些指标只覆盖小规模合成任务与协议检查，不代表通用语义准确率或真实 Agent 总体成功率。
+首轮评分复核入口为 `python -m model.distillation.audit_scores`：它保留原始逐题结果，
+单独记录对等价时间表达的评分修正，不重训、不重新采样、不改变 epoch 选择。
+
+第二轮扩量试验使用 `model/distillation/round2_data.py` 和 `batch_teacher.py`：
+新合成场景、历史训练侧重新标注与旧训练回放分别记录来源，新增 100 条验证题和 200 条测试题，
+第一轮已观察的测试题只作历史回归。批次格式失败可以单独重试，语义不符的教师答案不改写为参考答案。
+配置为 `model/config/distill_glm53_round2.json`，从第一轮选出的 adapter 接续两轮；
+`run_round2.sh` 对比原 V6、第一轮与第二轮，按新验证集及旧开发集保持情况选 epoch。
+数据、逐题输出、训练断点和报告单独保存在 `runs/distill_glm53_round2/`。
+数据审查发现部分合成编号含有场景名称，因此另用 `opaque_holdout.py` 创建一致替换编号的
+验证/测试对照，以无语义编号验证集参与选模，并将无语义编号测试作为主要验收项。
+原始数据与评分同时保留；两种编号版本是同一批题的配对变体，不计为额外独立测试题。
+
 ## 项目结构如下
 
 ```text
@@ -11,13 +77,14 @@ trainpilot/
 │  ├─ config/               # 训练与模型配置
 │  ├─ dataset/              # 数据处理与训练语料
 │  ├─ trainer/              # 预训练、Full SFT、LoRA、GRPO
+│  ├─ distillation/         # 教师标注、输出校验、选模与蒸馏实验记录
 │  ├─ serving/              # 本机权重加载与工具兼容 API
 │  └─ test/                 # 模型测试代码与历史测试日志
 ├─ agent/                   # Agent 搭建与本地演示
 │  ├─ app/                  # LangGraph、业务服务、权限和 HTTP 接口
 │  ├─ enterprise_rag/       # 企业语料、索引、检索与证据校验
 │  ├─ local_runtime/        # 本地页面、服务编排与诊断
-│  ├─ config/               # 固定 V7 的部署配置
+│  ├─ config/               # 当前本地演示的固定版本配置
 │  ├─ sql/                  # 演示数据库结构及迁移
 │  └─ tests/                # Agent 测试
 ├─ runs/                    # 原权重与实验路径保持不变（不提交）

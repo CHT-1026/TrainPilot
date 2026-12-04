@@ -1,0 +1,23 @@
+{
+  "model": "runs/distill_fullsft_base",
+  "init_adapter": "runs/trainpilot_agent_lora_v6/adapter",
+  "data_path": "runs/distill_glm53_pilot/data/train.jsonl",
+  "validation_data_path": "runs/distill_glm53_pilot/data/val.jsonl",
+  "output_dir": "runs/distill_glm53_pilot/student",
+  "epochs": 3,
+  "batch_size": 1,
+  "accumulation_steps": 8,
+  "max_length": 2048,
+  "learning_rate": 0.00002,
+  "weight_decay": 0.01,
+  "optimizer": "adamw",
+  "grad_clip": 1.0,
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "seed": 20261204,
+  "cpu_threads": 4,
+  "log_steps": 5,
+  "save_steps": 20,
+  "save_training_state": true,
+  "save_epoch_adapters": true
+}

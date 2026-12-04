@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "release": "student-distill-r2-20261204",
+  "date": "2026-12-04",
+  "status": "evaluated_research_checkpoint",
+  "deployed": false,
+  "architecture": "Qwen3-1.7B",
+  "base_parameters": 1720574976,
+  "trainable_lora_parameters": 6422528,
+  "adapter_weight_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+  "base_source_checkpoint_sha256": "22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0",
+  "base_export_dtype": "bfloat16",
+  "base_weights": {
+    "model-00001.safetensors": "ad218c3aa8bc93b83b8f2e946e14655ec742a4ce6a148f3d8d9a0bdc3129616a",
+    "model-00002.safetensors": "4febf7cc6fb6845da506695cbbc4e63fa8d5c40fe72408a4f23bb3453adbb2ff",
+    "model-00003.safetensors": "357d44502fba8f4d01b206ba0f73f87f48d29b047ba6a655e0188f68d040ffe4",
+    "model-00004.safetensors": "f59cc140ca1e7b7ff7194384442fcd8a3f66eac37dcea03be61f32f93d9392d4",
+    "model-00005.safetensors": "ab5c53e4f3548fb714d33f8d50714f377067691e348579d445ea7b2c78546b79",
+    "model-00006.safetensors": "fca5457e52f1c102568807258d1f6d1e017f83c8e87f47a16ad74cdf5be5b990",
+    "model-00007.safetensors": "4514f9879a3175bcec076d5a1c784317626f7fdf6b0968f03fd4b653da97aa90",
+    "model-00008.safetensors": "9ba1016675126fed4749ac4ad8d916f2c5e7d000b04cbc74b1dad3050a1f6782",
+    "model-00009.safetensors": "9dd1db4e4fbf177d0f08e223a3bff2d098c85432582247c530007a2664f79b4e",
+    "model-00010.safetensors": "8ddbe6db8e11d9ecf4d0d63f151367057757a9577f90287dd08e0a85ca659652",
+    "model-00011.safetensors": "978957f1026f3e7212ee79b11266bdff94eb0d6b27898cfe52757e8dc51daa3e",
+    "model-00012.safetensors": "89e8b233ddb16abc2aebe28db9583e33fd2e1769025e35e8415f05e3a5740fc3",
+    "model-00013.safetensors": "c18ab92bbcc93749190bd014055a2caaac08d8a244acd0066afdeea121f287c4"
+  },
+  "base_is_project_full_sft": true,
+  "base_included_in_adapter_archive": false,
+  "training_config": "model/config/distill_glm53_round2.json",
+  "evaluation_summary": "model/distillation/results/round2_summary.json",
+  "selected_epoch": 1,
+  "selected_step": 526,
+  "limitations": [
+    "Synthetic task checks do not establish tool-use capability.",
+    "Three historical pilot cases regress relative to the first distillation round.",
+    "The project Full SFT base is required; vanilla Qwen weights are not equivalent."
+  ],
+  "files": {
+    "adapter/adapter_config.json": "404787d1ccb12df690eb095c323df80944a09f03df489f29eab9ee73a37d5b33",
+    "adapter/adapter_model.safetensors": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+    "adapter/added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+    "adapter/chat_template.jinja": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5",
+    "adapter/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "adapter/special_tokens_map.json": "6676f091c8bc4d1b50146427cfde92073402866b87b6e39223227931b70083e9",
+    "adapter/tokenizer.json": "c0acdaba32b920d640afb36af4396c91974e074735636e4016d17a8ed9c03730",
+    "adapter/tokenizer_config.json": "67e5a0a11cd35f9c00ee52e0af4cdc0baa75fea0cb5fce7d1beb251b4621d15c",
+    "adapter/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "asset": {
+    "name": "student-distill-r2-20261204.zip",
+    "sha256": "da26811319605c4681143b623b3a22072b043e8c0c9ee43bff1c2c808f032e4a",
+    "bytes": 27688139
+  }
+}

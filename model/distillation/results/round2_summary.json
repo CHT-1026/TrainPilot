@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "experiment_id": "distill_glm53_round2",
+  "recorded_date": "2026-12-04",
+  "source_baseline_commit": "4ab8488",
+  "includes_uncommitted_post_baseline_work": true,
+  "method": {
+    "name": "offline_response_distillation_with_verified_targets_replay_and_lora_sft",
+    "teacher": "glm-5.3",
+    "supervision": "teacher final responses plus old training replay; assistant-token cross entropy",
+    "teacher_logits_used": false,
+    "teacher_reasoning_content_trained": false,
+    "reinforcement_learning_used": false,
+    "on_policy_distillation_used": false,
+    "autonomous_tool_trajectory_training": false,
+    "base_quantized_to_4bit": false
+  },
+  "student": {
+    "architecture": "Qwen3-1.7B",
+    "actual_base": "project Full SFT BF16 export, loaded as FP32 for training",
+    "base_parameters": 1720574976,
+    "trainable_lora_parameters": 6422528,
+    "total_parameters": 1726997504,
+    "initial_adapter_sha256": "ed44b9f740a312692c2bdc46d0220a4418d1395ef98524c6ca891b6de1db0de8"
+  },
+  "data": {
+    "teacher_candidates": 3417,
+    "new_synthetic_candidates": 1917,
+    "historical_reannotation_candidates": 1500,
+    "accepted_teacher_targets": 3140,
+    "accepted_new_synthetic": 1768,
+    "accepted_historical_reannotation": 1372,
+    "retained_replay": 1064,
+    "training_prompts_after_dedup": 4204,
+    "modes": {
+      "intent_parse": 3388,
+      "enterprise_rag": 482,
+      "direct_reply": 42,
+      "oa_rag": 274,
+      "agent_reply": 18
+    },
+    "fresh_validation_tasks": 100,
+    "fresh_test_tasks": 200,
+    "old_development_tasks": 70,
+    "historical_pilot_tasks": 54,
+    "old_business_json_tasks": 105,
+    "new_intent_families": 30,
+    "new_rag_families": 10,
+    "train_wording_templates": 90,
+    "full_targets_retained": true,
+    "actual_max_tokens": {
+      "train": {
+        "examples": 4204,
+        "max_tokens": 1543
+      },
+      "val": {
+        "examples": 100,
+        "max_tokens": 1203
+      }
+    },
+    "hashes": {
+      "train": "3ab759dfd9ae41b39ce65c2dfb0e30d3f84bb28576c9615564fddcc671a34e2e",
+      "validation": "eb51e1cc060603dcaeef95db2913af52d2d4095d464eb7fc8c78d6dd77d0e239",
+      "data_manifest": "c8069882018d906611ffaf4dfb6d5c6165157d4cce6093a32ae05422f7525adc",
+      "teacher_summary": "ec6207223fec569e9f984df94d0f175ac054ea7e77b5abcf999729d68da5566f",
+      "scorer_source": "89d54416387e76d1a40e8dbb772a793d5cf1fc99d1f93e842a03e446d5c980e4",
+      "opaque_manifest": "42cc5a6df9819e3ad55dfca725e5a643ba2638a6dc479e9a704f7b30327f7cb7",
+      "problems_val_opaque.jsonl": "6ee6f7041f6a06ee72ec62d0a15d37d51b39fa944265c95d5e7a6be454cb14e2",
+      "problems_test_opaque.jsonl": "d1096c5fde44c9a3054ed5bbc283aec87ce9f112463ab67659f5a05a4f5e7fd8"
+    }
+  },
+  "teacher_sampling": {
+    "temperature": 0,
+    "thinking": "enabled",
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "main_batch_size": 8,
+    "main_workers": 6,
+    "format_retry_batch_size": 4,
+    "format_retry_workers": 4,
+    "requests_recorded": 474,
+    "reported_total_tokens": 2875847,
+    "final_sampling_or_batch_error_cases": 12,
+    "sampling_requests_cap": 600,
+    "reported_tokens_soft_cap": 6000000
+  },
+  "training": {
+    "config_path": "model/config/distill_glm53_round2.json",
+    "config": {
+      "model": "runs/distill_fullsft_base",
+      "init_adapter": "runs/distill_glm53_pilot/student/epoch_02/adapter",
+      "data_path": "runs/distill_glm53_round2/data/train.jsonl",
+      "validation_data_path": "runs/distill_glm53_round2/data/val.jsonl",
+      "output_dir": "runs/distill_glm53_round2/student",
+      "epochs": 2,
+      "batch_size": 4,
+      "accumulation_steps": 2,
+      "max_length": 2048,
+      "learning_rate": 1e-05,
+      "weight_decay": 0.01,
+      "optimizer": "adamw",
+      "grad_clip": 1.0,
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "seed": 20261205,
+      "cpu_threads": 4,
+      "log_steps": 25,
+      "save_steps": 100,
+      "save_training_state": true,
+      "save_epoch_adapters": true
+    },
+    "lora": {
+      "lora_rank": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "target_modules": [
+        "k_proj",
+        "o_proj",
+        "q_proj",
+        "v_proj"
+      ]
+    },
+    "parameter_dtype": "float32",
+    "compute_dtype": "bfloat16",
+    "gradient_checkpointing": true,
+    "epochs_completed": 2,
+    "optimizer_updates": 1052,
+    "selected_epoch": 1,
+    "selected_global_step": 526,
+    "resume_process_metrics": {
+      "event": "run_end",
+      "completed_epochs": 2,
+      "global_step": 1052,
+      "finished": true,
+      "train_tokens_this_run": 258499,
+      "loop_validation_export_seconds": 1388.5314892539755,
+      "supervised_tokens_per_second": 186.1671859806977,
+      "peak_allocated_mib": 22984.06640625
+    },
+    "performance_scope": "Training loop of the resumed process including epoch validation/export; excludes model/data/optimizer initialization, initial smoke, sampling, setup and capability evaluations."
+  },
+  "environment": {
+    "os": "Linux",
+    "python": "3.12.3",
+    "torch_runtime": "2.6.0+cu124",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "driver_reported_gpu_memory_gib": 48,
+    "dependency_spec": "model/distillation/requirements-server.txt"
+  },
+  "selection": {
+    "selected": {
+      "adapter": "runs/distill_glm53_round2/student/epoch_01/adapter",
+      "epoch": 1,
+      "eligible": true,
+      "score": 1.9257142857142857,
+      "olddev_new_failures": []
+    },
+    "candidates": [
+      {
+        "adapter": "runs/distill_glm53_round2/student/epoch_01/adapter",
+        "epoch": 1,
+        "eligible": true,
+        "score": 1.9257142857142857,
+        "olddev_new_failures": []
+      },
+      {
+        "adapter": "runs/distill_glm53_round2/student/epoch_02/adapter",
+        "epoch": 2,
+        "eligible": true,
+        "score": 1.9257142857142857,
+        "olddev_new_failures": []
+      }
+    ],
+    "rule": "Prefer no loss of previously correct old-development cases and no opaque-validation decrease; then mean opaque/old-development score; earliest epoch breaks ties. Tests never select."
+  },
+  "identity_robustness": {
+    "issue": "Some training identifiers encode task families.",
+    "training_identifiers_cleaned": false,
+    "opaque_variants_added_during_training_before_candidate_task_evaluation": true,
+    "paired_variants_not_additional_independent_tasks": true,
+    "teacher_calls_for_variants": 0,
+    "identifiers_replaced": 156
+  },
+  "decoding": {
+    "strategy": "greedy",
+    "max_new_tokens": 512,
+    "base_dtype": "bfloat16",
+    "adapter_dtype": "float32"
+  },
+  "models": {
+    "v6": {
+      "adapter_path": "runs/trainpilot_agent_lora_v6/adapter",
+      "adapter_sha256": "4d89275137bee224b724f06b2ff9990ab784d19e3ded9e570499b9abfd6407b8",
+      "primary_opaque_test": {
+        "passed": 151,
+        "total": 200
+      },
+      "panels": {
+        "fresh_test": {
+          "passed": 147,
+          "total": 200
+        },
+        "historical_pilot_test": {
+          "passed": 36,
+          "total": 54
+        },
+        "old_business_regression": {
+          "passed": 83,
+          "total": 105
+        }
+      }
+    },
+    "pilot": {
+      "adapter_path": "runs/distill_glm53_pilot/student/epoch_02/adapter",
+      "adapter_sha256": "ed44b9f740a312692c2bdc46d0220a4418d1395ef98524c6ca891b6de1db0de8",
+      "primary_opaque_test": {
+        "passed": 158,
+        "total": 200
+      },
+      "panels": {
+        "fresh_test": {
+          "passed": 156,
+          "total": 200
+        },
+        "historical_pilot_test": {
+          "passed": 51,
+          "total": 54
+        },
+        "old_business_regression": {
+          "passed": 92,
+          "total": 105
+        }
+      }
+    },
+    "selected": {
+      "adapter_path": "runs/distill_glm53_round2/student/epoch_01/adapter",
+      "adapter_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+      "primary_opaque_test": {
+        "passed": 195,
+        "total": 200
+      },
+      "panels": {
+        "fresh_test": {
+          "passed": 199,
+          "total": 200
+        },
+        "historical_pilot_test": {
+          "passed": 49,
+          "total": 54
+        },
+        "old_business_regression": {
+          "passed": 100,
+          "total": 105
+        }
+      }
+    }
+  },
+  "paired_regressions": {
+    "v6": {
+      "historical_pilot_test": {
+        "new_failures": 0,
+        "newly_correct": 13,
+        "new_failure_case_ids": []
+      },
+      "old_business_regression": {
+        "new_failures": 0,
+        "newly_correct": 17,
+        "new_failure_case_ids": []
+      }
+    },
+    "pilot": {
+      "historical_pilot_test": {
+        "new_failures": 3,
+        "newly_correct": 1,
+        "new_failure_case_ids": [
+          "distill/test/short_leave/template-1/1",
+          "distill/test/fill_dates/template-0/0",
+          "distill/test/fill_dates/template-0/1"
+        ]
+      },
+      "old_business_regression": {
+        "new_failures": 0,
+        "newly_correct": 8,
+        "new_failure_case_ids": []
+      }
+    }
+  },
+  "deployment": {
+    "deployed": false,
+    "daily_demo_model": "glm-5.3",
+    "all_historical_capabilities_retained_vs_pilot": false
+  },
+  "local_evidence_root": "runs/distill_glm53_round2/",
+  "limitations": [
+    "Single training seed; several training variables changed, so improvement is not isolated to dataset size.",
+    "Synthetic and previously seen regression panels; restrictive protocol/source checks are not general semantic or end-to-end Agent accuracy.",
+    "Training identifiers retain task cues; opaque heldout variants mitigate evaluation cues but do not clean training data.",
+    "Three formerly correct historical pilot cases regressed; full retention and production readiness are not established.",
+    "API model alias and zero temperature do not guarantee byte-identical regeneration; exact checking requires frozen private assets."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "model": "runs/distill_fullsft_base",
+  "init_adapter": "runs/distill_glm53_pilot/student/epoch_02/adapter",
+  "data_path": "runs/distill_glm53_round2/data/train.jsonl",
+  "validation_data_path": "runs/distill_glm53_round2/data/val.jsonl",
+  "output_dir": "runs/distill_glm53_round2/student",
+  "epochs": 2,
+  "batch_size": 4,
+  "accumulation_steps": 2,
+  "max_length": 2048,
+  "learning_rate": 0.00001,
+  "weight_decay": 0.01,
+  "optimizer": "adamw",
+  "grad_clip": 1.0,
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "seed": 20261205,
+  "cpu_threads": 4,
+  "log_steps": 25,
+  "save_steps": 100,
+  "save_training_state": true,
+  "save_epoch_adapters": true
+}
