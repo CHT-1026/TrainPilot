@@ -56,12 +56,12 @@ def prepare():
             'generation_reserve_tokens':512,'base_shards_verified':True}
     dump(RUN/'input_verification.json',report);print(canonical(report),flush=True)
 
-def select():
+def select(epochs=3):
     folder=RUN/'evaluation'
     baseline=load(folder/'frozen_development.json')
     baseline_correct={r['id'] for r in baseline['records'] if r['passed']}
     candidates=[]
-    for epoch in [1,2,3]:
+    for epoch in range(1,epochs+1):
         name=f'epoch_{epoch:02d}'
         tool=load(folder/(name+'_val.json'));old=load(folder/(name+'_development.json'))
         correct={r['id'] for r in old['records'] if r['passed']}
@@ -72,7 +72,7 @@ def select():
     eligible=[r for r in candidates if r['eligible']]
     best=max(eligible or candidates,key=lambda r:(r['tool_val_passed'],r['old_development_passed'],-r['epoch']))
     result={'candidates':candidates,'selected_epoch':best['epoch'],
-            'candidate_adapter':f'runs/tool_distill_v1/student/epoch_{best["epoch"]:02d}/adapter',
+            'candidate_adapter':f'{RUN.relative_to(ROOT).as_posix()}/student/epoch_{best["epoch"]:02d}/adapter',
             'retention_gate_passed':bool(eligible),'deployed':False,
             'selection_uses_test':False,'fallback_if_no_eligible':'Best validation candidate is evaluated for research only; frozen checkpoint remains the accepted baseline.'}
     dump(folder/'selection.json',result)
@@ -94,7 +94,7 @@ def report():
         regression[panel]={**old['panels'][panel],
                            'gained':[i for i in current if not prior[i]['passed'] and current[i]['passed']],
                            'lost':[i for i in current if prior[i]['passed'] and not current[i]['passed']]}
-    result={'experiment':'tool_distill_v1','start_adapter_sha256':START_SHA,
+    result={'experiment':RUN.name,'start_adapter_sha256':START_SHA,
             'selection':selection,'teacher':load(DATA/'teacher_summary.json'),
             'tool_test':{name:{k:v for k,v in model.items() if k!='records'} for name,model in models.items()},
             'paired_tool_delta':delta,'old_regression':regression,
@@ -104,9 +104,16 @@ def report():
                            'Teacher-accepted training episodes are filtered; evaluation includes all frozen tasks.',
                            'No production ACL, business-write or general semantic accuracy claim.',
                            'No logits KD, environment RL, or student-state correction in this first tool experiment.']}
+    if (RUN/'token_initialization.json').exists():
+        result['token_repair']=load(RUN/'token_initialization.json')
+        result['phase_trainable_parameters']=8192
+        result['lora_frozen_during_token_repair']=True
     dump(folder/'experiment_report.json',result)
     print(canonical({k:v for k,v in result.items() if k not in {'teacher','selection'}}),flush=True)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','select','report'])
-    a=p.parse_args();globals()[a.command]()
+    p.add_argument('--run-dir',type=Path,default=RUN);p.add_argument('--epochs',type=int,default=3)
+    a=p.parse_args();RUN=a.run_dir.resolve()
+    if a.command=='select':select(a.epochs)
+    else:globals()[a.command]()

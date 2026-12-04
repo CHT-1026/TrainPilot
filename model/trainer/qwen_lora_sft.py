@@ -23,6 +23,7 @@ def train(args=None):
     parser.add_argument("--lora-alpha", type=int, default=32)
     parser.add_argument("--lora-dropout", type=float, default=0.05)
     parser.add_argument("--target-modules", nargs="+", default=["q_proj", "k_proj", "v_proj", "o_proj"])
+    parser.add_argument("--trainable-token-only", action="store_true", help="只更新已有adapter中的选择性token参数，冻结LoRA")
     config_path = parser.parse_known_args(args)[0].config
     if config_path:
         defaults = json.loads(project_path(config_path).read_text(encoding="utf-8"))

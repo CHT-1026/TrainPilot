@@ -216,6 +216,20 @@ def export_model(causal_lm, tokenizer, directory, method):
     tokenizer.save_pretrained(directory)
 
 
+def select_token_parameters(model):
+    """Freeze all existing parameters; update only PEFT's selected token rows."""
+    count = 0
+    for name, parameter in model.named_parameters():
+        selected = "trainable_tokens_delta" in name
+        parameter.requires_grad_(selected)
+        if selected:
+            count += parameter.numel()
+    if count == 0:
+        raise ValueError("adapter没有可训练的选择性token行")
+    print(f"选择性token训练: {count} parameters; LoRA/base frozen", flush=True)
+    return count
+
+
 def run_training(args, lora_config=None):
     if min(args.epochs, args.batch_size, args.accumulation_steps, args.max_length, args.log_steps) <= 0:
         raise ValueError("epochs、batch、累积步数、长度和日志间隔必须为正")
@@ -270,6 +284,10 @@ def run_training(args, lora_config=None):
         else:
             from peft import get_peft_model
             causal_lm = get_peft_model(causal_lm, lora_config)
+    if getattr(args, "trainable_token_only", False):
+        if lora_config is None or not getattr(lora_config, "trainable_token_indices", None):
+            raise ValueError("token-only训练需要含选择性token参数的LoRA adapter")
+        select_token_parameters(causal_lm)
     if not args.no_gradient_checkpointing:
         causal_lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model = QwenLogitsModel(causal_lm).to(device)
@@ -277,6 +295,8 @@ def run_training(args, lora_config=None):
     signature = {k: v for k, v in vars(args).items() if k not in {
         "output_dir", "model_cache", "data_path", "validation_data_path", "resume", "prepare_only", "max_updates", "log_steps", "save_steps", "save_epoch_adapters", "init_adapter", "config",
     }}
+    if not getattr(args, "trainable_token_only", False):
+        signature.pop("trainable_token_only", None)  # Keep pre-existing resume signatures compatible.
     if initial_adapter is not None:
         signature["initial_adapter"] = initial_adapter
     signature.update(source_sha256=data_info["source_sha256"],

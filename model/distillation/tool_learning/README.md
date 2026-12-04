@@ -67,6 +67,34 @@ BF16 计算、FP32 冻结底座／可训练 adapter、梯度检查点、seed 202
 
 ## 执行与产物
 
+### 四个工具 token 的选择性修复（tool_distill_v2）
+
+第一阶段的原生工具验证仍为 6/60。参数检查发现固定 BF16 底座的
+`<tool_call>`、`</tool_call>`、`<tool_response>`、`</tool_response>` 四行完全相同，
+而输入嵌入与输出头共享权重。只训练 q/k/v/o LoRA 无法使这些相同输出行得到不同分数；
+贪心解码因此不能可靠区分工具开闭标记。原始 tokenizer 的往返测试保留工具标签，
+所以“解码删标记”这一早期猜测已被排除；FP32/BF16 对照也未消除首 token 失败。
+
+修复依据协议试跑、验证和底座参数检查决定，未依据工具测试结果设计。
+从第一阶段通过旧开发集保持门槛的 epoch 01 接续，使用 PEFT `trainable_token_indices`
+只为四行增加 8192 个可训练参数。初始化时逐项核对旧 LoRA 权重不变；本阶段冻结 LoRA 和底座，
+只学习这些 token 的输入／共享输出表示。单元测试验证：无选中 token 的输入也能通过共享输出头
+产生梯度、其他参数不变、保存重载后输出一致。
+
+配置见 [tool_distill_v2.json](../../config/tool_distill_v2.json)：同一批教师数据和回放，
+学习率 1e-4、weight decay 0、2 epoch、其余批次／上下文设置相同，seed 20261207。
+训练数据没有新增教师调用或测试题回放。选模继续要求旧 70 题开发集无新增退化，
+先按完整 60 题工具验证选择，再运行独立测试及历史回归。它仍是监督蒸馏，不是 RL。
+
+在已完成第一阶段选模和准备冻结资产后执行：
+
+```bash
+TRAINPILOT_GPU_UUID=已核对的空闲GPU_UUID bash model/distillation/tool_learning/run_v2.sh
+```
+
+本阶段保存在 `runs/tool_distill_v2/`；`token_initialization.json` 固定来源和选择性参数范围。
+新增 token 行使用标准 PEFT adapter 存储，底座文件与原固定学生副本不被改写。
+
 ```powershell
 # 本机：教师凭据只从被忽略的 agent/.env.local 读取。
 .\.venv-agent\Scripts\python.exe -m model.distillation.tool_learning.data
