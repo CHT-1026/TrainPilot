@@ -23,6 +23,11 @@ adapter SHA256 为 `5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e
 不代表生产检索质量，也不覆盖真实生产权限或写操作。
 事实回答采用原句摘录，评分核对完整事实句、年份、对象及实际交付证据；指标不是通用语义准确率。
 
+教师采样复核发现 5 条验证答案的事实和引用正确，仅加了“开机前／关机前”标题而被严格逐字比较拒绝。
+在学生训练和候选选模之前添加 `scoring.py`：只有标题紧邻对应完整事实句时才接受；标题与事实调换、
+年份／否定／数值改变及额外结论仍失败。保留原始严格评分与独立审计记录，不重采样、不改写答案，
+未查看任何学生测试输出。原始教师 534/540 通过，审计后 539/540；1 条非 JSON 输出仍失败。
+
 ## 固定任务与训练
 
 教师采样前冻结 480 个训练、60 个验证、120 个测试任务。
@@ -66,6 +71,9 @@ BF16 计算、FP32 冻结底座／可训练 adapter、梯度检查点、seed 202
 # 本机：教师凭据只从被忽略的 agent/.env.local 读取。
 .\.venv-agent\Scripts\python.exe -m model.distillation.tool_learning.data
 .\.venv-agent\Scripts\python.exe -m model.distillation.tool_learning.teacher --smoke-per-family 2 --workers 2
+.\.venv-agent\Scripts\python.exe -m model.distillation.tool_learning.teacher --workers 4
+# 复核保存的执行结果，不调用模型；随后重新导出逐步训练数据。
+.\.venv-agent\Scripts\python.exe -m model.distillation.tool_learning.audit
 .\.venv-agent\Scripts\python.exe -m model.distillation.tool_learning.teacher --workers 4
 ```
 

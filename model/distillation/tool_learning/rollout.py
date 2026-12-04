@@ -2,7 +2,8 @@
 import json
 import time
 
-from .environment import Environment, SYSTEM, TOOLS, canonical, validate
+from .environment import Environment, SYSTEM, TOOLS, canonical
+from .scoring import validate
 
 def run(task, complete, *, max_rounds=10, max_calls=12):
     env = Environment(task)

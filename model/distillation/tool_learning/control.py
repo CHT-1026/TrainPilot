@@ -20,6 +20,8 @@ def prepare():
     for name,h in frozen['sources'].items():assert sha(ROOT/name)==h,name
     assert sha(DATA/'train.jsonl')==summary['train_sha256']
     assert sha(DATA/'val.jsonl')==summary['validation_sha256']
+    audit=load(DATA/'scoring_audit.json')
+    assert audit['scorer_sha256']==sha(Path(__file__).with_name('scoring.py'))
     assert sha(ROOT/'runs/frozen/student-distill-r2-20261204/adapter/adapter_model.safetensors')==START_SHA
     base=ROOT/'runs/distill_fullsft_base';export=load(base/'export_manifest.json')
     assert export['source_sha256']=='22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0'

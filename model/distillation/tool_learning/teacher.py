@@ -27,7 +27,9 @@ def collect(folder=DATA,workers=4,smoke=0,retry_http=False):
     endpoint=settings['OPENAI_API_BASE'].rstrip('/')+'/chat/completions'
     key=settings['OPENAI_API_KEY']
     output=folder/'teacher_episodes.jsonl'; events_file=folder/'teacher_requests.jsonl'
-    saved={r['id']:r for r in read(output)} if output.exists() else {}
+    saved_source=folder/'teacher_episodes_audited.jsonl'
+    if not saved_source.exists():saved_source=output
+    saved={r['id']:r for r in read(saved_source)} if saved_source.exists() else {}
     events=read(events_file) if events_file.exists() else []
     budget={'requests':len(events),'reported_tokens':sum(e.get('usage',{}).get('total_tokens',0) for e in events),'reserved':0}
     limits=manifest['teacher_budget'];lock=threading.Lock()

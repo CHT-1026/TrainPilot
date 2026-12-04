@@ -94,6 +94,19 @@ class ExecutedToolLearningTest(unittest.TestCase):
         r=run(t,lambda *_:{'message':{'content':'search返回了正确答案，然后read也成功了。'},'stop_reason':'stop'})
         self.assertFalse(r['passed']);self.assertEqual(r['calls'],[])
 
+    def test_headings_are_allowed_only_when_bound_to_the_correct_complete_fact(self):
+        from model.distillation.tool_learning.scoring import validate as audited
+        t=task('val','pagination',1);env=Environment(t);env.run('list',{})
+        d=next(d for d in t['documents'] if '操作规范' in d['title'])
+        for offset in [0,2,4]:env.run('read',{'doc_id':d['doc_id'],'offset':offset})
+        start,stop=t['expected_clauses']
+        final={'status':'answerable','answer':'开机前：'+start+'关机前：'+stop,
+               'citations':[{'doc_id':d['doc_id'],'locator':f'line:{i+1}','quote':d['segments'][i]} for i in [0,4]]}
+        self.assertFalse(validate(t,final,env)['passed'])
+        self.assertTrue(audited(t,final,env)['passed'])
+        final['answer']='开机前：'+stop+'关机前：'+start
+        self.assertFalse(audited(t,final,env)['passed'])
+
     def test_split_documents_and_entities_are_disjoint(self):
         groups=[]
         for split in ['train','val','test']:

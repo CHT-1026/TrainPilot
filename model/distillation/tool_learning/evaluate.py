@@ -8,6 +8,7 @@ import time
 from .data import DATA, read, sha
 from .environment import canonical
 from .rollout import run
+from .scoring import VERSION
 
 def main():
     import torch
@@ -63,6 +64,7 @@ def main():
             'tasks_with_actual_calls':sum(bool(r['calls']) for r in records),
             'decode':'greedy_bfloat16_base_fp32_adapter','max_new_tokens':max_new,
             'context_limit':context_limit,'bare_json_fallback':False,
+            'scoring_version':VERSION,'strict_passed':sum(r['validation'].get('strict_passed',False) for r in records),
             'seconds':round(time.monotonic()-started,2),'records':records,
             'scope':'Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy.'}
     a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
