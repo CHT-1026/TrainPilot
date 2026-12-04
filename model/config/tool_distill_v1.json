@@ -1,0 +1,23 @@
+{
+  "model": "runs/distill_fullsft_base",
+  "init_adapter": "runs/frozen/student-distill-r2-20261204/adapter",
+  "data_path": "runs/tool_distill_v1/data/train_ready.jsonl",
+  "validation_data_path": "runs/tool_distill_v1/data/val_ready.jsonl",
+  "output_dir": "runs/tool_distill_v1/student",
+  "epochs": 3,
+  "batch_size": 2,
+  "accumulation_steps": 4,
+  "max_length": 4096,
+  "learning_rate": 0.00001,
+  "weight_decay": 0.01,
+  "optimizer": "adamw",
+  "grad_clip": 1.0,
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "seed": 20261206,
+  "cpu_threads": 4,
+  "log_steps": 20,
+  "save_steps": 100,
+  "save_training_state": true,
+  "save_epoch_adapters": true
+}

@@ -68,6 +68,13 @@ TRAINPILOT_GPU_UUID=已核对的GPU_UUID bash model/distillation/run_remote.sh
 验证/测试对照，以无语义编号验证集参与选模，并将无语义编号测试作为主要验收项。
 原始数据与评分同时保留；两种编号版本是同一批题的配对变体，不计为额外独立测试题。
 
+## 工具轨迹学习
+
+从固定的第二轮学生另建 `tool_distill_v1`，让教师在合成环境真实执行 `search/read/list`，
+记录动作与真实观察，校验后做 LoRA SFT，并用独立任务及旧能力回归验收。
+方法、固定划分、预算和选模规则见 [工具学习实验](model/distillation/tool_learning/README.md)。
+本轮不改变日常演示；模型权重仅保存在本机与训练服务器。
+
 ## 项目结构如下
 
 ```text

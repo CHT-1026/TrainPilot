@@ -35,7 +35,6 @@ def freeze(release, adapter, expected_sha, base):
     manifest = {
         'schema_version': 1, 'release': release, 'date': '2026-12-04',
         'status': 'evaluated_research_checkpoint', 'deployed': False,
-        'artifact_distribution': 'private_local_and_training_server',
         'architecture': 'Qwen3-1.7B', 'base_parameters': 1720574976,
         'trainable_lora_parameters': 6422528,
         'adapter_weight_sha256': expected_sha,
@@ -69,10 +68,13 @@ def freeze(release, adapter, expected_sha, base):
             entry.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(entry, content)
     manifest['asset'] = {'name': archive.name, 'sha256': sha(archive), 'bytes': archive.stat().st_size}
+    # Distribution is registry metadata; changing it must not change frozen archive bytes.
+    manifest['artifact_distribution'] = 'private_local_and_training_server'
     target = public / 'manifest.json'
     if target.exists():
         old = json.loads(target.read_text())
-        if old.get('adapter_weight_sha256') != expected_sha:
+        if (old.get('adapter_weight_sha256') != expected_sha or old.get('files') != manifest['files']
+                or old.get('base_weights') != manifest['base_weights']):
             raise ValueError('Refusing to replace different frozen weights')
     target.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'release': release, 'adapter_sha256': expected_sha,

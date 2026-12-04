@@ -84,6 +84,18 @@ class QwenSFTEncoder:
             (match.start(1), match.end())
             for match in re.finditer(r"<\|im_start\|>assistant\n(.*?)<\|im_end\|>", text, re.DOTALL)
         ]
+        if record.get("supervise_last_assistant"):
+            if messages[-1]["role"] != "assistant" or not spans:
+                raise ValueError("逐步监督样本必须以 assistant 结束")
+            prefix = self.tokenizer.apply_chat_template(
+                messages[:-1], tokenize=False, add_generation_prompt=True,
+                tools=tools, enable_thinking=False,
+            )
+            if not text.startswith(prefix):
+                raise ValueError("当前 assistant 的训练前缀与推理前缀不一致")
+            # Qwen3 removes thinking prefixes from historical tool turns.
+            # Supervise only this decision, after the exact inference prefill.
+            spans = [(max(spans[-1][0], len(prefix)), spans[-1][1])]
         labels = [
             token if end > start and any(left <= start and end <= right for left, right in spans)
             else IGNORE_INDEX
