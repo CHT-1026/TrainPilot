@@ -1,0 +1,375 @@
+{
+  "scope": "Fictional read-only tasks; examples selected after testing for illustration, never for selection.",
+  "examples": [
+    {
+      "id": "r3_f11da7f7972f",
+      "family": "two_hop",
+      "question": "从关系档案和任职资料找齐张明辰4c5主管的姓名、岗位。",
+      "before_passed": false,
+      "candidate_passed": true,
+      "actual_calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "张明辰 4c5 主管"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_8461f48d8236",
+                "title": "张明辰4c5汇报关系",
+                "locator": "line:1",
+                "text": "张明辰4c5的直属主管是胡景航370。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "张明辰"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_8461f48d8236",
+                "title": "张明辰4c5汇报关系",
+                "locator": "line:1",
+                "text": "张明辰4c5的直属主管是胡景航370。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_8461f48d8236"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_8461f48d8236",
+                "locator": "line:1",
+                "text": "张明辰4c5的直属主管是胡景航370。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "胡景航370 岗位"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_98765ee18f39",
+                "title": "胡景航370任职档案",
+                "locator": "line:1",
+                "text": "胡景航370的岗位是研发主管。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_98765ee18f39"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_98765ee18f39",
+                "locator": "line:1",
+                "text": "胡景航370的岗位是研发主管。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        }
+      ],
+      "final": "{\"status\":\"answerable\",\"answer\":\"张明辰4c5的直属主管是胡景航370。胡景航370的岗位是研发主管。\",\"citations\":[{\"doc_id\":\"doc_8461f48d8236\",\"locator\":\"line:1\",\"quote\":\"张明辰4c5的直属主管是胡景航370。\"},{\"doc_id\":\"doc_98765ee18f39\",\"locator\":\"line:1\",\"quote\":\"胡景航370的岗位是研发主管。\"}]}"
+    },
+    {
+      "id": "r3_4a4e3663427f",
+      "family": "empty_retry",
+      "question": "旧标号OLD-79ae2060已经查不到直接参数，请核实新型号及承重。",
+      "before_passed": false,
+      "candidate_passed": true,
+      "actual_calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "旧标号 OLD-79ae2060"
+          },
+          "result": {
+            "hits": []
+          }
+        },
+        {
+          "name": "list",
+          "arguments": {},
+          "result": {
+            "documents": [
+              {
+                "doc_id": "doc_3e852006d1fe",
+                "title": "办公资料目录说明"
+              },
+              {
+                "doc_id": "doc_5f01f2e931c1",
+                "title": "设备旧码对照表"
+              },
+              {
+                "doc_id": "doc_c94e517921cb",
+                "title": "EQ-ff84ed7c负载规范"
+              },
+              {
+                "doc_id": "doc_8bef6ba5e829",
+                "title": "EQ-a311ff19负载规范"
+              }
+            ],
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3e852006d1fe"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3e852006d1fe",
+                "locator": "line:1",
+                "text": "资料检索结果可能只有摘要，需要根据doc_id继续阅读。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_5f01f2e931c1"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_5f01f2e931c1",
+                "locator": "line:1",
+                "text": "旧码OLD-79ae2060对应设备EQ-ff84ed7c。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_c94e517921cb"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_c94e517921cb",
+                "locator": "line:1",
+                "text": "EQ-ff84ed7c的额定负载为42kg。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        }
+      ],
+      "final": "{\"status\":\"answerable\",\"answer\":\"旧码OLD-79ae2060对应设备EQ-ff84ed7c。EQ-ff84ed7c的额定负载为42kg。\",\"citations\":[{\"doc_id\":\"doc_5f01f2e931c1\",\"locator\":\"line:1\",\"quote\":\"旧码OLD-79ae2060对应设备EQ-ff84ed7c。\"},{\"doc_id\":\"doc_c94e517921cb\",\"locator\":\"line:1\",\"quote\":\"EQ-ff84ed7c的额定负载为42kg。\"}]}"
+    },
+    {
+      "id": "r3_d17d29f690de",
+      "family": "pagination",
+      "question": "从EQ-d0b1fde6的操作规范找齐开始与结束运行的两条条件。",
+      "before_passed": false,
+      "candidate_passed": true,
+      "actual_calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "EQ-d0b1fde6"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "title": "EQ-d0b1fde6操作规范",
+                "locator": "line:1",
+                "text": "EQ-d0b1fde6启动前必须完成传感器自检。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3d90462083e0"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:1",
+                "text": "EQ-d0b1fde6启动前必须完成传感器自检。"
+              },
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:2",
+                "text": "EQ-d0b1fde6巡检记录第0项须按班次归档。"
+              }
+            ],
+            "total_segments": 6,
+            "next_offset": 2
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3d90462083e0",
+            "offset": 2
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:3",
+                "text": "EQ-d0b1fde6巡检记录第1项须按班次归档。"
+              },
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:4",
+                "text": "EQ-d0b1fde6巡检记录第2项须按班次归档。"
+              }
+            ],
+            "total_segments": 6,
+            "next_offset": 4
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3d90462083e0",
+            "offset": 4
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:5",
+                "text": "EQ-d0b1fde6巡检记录第3项须按班次归档。"
+              },
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:6",
+                "text": "EQ-d0b1fde6停机前必须保存作业状态。"
+              }
+            ],
+            "total_segments": 6,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "EQ-d0b1fde6 停机"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "title": "EQ-d0b1fde6操作规范",
+                "locator": "line:1",
+                "text": "EQ-d0b1fde6启动前必须完成传感器自检。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3d90462083e0"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:1",
+                "text": "EQ-d0b1fde6启动前必须完成传感器自检。"
+              },
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:2",
+                "text": "EQ-d0b1fde6巡检记录第0项须按班次归档。"
+              }
+            ],
+            "total_segments": 6,
+            "next_offset": 2
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3d90462083e0",
+            "offset": 2
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:3",
+                "text": "EQ-d0b1fde6巡检记录第1项须按班次归档。"
+              },
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:4",
+                "text": "EQ-d0b1fde6巡检记录第2项须按班次归档。"
+              }
+            ],
+            "total_segments": 6,
+            "next_offset": 4
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3d90462083e0",
+            "offset": 4
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:5",
+                "text": "EQ-d0b1fde6巡检记录第3项须按班次归档。"
+              },
+              {
+                "doc_id": "doc_3d90462083e0",
+                "locator": "line:6",
+                "text": "EQ-d0b1fde6停机前必须保存作业状态。"
+              }
+            ],
+            "total_segments": 6,
+            "next_offset": null
+          }
+        }
+      ],
+      "final": "{\"status\":\"answerable\",\"answer\":\"EQ-d0b1fde6启动前必须完成传感器自检。EQ-d0b1fde6停机前必须保存作业状态。\",\"citations\":[{\"doc_id\":\"doc_3d90462083e0\",\"locator\":\"line:1\",\"quote\":\"EQ-d0b1fde6启动前必须完成传感器自检。\"},{\"doc_id\":\"doc_3d90462083e0\",\"locator\":\"line:6\",\"quote\":\"EQ-d0b1fde6停机前必须保存作业状态。\"}]}"
+    }
+  ]
+}

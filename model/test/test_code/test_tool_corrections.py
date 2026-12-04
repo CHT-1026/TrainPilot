@@ -4,6 +4,25 @@ from model.distillation.tool_learning.round3_data import make
 from model.distillation.tool_learning.rollout import run
 
 class CorrectionTests(unittest.TestCase):
+    def test_corrected_time_questions_and_index_use_the_same_equipment_id(self):
+        from model.distillation.tool_learning.round3_year_audit import make_checked
+        import re
+        for split in ['train','val','test']:
+            for i in range(20):
+                t=make_checked(split,'time',i)
+                code=re.search(r'EQ-[a-f0-9]{8}(?![a-f0-9])',t['expected_clauses'][0]).group()
+                self.assertEqual(re.findall(r'EQ-[a-f0-9]+',t['question']),[code])
+                self.assertIn(code,next(d for d in t['documents'] if '历年' in d['title'])['keys'])
+
+    def test_year_repair_preserves_gold_and_leaves_other_families_unchanged(self):
+        from model.distillation.tool_learning.round3_year_audit import repair_time_identifier
+        t=make('test','time',0);fixed=repair_time_identifier(t)
+        self.assertNotEqual(t['question'],fixed['question'])
+        for field in ['id','group_id','expected_clauses','required_evidence','expected_status']:
+            self.assertEqual(t[field],fixed[field])
+        self.assertEqual(repair_time_identifier(fixed),fixed)
+        self.assertEqual(repair_time_identifier(make('test','lookup',0)),make('test','lookup',0))
+
     def test_invalid_teacher_action_is_context_but_never_a_label(self):
         from model.distillation.tool_learning.round3_teacher import training_rows
         t=make('train','lookup',0)
