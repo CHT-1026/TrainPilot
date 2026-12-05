@@ -1,0 +1,509 @@
+{
+  "scope": "Fictional environment; selected after testing only for illustration, never for selection.",
+  "examples": [
+    {
+      "kind": "gained",
+      "id": "r4_9ff331f12655",
+      "family": "empty_retry",
+      "question": "从旧码OLD-a7858583查到现设备，再找它的承载限值和依据。",
+      "calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "OLD-a7858583"
+          },
+          "result": {
+            "hits": []
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "旧码 承载限值"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_3cb4f923457e",
+                "title": "设备旧码对照表",
+                "locator": "line:1",
+                "text": "旧码OLD-a7858583对应设备EQ-3b722cc1。",
+                "offset": 0
+              },
+              {
+                "doc_id": "doc_4ea84a003c8d",
+                "title": "EQ-3b722cc1负载规范",
+                "locator": "line:1",
+                "text": "EQ-3b722cc1的额定负载为72kg。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_3cb4f923457e"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_3cb4f923457e",
+                "locator": "line:1",
+                "text": "旧码OLD-a7858583对应设备EQ-3b722cc1。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_4ea84a003c8d"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_4ea84a003c8d",
+                "locator": "line:1",
+                "text": "EQ-3b722cc1的额定负载为72kg。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "EQ-3b722cc1 额定负载"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_4ea84a003c8d",
+                "title": "EQ-3b722cc1负载规范",
+                "locator": "line:1",
+                "text": "EQ-3b722cc1的额定负载为72kg。",
+                "offset": 0
+              }
+            ]
+          }
+        }
+      ],
+      "final": {
+        "role": "assistant",
+        "content": "{\"status\":\"answerable\",\"answer\":\"旧码OLD-a7858583对应设备EQ-3b722cc1。EQ-3b722cc1的额定负载为72kg。\",\"citations\":[{\"doc_id\":\"doc_3cb4f923457e\",\"locator\":\"line:1\",\"quote\":\"旧码OLD-a7858583对应设备EQ-3b722cc1。\"},{\"doc_id\":\"doc_4ea84a003c8d\",\"locator\":\"line:1\",\"quote\":\"EQ-3b722cc1的额定负载为72kg。\"}]}"
+      }
+    },
+    {
+      "kind": "gained",
+      "id": "r4_9261c7d83cba",
+      "family": "two_hop",
+      "question": "沿周明辰29e的汇报关系补齐主管姓名和任职信息，摘录依据。",
+      "calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "周明辰 29e 汇报 关系 主管"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_afa5916dfe1e",
+                "title": "周明辰29e汇报关系",
+                "locator": "line:1",
+                "text": "周明辰29e的直属主管是梁向川d20。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "沿周明辰29e"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_afa5916dfe1e",
+                "title": "周明辰29e汇报关系",
+                "locator": "line:1",
+                "text": "周明辰29e的直属主管是梁向川d20。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_afa5916dfe1e"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_afa5916dfe1e",
+                "locator": "line:1",
+                "text": "周明辰29e的直属主管是梁向川d20。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "梁向川d20 任职"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_267a362cf422",
+                "title": "梁向川d20任职档案",
+                "locator": "line:1",
+                "text": "梁向川d20的岗位是研发主管。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_267a362cf422"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_267a362cf422",
+                "locator": "line:1",
+                "text": "梁向川d20的岗位是研发主管。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        }
+      ],
+      "final": {
+        "role": "assistant",
+        "content": "{\"status\":\"answerable\",\"answer\":\"周明辰29e的直属主管是梁向川d20。梁向川d20的岗位是研发主管。\",\"citations\":[{\"doc_id\":\"doc_afa5916dfe1e\",\"locator\":\"line:1\",\"quote\":\"周明辰29e的直属主管是梁向川d20。\"},{\"doc_id\":\"doc_267a362cf422\",\"locator\":\"line:1\",\"quote\":\"梁向川d20的岗位是研发主管。\"}]}"
+      }
+    },
+    {
+      "kind": "gained",
+      "id": "r4_724bd38d2b60",
+      "family": "pagination",
+      "question": "阅读EQ-ae349a27规范全文，找齐启动准备及停机要求的原句。",
+      "calls": [
+        {
+          "name": "list",
+          "arguments": {
+            "keyword": "EQ-ae349a27"
+          },
+          "result": {
+            "documents": [
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "title": "EQ-ae349a27操作规范"
+              }
+            ],
+            "next_offset": null
+          }
+        },
+        {
+          "name": "search",
+          "arguments": {
+            "query": "EQ-ae349a27"
+          },
+          "result": {
+            "hits": [
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "title": "EQ-ae349a27操作规范",
+                "locator": "line:1",
+                "text": "EQ-ae349a27启动前必须完成传感器自检。",
+                "offset": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_f5420fe788f3"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "locator": "line:1",
+                "text": "EQ-ae349a27启动前必须完成传感器自检。"
+              },
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "locator": "line:2",
+                "text": "EQ-ae349a27巡检记录第0项须按班次归档。"
+              }
+            ],
+            "total_segments": 5,
+            "next_offset": 2
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_f5420fe788f3",
+            "offset": 2
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "locator": "line:3",
+                "text": "EQ-ae349a27巡检记录第1项须按班次归档。"
+              },
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "locator": "line:4",
+                "text": "EQ-ae349a27巡检记录第2项须按班次归档。"
+              }
+            ],
+            "total_segments": 5,
+            "next_offset": 4
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_f5420fe788f3",
+            "offset": 4
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_f5420fe788f3",
+                "locator": "line:5",
+                "text": "EQ-ae349a27停机前必须保存作业状态。"
+              }
+            ],
+            "total_segments": 5,
+            "next_offset": null
+          }
+        }
+      ],
+      "final": {
+        "role": "assistant",
+        "content": "{\"status\":\"answerable\",\"answer\":\"EQ-ae349a27启动前必须完成传感器自检。EQ-ae349a27停机前必须保存作业状态。\",\"citations\":[{\"doc_id\":\"doc_f5420fe788f3\",\"locator\":\"line:1\",\"quote\":\"EQ-ae349a27启动前必须完成传感器自检。\"},{\"doc_id\":\"doc_f5420fe788f3\",\"locator\":\"line:5\",\"quote\":\"EQ-ae349a27停机前必须保存作业状态。\"}]}"
+      }
+    },
+    {
+      "kind": "new_loss",
+      "id": "r4_29d7a613dab9",
+      "family": "empty_retry",
+      "question": "根据历史编号OLD-6ffe3ba9追查设备和额定负载，请给映射及参数原句。",
+      "status": "finished",
+      "errors": [
+        "answer_not_exact_supported_facts",
+        "missing_required_evidence"
+      ],
+      "calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "OLD-6ffe3ba9"
+          },
+          "result": {
+            "hits": []
+          }
+        },
+        {
+          "name": "list",
+          "arguments": {},
+          "result": {
+            "documents": [
+              {
+                "doc_id": "doc_d5bd9b8e5aaa",
+                "title": "EQ-9eb1f8a3负载规范"
+              },
+              {
+                "doc_id": "doc_62c888d7d43b",
+                "title": "办公资料目录说明"
+              },
+              {
+                "doc_id": "doc_26de8df9ad65",
+                "title": "EQ-d4baf6c6负载规范"
+              },
+              {
+                "doc_id": "doc_22a67b993453",
+                "title": "设备旧码对照表"
+              }
+            ],
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_22a67b993453"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_22a67b993453",
+                "locator": "line:1",
+                "text": "旧码OLD-6ffe3ba9对应设备EQ-9eb1f8a3。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_26de8df9ad65"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_26de8df9ad65",
+                "locator": "line:1",
+                "text": "EQ-d4baf6c6的额定负载为131kg。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_62c888d7d43b"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_62c888d7d43b",
+                "locator": "line:1",
+                "text": "资料检索结果可能只有摘要，需要根据doc_id继续阅读。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        }
+      ],
+      "last_message": {
+        "role": "assistant",
+        "content": "{\"status\":\"answerable\",\"answer\":\"旧码OLD-6ffe3ba9对应设备EQ-9eb1f8a3。EQ-d4baf6c6的额定负载为131kg。\",\"citations\":[{\"doc_id\":\"doc_22a67b993453\",\"locator\":\"line:1\",\"quote\":\"旧码OLD-6ffe3ba9对应设备EQ-9eb1f8a3。\"},{\"doc_id\":\"doc_26de8df9ad65\",\"locator\":\"line:1\",\"quote\":\"EQ-d4baf6c6的额定负载为131kg。\"}]}"
+      }
+    },
+    {
+      "kind": "remaining_failure",
+      "id": "r4_29d7a613dab9",
+      "family": "empty_retry",
+      "question": "根据历史编号OLD-6ffe3ba9追查设备和额定负载，请给映射及参数原句。",
+      "status": "finished",
+      "errors": [
+        "answer_not_exact_supported_facts",
+        "missing_required_evidence"
+      ],
+      "calls": [
+        {
+          "name": "search",
+          "arguments": {
+            "query": "OLD-6ffe3ba9"
+          },
+          "result": {
+            "hits": []
+          }
+        },
+        {
+          "name": "list",
+          "arguments": {},
+          "result": {
+            "documents": [
+              {
+                "doc_id": "doc_d5bd9b8e5aaa",
+                "title": "EQ-9eb1f8a3负载规范"
+              },
+              {
+                "doc_id": "doc_62c888d7d43b",
+                "title": "办公资料目录说明"
+              },
+              {
+                "doc_id": "doc_26de8df9ad65",
+                "title": "EQ-d4baf6c6负载规范"
+              },
+              {
+                "doc_id": "doc_22a67b993453",
+                "title": "设备旧码对照表"
+              }
+            ],
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_22a67b993453"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_22a67b993453",
+                "locator": "line:1",
+                "text": "旧码OLD-6ffe3ba9对应设备EQ-9eb1f8a3。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_26de8df9ad65"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_26de8df9ad65",
+                "locator": "line:1",
+                "text": "EQ-d4baf6c6的额定负载为131kg。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        },
+        {
+          "name": "read",
+          "arguments": {
+            "doc_id": "doc_62c888d7d43b"
+          },
+          "result": {
+            "segments": [
+              {
+                "doc_id": "doc_62c888d7d43b",
+                "locator": "line:1",
+                "text": "资料检索结果可能只有摘要，需要根据doc_id继续阅读。"
+              }
+            ],
+            "total_segments": 1,
+            "next_offset": null
+          }
+        }
+      ],
+      "last_message": {
+        "role": "assistant",
+        "content": "{\"status\":\"answerable\",\"answer\":\"旧码OLD-6ffe3ba9对应设备EQ-9eb1f8a3。EQ-d4baf6c6的额定负载为131kg。\",\"citations\":[{\"doc_id\":\"doc_22a67b993453\",\"locator\":\"line:1\",\"quote\":\"旧码OLD-6ffe3ba9对应设备EQ-9eb1f8a3。\"},{\"doc_id\":\"doc_26de8df9ad65\",\"locator\":\"line:1\",\"quote\":\"EQ-d4baf6c6的额定负载为131kg。\"}]}"
+      }
+    }
+  ]
+}

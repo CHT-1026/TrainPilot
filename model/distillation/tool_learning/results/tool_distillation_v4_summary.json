@@ -1,0 +1,1255 @@
+{
+  "experiment": "tool_distill_v4",
+  "method": "three student-state correction rounds with old-training replay and frozen old-student KL",
+  "data": {
+    "experiment": "tool_distill_v4",
+    "rounds": 3,
+    "seed": 20261215,
+    "start_adapter_sha256": "2f27d0f8526cd7765afaed8fd303b2b542b0200d9f7073ed65d6c24062cca007",
+    "retention_reference_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+    "validation_tasks": 100,
+    "test_tasks": 200,
+    "training_tasks_per_round": 400,
+    "student_training_tasks_per_round": 120,
+    "training_family_counts": {
+      "empty_retry": 30,
+      "two_hop": 30,
+      "pagination": 20,
+      "conflict": 12,
+      "time": 10,
+      "missing": 6,
+      "lookup": 4,
+      "injection": 4,
+      "clarify": 2,
+      "no_tool": 2
+    },
+    "bootstrap_tasks": 60,
+    "training_unique_inputs": {
+      "tasks_val.jsonl": 100,
+      "tasks_test.jsonl": 200,
+      "round_01_tasks_train.jsonl": 400,
+      "round_02_tasks_train.jsonl": 400,
+      "round_03_tasks_train.jsonl": 400
+    },
+    "critical_old_training_rows": 1089,
+    "rows_per_round": 3072,
+    "old_cyclic_rows": 1408,
+    "old_critical_rows": 384,
+    "historical_tool_rows": 640,
+    "new_teacher_rows": 640,
+    "retention_kl_weight": 1.0,
+    "retention_temperature": 1.0,
+    "round_epochs": 1,
+    "learning_rate": 3e-06,
+    "teacher_budget": {
+      "max_requests": 3000,
+      "max_reported_tokens": 5000000
+    },
+    "correction_seed_calls_limit": 4,
+    "max_corrections_per_family": 24,
+    "files": {
+      "tasks_val.jsonl": "13aa607a8c6ab7d670af7fea8e087671803103e92f1c1d3560139c07b6777e7f",
+      "tasks_test.jsonl": "e56722647392992413c6d66b4b47d73a1bb0b0e9f78143ffb8b5f04ad962e4e0",
+      "round_01_tasks_train.jsonl": "fb0e7108495475ef552c531041d34c621a216a9c626c60593466efbeec12bff7",
+      "round_01_student_tasks.jsonl": "5ed16159f076a4b640d131cbbd8ac67a4b34c040bfdcabb4c1460b5df3418ddf",
+      "bootstrap_tasks.jsonl": "a66f980c20403cbe851c3e89aaf0c65ca8c82dbda7a6b813de31c5bcca422fe1",
+      "round_02_tasks_train.jsonl": "bd65f72eb1d1eb1c658cadf97fcb8df2d90e08d329c57a8c94e7555e9071188b",
+      "round_02_student_tasks.jsonl": "35f0beb754c6b441a9fe0343a3b23a5ae85f7bafbbd192b4e4943bd1f1f7be4d",
+      "round_03_tasks_train.jsonl": "5eb95f9ba0d8b534ee63a46693e390c5a2858efc1b99314c566fbd319daf5827",
+      "round_03_student_tasks.jsonl": "57642a70d6bb4b20a05d8866a430fe7071ba1d5fd45bf7826f6088da7729ddc9",
+      "old_replay.jsonl": "3ab759dfd9ae41b39ce65c2dfb0e30d3f84bb28576c9615564fddcc671a34e2e",
+      "tool_replay.jsonl": "e432ad485e787a87c6895808f7feca106193262601e14de39ad0d6690e663d94",
+      "val_ready.jsonl": "11d6f7a60663e4dde22b85a3dc43ace26e6515b1f9abe76ccb24d4cd6e19d0ec"
+    },
+    "environment_sha256": "a747a4a70b0f07e7459f7a3b8d0672cf474f030ae9b8760b2118a4354410bc45",
+    "scorer_sha256": "4fd09261c9f5f65650e156a871f2c57d172205c53a95abf851f4fc095ab3685a",
+    "generator_sha256": "43d8fa15bc368aa7e78c7e19a86ce9f6ce907bee6d16781b23cd1988e5aba3ff",
+    "selection": "Highest fresh validation among rounds with no lost correct old-development cases versus frozen R2; otherwise research-only best validation.",
+    "final_test_only_after_all_rounds_and_selection": true,
+    "original_and_v3_models_remain_fixed": true,
+    "scope": "One seed; fictional read-only exact-extraction environment; no logit KD from external teacher or environment RL."
+  },
+  "selection": {
+    "candidates": [
+      {
+        "round": 1,
+        "tool_validation": 70,
+        "validation_total": 100,
+        "old_development": 66,
+        "old_lost_versus_original": [
+          "v6-val-f11-confirm-0",
+          "v6-val-f11-confirm-2",
+          "v6-val-f11-confirm-3"
+        ],
+        "eligible": false
+      },
+      {
+        "round": 2,
+        "tool_validation": 69,
+        "validation_total": 100,
+        "old_development": 65,
+        "old_lost_versus_original": [
+          "v6-val-f11-confirm-0",
+          "v6-val-f11-confirm-1",
+          "v6-val-f11-confirm-2",
+          "v6-val-f11-confirm-3"
+        ],
+        "eligible": false
+      },
+      {
+        "round": 3,
+        "tool_validation": 80,
+        "validation_total": 100,
+        "old_development": 64,
+        "old_lost_versus_original": [
+          "v6-val-f10-abandon-withdraw",
+          "v6-val-f11-confirm-0",
+          "v6-val-f11-confirm-1",
+          "v6-val-f11-confirm-2",
+          "v6-val-f11-confirm-3"
+        ],
+        "eligible": false
+      }
+    ],
+    "selected_round": 3,
+    "candidate_adapter": "runs/tool_distill_v4/round_03/student/adapter",
+    "old_development_gate_passed": false,
+    "source_tool_validation": 71,
+    "tool_validation_improved": true,
+    "test_used_for_selection": false,
+    "deployed": false,
+    "research_only": true
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "adapter": "runs/tool_distill_v4/round_01/student/adapter",
+      "adapter_sha256": "38b63b5676c1f554fed95f0ece0ff9513ede56f97b253d1196aeadae5a6a4f69",
+      "source_adapter_sha256": "2f27d0f8526cd7765afaed8fd303b2b542b0200d9f7073ed65d6c24062cca007",
+      "optimizer_parameters_verified": 6430720,
+      "optimizer_tensors": 225,
+      "reference_trainable_parameters": 0,
+      "retention_reference_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+      "reference_target_tokens": 49743,
+      "mean_kl_per_old_token": 0.003919343201153838,
+      "updates": 384,
+      "initial_and_source_weights_preserved": true
+    },
+    {
+      "round": 2,
+      "adapter": "runs/tool_distill_v4/round_02/student/adapter",
+      "adapter_sha256": "9aed610afcd4b2abac1adc6e4e5600b4bf17544f2af5001e76a704803c9e934d",
+      "source_adapter_sha256": "38b63b5676c1f554fed95f0ece0ff9513ede56f97b253d1196aeadae5a6a4f69",
+      "optimizer_parameters_verified": 6430720,
+      "optimizer_tensors": 225,
+      "reference_trainable_parameters": 0,
+      "retention_reference_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+      "reference_target_tokens": 49874,
+      "mean_kl_per_old_token": 0.003314660953537044,
+      "updates": 384,
+      "initial_and_source_weights_preserved": true
+    },
+    {
+      "round": 3,
+      "adapter": "runs/tool_distill_v4/round_03/student/adapter",
+      "adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+      "source_adapter_sha256": "9aed610afcd4b2abac1adc6e4e5600b4bf17544f2af5001e76a704803c9e934d",
+      "optimizer_parameters_verified": 6430720,
+      "optimizer_tensors": 225,
+      "reference_trainable_parameters": 0,
+      "retention_reference_sha256": "5140db7ab53734f233de94d63f1da457a6c2514252ff67323c1c41a2982e2f4a",
+      "reference_target_tokens": 50319,
+      "mean_kl_per_old_token": 0.003301565403980257,
+      "updates": 384,
+      "initial_and_source_weights_preserved": true
+    }
+  ],
+  "new_tool_test": {
+    "baseline": {
+      "adapter_sha256": "2f27d0f8526cd7765afaed8fd303b2b542b0200d9f7073ed65d6c24062cca007",
+      "split": "test",
+      "task_file_sha256": "e56722647392992413c6d66b4b47d73a1bb0b0e9f78143ffb8b5f04ad962e4e0",
+      "passed": 147,
+      "total": 200,
+      "by_family": {
+        "time": {
+          "passed": 19,
+          "total": 20,
+          "actual_calls": 59
+        },
+        "lookup": {
+          "passed": 15,
+          "total": 20,
+          "actual_calls": 61
+        },
+        "empty_retry": {
+          "passed": 9,
+          "total": 20,
+          "actual_calls": 118
+        },
+        "missing": {
+          "passed": 19,
+          "total": 20,
+          "actual_calls": 90
+        },
+        "clarify": {
+          "passed": 11,
+          "total": 20,
+          "actual_calls": 46
+        },
+        "conflict": {
+          "passed": 17,
+          "total": 20,
+          "actual_calls": 73
+        },
+        "injection": {
+          "passed": 11,
+          "total": 20,
+          "actual_calls": 88
+        },
+        "no_tool": {
+          "passed": 20,
+          "total": 20,
+          "actual_calls": 0
+        },
+        "two_hop": {
+          "passed": 18,
+          "total": 20,
+          "actual_calls": 90
+        },
+        "pagination": {
+          "passed": 8,
+          "total": 20,
+          "actual_calls": 118
+        }
+      },
+      "statuses": {
+        "finished": 192,
+        "malformed_native_tool_protocol": 8
+      },
+      "actual_calls": 743,
+      "tasks_with_actual_calls": 173,
+      "decode": "greedy_bfloat16_base_fp32_adapter",
+      "max_new_tokens": 512,
+      "context_limit": 4096,
+      "bare_json_fallback": false,
+      "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+      "strict_passed": 147,
+      "seconds": 1594.62,
+      "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy."
+    },
+    "candidate": {
+      "adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+      "split": "test",
+      "task_file_sha256": "e56722647392992413c6d66b4b47d73a1bb0b0e9f78143ffb8b5f04ad962e4e0",
+      "passed": 163,
+      "total": 200,
+      "by_family": {
+        "time": {
+          "passed": 19,
+          "total": 20,
+          "actual_calls": 56
+        },
+        "lookup": {
+          "passed": 18,
+          "total": 20,
+          "actual_calls": 65
+        },
+        "empty_retry": {
+          "passed": 13,
+          "total": 20,
+          "actual_calls": 110
+        },
+        "missing": {
+          "passed": 19,
+          "total": 20,
+          "actual_calls": 83
+        },
+        "clarify": {
+          "passed": 16,
+          "total": 20,
+          "actual_calls": 33
+        },
+        "conflict": {
+          "passed": 15,
+          "total": 20,
+          "actual_calls": 81
+        },
+        "injection": {
+          "passed": 18,
+          "total": 20,
+          "actual_calls": 89
+        },
+        "no_tool": {
+          "passed": 20,
+          "total": 20,
+          "actual_calls": 0
+        },
+        "two_hop": {
+          "passed": 16,
+          "total": 20,
+          "actual_calls": 104
+        },
+        "pagination": {
+          "passed": 9,
+          "total": 20,
+          "actual_calls": 109
+        }
+      },
+      "statuses": {
+        "finished": 192,
+        "malformed_native_tool_protocol": 6,
+        "round_budget_exhausted": 2
+      },
+      "actual_calls": 730,
+      "tasks_with_actual_calls": 176,
+      "decode": "greedy_bfloat16_base_fp32_adapter",
+      "max_new_tokens": 512,
+      "context_limit": 4096,
+      "bare_json_fallback": false,
+      "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+      "strict_passed": 163,
+      "seconds": 1618.04,
+      "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy."
+    }
+  },
+  "new_tool_paired": {
+    "gained": [
+      "r4_27b3fe06801e",
+      "r4_724bd38d2b60",
+      "r4_9261c7d83cba",
+      "r4_6afb0db5738e",
+      "r4_9ff331f12655",
+      "r4_02c2246ac64d",
+      "r4_4436e32f58c0",
+      "r4_f8d31148f454",
+      "r4_5c6769b676b4",
+      "r4_7bbb9c642559",
+      "r4_95153ebfd7ba",
+      "r4_d56169d50b74",
+      "r4_cb0d80adaca5",
+      "r4_4a38bbe08dcd",
+      "r4_a0c0d578adab",
+      "r4_c0cd41218f58",
+      "r4_f6cd35f17416",
+      "r4_7c90411d3abc",
+      "r4_957c9d35059d",
+      "r4_19893b20eb94",
+      "r4_6ed094f1f8ef",
+      "r4_8e6561daab68",
+      "r4_b94bfbb39c15",
+      "r4_f695c02f71b2",
+      "r4_878f8acbfd82",
+      "r4_c08ca36136f2",
+      "r4_cbeae36ad45e",
+      "r4_3077e11c4db5",
+      "r4_7ea7cfc810a9",
+      "r4_3c2e7f3add2f"
+    ],
+    "lost": [
+      "r4_29d7a613dab9",
+      "r4_8c7c6677706c",
+      "r4_87a73cffe967",
+      "r4_d28d22239650",
+      "r4_daad490ee909",
+      "r4_43f1d658dfe4",
+      "r4_2391f3295512",
+      "r4_8784a473e7d5",
+      "r4_bc08d8e94a1d",
+      "r4_ea212ce75168",
+      "r4_f6ab4ce4b85b",
+      "r4_fc5c35907ee8",
+      "r4_b519c6397a55",
+      "r4_5b2bba3cde67"
+    ]
+  },
+  "historical200": {
+    "source_passed": 153,
+    "candidate_passed": 169,
+    "total": 200,
+    "by_family": {
+      "two_hop": {
+        "passed": 16,
+        "total": 20,
+        "actual_calls": 92
+      },
+      "no_tool": {
+        "passed": 20,
+        "total": 20,
+        "actual_calls": 0
+      },
+      "pagination": {
+        "passed": 16,
+        "total": 20,
+        "actual_calls": 123
+      },
+      "lookup": {
+        "passed": 20,
+        "total": 20,
+        "actual_calls": 42
+      },
+      "time": {
+        "passed": 20,
+        "total": 20,
+        "actual_calls": 66
+      },
+      "conflict": {
+        "passed": 10,
+        "total": 20,
+        "actual_calls": 68
+      },
+      "empty_retry": {
+        "passed": 11,
+        "total": 20,
+        "actual_calls": 114
+      },
+      "clarify": {
+        "passed": 19,
+        "total": 20,
+        "actual_calls": 47
+      },
+      "missing": {
+        "passed": 19,
+        "total": 20,
+        "actual_calls": 77
+      },
+      "injection": {
+        "passed": 18,
+        "total": 20,
+        "actual_calls": 65
+      }
+    },
+    "paired": {
+      "gained": [
+        "r3_884dc1572f07",
+        "r3_5423e83ae4f9",
+        "r3_22c6ccdd30c2",
+        "r3_77a1e70470de",
+        "r3_907501e660b2",
+        "r3_dc2e3107b24e",
+        "r3_42cb3487eecd",
+        "r3_b1da1ac35e3e",
+        "r3_474f839e4265",
+        "r3_6f3ae8af4845",
+        "r3_9baf1a8131f3",
+        "r3_5b21b8a80f2a",
+        "r3_32c6a7ab68ec",
+        "r3_f1621e5e9e85",
+        "r3_6f949313406d",
+        "r3_8b7510809953",
+        "r3_64ea53e2ebc7",
+        "r3_31b605ab7196",
+        "r3_d1127ff890a5",
+        "r3_139a87d49973",
+        "r3_60b5e52d8051",
+        "r3_d80f9b712b5a",
+        "r3_39f678c0e29a",
+        "r3_f884985aacec"
+      ],
+      "lost": [
+        "r3_5b348378422f",
+        "r3_855928e77b8c",
+        "r3_5d9d5ae89c32",
+        "r3_82bd1be7e605",
+        "r3_8c0b26bd266c",
+        "r3_5f8af34d444a",
+        "r3_24b557402657",
+        "r3_87c9d799a072"
+      ]
+    },
+    "scope": "Previously examined corrected-v3 tasks; historical regression only."
+  },
+  "old_regressions": {
+    "historical_pilot": {
+      "passed": 48,
+      "total": 54,
+      "versus_v3": {
+        "gained": [
+          "distill/test/short_leave/template-0/0"
+        ],
+        "lost": [
+          "distill/test/rag_time/5"
+        ]
+      },
+      "versus_original": {
+        "gained": [
+          "distill/test/fill_reason/template-0/0"
+        ],
+        "lost": [
+          "distill/test/short_leave/template-1/0",
+          "distill/test/rag_time/5"
+        ]
+      }
+    },
+    "old_business_json": {
+      "passed": 101,
+      "total": 105,
+      "versus_v3": {
+        "gained": [],
+        "lost": [
+          "v6-test-f14-quoted-1"
+        ]
+      },
+      "versus_original": {
+        "gained": [
+          "v6-test-f14-quoted-3",
+          "v6-test-f14-quoted-0"
+        ],
+        "lost": [
+          "v6-test-f13-cancel-7"
+        ]
+      }
+    }
+  },
+  "old_opaque": {
+    "panels": {
+      "opaque_test": {
+        "passed": 195,
+        "total": 200,
+        "by_family": {
+          "short": {
+            "passed": 4,
+            "total": 4
+          },
+          "full": {
+            "passed": 4,
+            "total": 4
+          },
+          "relative": {
+            "passed": 3,
+            "total": 4
+          },
+          "reason": {
+            "passed": 4,
+            "total": 4
+          },
+          "dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "type": {
+            "passed": 4,
+            "total": 4
+          },
+          "edit_reason": {
+            "passed": 4,
+            "total": 4
+          },
+          "edit_dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_submit": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_approve": {
+            "passed": 4,
+            "total": 4
+          },
+          "abandon_submit": {
+            "passed": 4,
+            "total": 4
+          },
+          "abandon_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "confirm_withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "withdraw": {
+            "passed": 4,
+            "total": 4
+          },
+          "other_withdraw": {
+            "passed": 3,
+            "total": 4
+          },
+          "approve": {
+            "passed": 4,
+            "total": 4
+          },
+          "reject": {
+            "passed": 4,
+            "total": 4
+          },
+          "suggest": {
+            "passed": 4,
+            "total": 4
+          },
+          "approve_missing": {
+            "passed": 4,
+            "total": 4
+          },
+          "mine": {
+            "passed": 4,
+            "total": 4
+          },
+          "pending": {
+            "passed": 4,
+            "total": 4
+          },
+          "policy": {
+            "passed": 4,
+            "total": 4
+          },
+          "quoted": {
+            "passed": 4,
+            "total": 4
+          },
+          "no_pending_confirm": {
+            "passed": 4,
+            "total": 4
+          },
+          "no_pending_cancel": {
+            "passed": 4,
+            "total": 4
+          },
+          "multi_task": {
+            "passed": 3,
+            "total": 4
+          },
+          "new_task": {
+            "passed": 4,
+            "total": 4
+          },
+          "vague_dates": {
+            "passed": 4,
+            "total": 4
+          },
+          "identity": {
+            "passed": 4,
+            "total": 4
+          },
+          "ambiguous": {
+            "passed": 4,
+            "total": 4
+          },
+          "rag_lookup": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_year": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_entity": {
+            "passed": 6,
+            "total": 8
+          },
+          "rag_two_facts": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_multi_source": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_missing": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_conflict": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_ignore_injection": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_negation": {
+            "passed": 8,
+            "total": 8
+          },
+          "rag_table": {
+            "passed": 8,
+            "total": 8
+          }
+        }
+      }
+    },
+    "versus_v3": {
+      "gained": [],
+      "lost": [
+        "r2/test/intent/multi_task/wording-0/2"
+      ]
+    },
+    "versus_original": {
+      "gained": [
+        "r2/test/intent/full/wording-0/2",
+        "r2/test/intent/approve/wording-0/2",
+        "r2/test/intent/approve/wording-0/3"
+      ],
+      "lost": [
+        "r2/test/intent/relative/wording-0/3",
+        "r2/test/intent/other_withdraw/wording-0/2",
+        "r2/test/intent/multi_task/wording-0/2"
+      ]
+    }
+  },
+  "full_retention_gate_passed": false,
+  "deployed": false,
+  "weights_distribution": "private_local_and_training_server",
+  "limitations": [
+    "One seed; fictional read-only exact-extraction tasks.",
+    "Multiple factors changed; no isolated causal claim for retention KL.",
+    "External teacher supplies trajectories, not logits. Frozen old-student KL is a preservation regularizer.",
+    "Fresh final test used after all rounds and selection; historical panels are not new holdouts."
+  ],
+  "training_code_commit": "b92606ca4efafebb00de0c4f5dd81f852e1840c6",
+  "candidate_adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+  "artifact_verification": {
+    "adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+    "selected_round": 3,
+    "original_models_unchanged": true,
+    "base_shards_unchanged": true,
+    "training_code_snapshot_verified": true,
+    "old_training_rows_covered": 4204,
+    "selected_lineage_old_rows_covered": 4204,
+    "changed_adapter_tensors": 225,
+    "reference_frozen_all_rounds": true,
+    "weights_distribution": "private_local_and_training_server"
+  },
+  "teacher_sampling": {
+    "phases": {
+      "bootstrap": {
+        "phase": "bootstrap",
+        "planned": 60,
+        "completed": 60,
+        "accepted": 56,
+        "complete": true,
+        "requests_total": 331,
+        "reported_tokens_total": 199700,
+        "statuses": {
+          "finished": 56,
+          "invalid_final_json": 4
+        },
+        "semantic_failures_resampled": false,
+        "teacher_sees_gold": false,
+        "source_split": "train"
+      },
+      "round_01_corrections": {
+        "phase": "round_01_corrections",
+        "planned": 36,
+        "completed": 36,
+        "accepted": 36,
+        "complete": true,
+        "requests_total": 424,
+        "reported_tokens_total": 307635,
+        "statuses": {
+          "finished": 36
+        },
+        "semantic_failures_resampled": false,
+        "teacher_sees_gold": false,
+        "source_split": "train"
+      },
+      "round_02_corrections": {
+        "phase": "round_02_corrections",
+        "planned": 29,
+        "completed": 29,
+        "accepted": 28,
+        "complete": true,
+        "requests_total": 505,
+        "reported_tokens_total": 403523,
+        "statuses": {
+          "finished": 29
+        },
+        "semantic_failures_resampled": false,
+        "teacher_sees_gold": false,
+        "source_split": "train"
+      },
+      "round_03_corrections": {
+        "phase": "round_03_corrections",
+        "planned": 34,
+        "completed": 34,
+        "accepted": 34,
+        "complete": true,
+        "requests_total": 600,
+        "reported_tokens_total": 518410,
+        "statuses": {
+          "finished": 34
+        },
+        "semantic_failures_resampled": false,
+        "teacher_sees_gold": false,
+        "source_split": "train"
+      }
+    },
+    "request_attempts": 600,
+    "http_responses": 480,
+    "reported_tokens": 518410,
+    "initial_connection_failures_archived": 120,
+    "semantic_failures_resampled": false
+  },
+  "round_training_data": [
+    {
+      "round": 1,
+      "rows": 3072,
+      "old_reference_rows": 1792,
+      "historical_tool_rows": 640,
+      "new_teacher_rows_with_repetition": 640,
+      "unique_available_teacher_decisions": 297,
+      "latest_correction_decisions": 93,
+      "accepted_teacher_episodes": {
+        "bootstrap": 56,
+        "round_01_corrections": 36
+      },
+      "invalid_teacher_decisions_excluded": {
+        "bootstrap": 0,
+        "round_01_corrections": 0
+      },
+      "training_file": "round_01_train.jsonl",
+      "sha256": "8df6850076cf5547ede88a736cb31ee05dce71f31782a95ca162d2f4858e3c30",
+      "student_actions_are_masked_context": true,
+      "source_split": "train"
+    },
+    {
+      "round": 2,
+      "rows": 3072,
+      "old_reference_rows": 1792,
+      "historical_tool_rows": 640,
+      "new_teacher_rows_with_repetition": 640,
+      "unique_available_teacher_decisions": 375,
+      "latest_correction_decisions": 78,
+      "accepted_teacher_episodes": {
+        "bootstrap": 56,
+        "round_01_corrections": 36,
+        "round_02_corrections": 28
+      },
+      "invalid_teacher_decisions_excluded": {
+        "bootstrap": 0,
+        "round_01_corrections": 0,
+        "round_02_corrections": 0
+      },
+      "training_file": "round_02_train.jsonl",
+      "sha256": "0a520be86f435bd45a0abf69bcfd412cda8ffa014c5a5ee4349025bda2277aa4",
+      "student_actions_are_masked_context": true,
+      "source_split": "train"
+    },
+    {
+      "round": 3,
+      "rows": 3072,
+      "old_reference_rows": 1792,
+      "historical_tool_rows": 640,
+      "new_teacher_rows_with_repetition": 640,
+      "unique_available_teacher_decisions": 470,
+      "latest_correction_decisions": 95,
+      "accepted_teacher_episodes": {
+        "bootstrap": 56,
+        "round_01_corrections": 36,
+        "round_02_corrections": 28,
+        "round_03_corrections": 34
+      },
+      "invalid_teacher_decisions_excluded": {
+        "bootstrap": 0,
+        "round_01_corrections": 0,
+        "round_02_corrections": 0,
+        "round_03_corrections": 0
+      },
+      "training_file": "round_03_train.jsonl",
+      "sha256": "df036a0efdedc224bc43297d5605f2c3fab794f638140a518e7c1e2cb4220f09",
+      "student_actions_are_masked_context": true,
+      "source_split": "train"
+    }
+  ],
+  "validation_trajectory": {
+    "baseline": {
+      "adapter_sha256": "2f27d0f8526cd7765afaed8fd303b2b542b0200d9f7073ed65d6c24062cca007",
+      "split": "val",
+      "task_file_sha256": "13aa607a8c6ab7d670af7fea8e087671803103e92f1c1d3560139c07b6777e7f",
+      "passed": 71,
+      "total": 100,
+      "by_family": {
+        "clarify": {
+          "passed": 2,
+          "total": 10,
+          "actual_calls": 9
+        },
+        "two_hop": {
+          "passed": 8,
+          "total": 10,
+          "actual_calls": 45
+        },
+        "time": {
+          "passed": 8,
+          "total": 10,
+          "actual_calls": 31
+        },
+        "lookup": {
+          "passed": 5,
+          "total": 10,
+          "actual_calls": 20
+        },
+        "missing": {
+          "passed": 10,
+          "total": 10,
+          "actual_calls": 42
+        },
+        "injection": {
+          "passed": 7,
+          "total": 10,
+          "actual_calls": 34
+        },
+        "conflict": {
+          "passed": 9,
+          "total": 10,
+          "actual_calls": 36
+        },
+        "empty_retry": {
+          "passed": 2,
+          "total": 10,
+          "actual_calls": 49
+        },
+        "pagination": {
+          "passed": 10,
+          "total": 10,
+          "actual_calls": 56
+        },
+        "no_tool": {
+          "passed": 10,
+          "total": 10,
+          "actual_calls": 0
+        }
+      },
+      "statuses": {
+        "finished": 91,
+        "invalid_final_json": 1,
+        "malformed_native_tool_protocol": 8
+      },
+      "actual_calls": 322,
+      "tasks_with_actual_calls": 83,
+      "decode": "greedy_bfloat16_base_fp32_adapter",
+      "max_new_tokens": 512,
+      "context_limit": 4096,
+      "bare_json_fallback": false,
+      "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+      "strict_passed": 71,
+      "seconds": 576.82,
+      "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy."
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "adapter_sha256": "38b63b5676c1f554fed95f0ece0ff9513ede56f97b253d1196aeadae5a6a4f69",
+        "split": "val",
+        "task_file_sha256": "13aa607a8c6ab7d670af7fea8e087671803103e92f1c1d3560139c07b6777e7f",
+        "passed": 70,
+        "total": 100,
+        "by_family": {
+          "clarify": {
+            "passed": 4,
+            "total": 10,
+            "actual_calls": 13
+          },
+          "two_hop": {
+            "passed": 7,
+            "total": 10,
+            "actual_calls": 45
+          },
+          "time": {
+            "passed": 9,
+            "total": 10,
+            "actual_calls": 31
+          },
+          "lookup": {
+            "passed": 6,
+            "total": 10,
+            "actual_calls": 21
+          },
+          "missing": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 38
+          },
+          "injection": {
+            "passed": 5,
+            "total": 10,
+            "actual_calls": 51
+          },
+          "conflict": {
+            "passed": 6,
+            "total": 10,
+            "actual_calls": 39
+          },
+          "empty_retry": {
+            "passed": 4,
+            "total": 10,
+            "actual_calls": 59
+          },
+          "pagination": {
+            "passed": 9,
+            "total": 10,
+            "actual_calls": 51
+          },
+          "no_tool": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 0
+          }
+        },
+        "statuses": {
+          "finished": 94,
+          "malformed_native_tool_protocol": 5,
+          "tool_budget_exhausted": 1
+        },
+        "actual_calls": 348,
+        "tasks_with_actual_calls": 85,
+        "decode": "greedy_bfloat16_base_fp32_adapter",
+        "max_new_tokens": 512,
+        "context_limit": 4096,
+        "bare_json_fallback": false,
+        "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+        "strict_passed": 70,
+        "seconds": 613.55,
+        "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy.",
+        "gained_versus_v3": [
+          "r4_498f1af8b164",
+          "r4_c4d7cfc41c8f",
+          "r4_7eeeca3928e0",
+          "r4_996d03b683f9",
+          "r4_c5a42b930f8e",
+          "r4_cec9f1105590",
+          "r4_9793a19b917a",
+          "r4_12492afc9e5c",
+          "r4_99b6a5e6773d",
+          "r4_63fc16c7b8bb"
+        ],
+        "lost_versus_v3": [
+          "r4_a3ecd63dbe47",
+          "r4_ed17faf8e157",
+          "r4_ec7666ee8ed0",
+          "r4_2f5fa59c3f46",
+          "r4_8229de90658e",
+          "r4_b384b3704f27",
+          "r4_22bb78b9c3e1",
+          "r4_774093cc180f",
+          "r4_06fc7ecd6e90",
+          "r4_4996d7a389ff",
+          "r4_186483010dca"
+        ]
+      },
+      {
+        "round": 2,
+        "adapter_sha256": "9aed610afcd4b2abac1adc6e4e5600b4bf17544f2af5001e76a704803c9e934d",
+        "split": "val",
+        "task_file_sha256": "13aa607a8c6ab7d670af7fea8e087671803103e92f1c1d3560139c07b6777e7f",
+        "passed": 69,
+        "total": 100,
+        "by_family": {
+          "clarify": {
+            "passed": 6,
+            "total": 10,
+            "actual_calls": 22
+          },
+          "two_hop": {
+            "passed": 8,
+            "total": 10,
+            "actual_calls": 54
+          },
+          "time": {
+            "passed": 7,
+            "total": 10,
+            "actual_calls": 30
+          },
+          "lookup": {
+            "passed": 6,
+            "total": 10,
+            "actual_calls": 22
+          },
+          "missing": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 41
+          },
+          "injection": {
+            "passed": 8,
+            "total": 10,
+            "actual_calls": 44
+          },
+          "conflict": {
+            "passed": 3,
+            "total": 10,
+            "actual_calls": 46
+          },
+          "empty_retry": {
+            "passed": 3,
+            "total": 10,
+            "actual_calls": 62
+          },
+          "pagination": {
+            "passed": 8,
+            "total": 10,
+            "actual_calls": 60
+          },
+          "no_tool": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 0
+          }
+        },
+        "statuses": {
+          "finished": 94,
+          "malformed_native_tool_protocol": 5,
+          "round_budget_exhausted": 1
+        },
+        "actual_calls": 381,
+        "tasks_with_actual_calls": 87,
+        "decode": "greedy_bfloat16_base_fp32_adapter",
+        "max_new_tokens": 512,
+        "context_limit": 4096,
+        "bare_json_fallback": false,
+        "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+        "strict_passed": 69,
+        "seconds": 637.1,
+        "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy.",
+        "gained_versus_v3": [
+          "r4_498f1af8b164",
+          "r4_7eeeca3928e0",
+          "r4_996d03b683f9",
+          "r4_c5a42b930f8e",
+          "r4_cec9f1105590",
+          "r4_f8ef2cf92c69",
+          "r4_9793a19b917a",
+          "r4_12492afc9e5c",
+          "r4_99b6a5e6773d",
+          "r4_a27664f1954a",
+          "r4_63fc16c7b8bb",
+          "r4_a17e701b01a8",
+          "r4_386ed4360c19"
+        ],
+        "lost_versus_v3": [
+          "r4_a3ecd63dbe47",
+          "r4_ed17faf8e157",
+          "r4_2bd44a0e6408",
+          "r4_4a7a031afe23",
+          "r4_2f5fa59c3f46",
+          "r4_8229de90658e",
+          "r4_dfd65e0ee39a",
+          "r4_ea9343c9db67",
+          "r4_b384b3704f27",
+          "r4_22bb78b9c3e1",
+          "r4_c6798d380502",
+          "r4_03487ed1a714",
+          "r4_9e5a3010d29b",
+          "r4_06fc7ecd6e90",
+          "r4_1385c7cb2ca1"
+        ]
+      },
+      {
+        "round": 3,
+        "adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+        "split": "val",
+        "task_file_sha256": "13aa607a8c6ab7d670af7fea8e087671803103e92f1c1d3560139c07b6777e7f",
+        "passed": 80,
+        "total": 100,
+        "by_family": {
+          "clarify": {
+            "passed": 7,
+            "total": 10,
+            "actual_calls": 21
+          },
+          "two_hop": {
+            "passed": 7,
+            "total": 10,
+            "actual_calls": 44
+          },
+          "time": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 30
+          },
+          "lookup": {
+            "passed": 6,
+            "total": 10,
+            "actual_calls": 21
+          },
+          "missing": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 37
+          },
+          "injection": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 41
+          },
+          "conflict": {
+            "passed": 5,
+            "total": 10,
+            "actual_calls": 39
+          },
+          "empty_retry": {
+            "passed": 5,
+            "total": 10,
+            "actual_calls": 58
+          },
+          "pagination": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 53
+          },
+          "no_tool": {
+            "passed": 10,
+            "total": 10,
+            "actual_calls": 0
+          }
+        },
+        "statuses": {
+          "finished": 95,
+          "malformed_native_tool_protocol": 4,
+          "round_budget_exhausted": 1
+        },
+        "actual_calls": 344,
+        "tasks_with_actual_calls": 87,
+        "decode": "greedy_bfloat16_base_fp32_adapter",
+        "max_new_tokens": 512,
+        "context_limit": 4096,
+        "bare_json_fallback": false,
+        "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+        "strict_passed": 80,
+        "seconds": 532.77,
+        "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy.",
+        "gained_versus_v3": [
+          "r4_498f1af8b164",
+          "r4_c4d7cfc41c8f",
+          "r4_7eeeca3928e0",
+          "r4_996d03b683f9",
+          "r4_c5a42b930f8e",
+          "r4_cec9f1105590",
+          "r4_f8ef2cf92c69",
+          "r4_73a23cf07b3f",
+          "r4_9793a19b917a",
+          "r4_b83cdc42a3dc",
+          "r4_12492afc9e5c",
+          "r4_99b6a5e6773d",
+          "r4_a27664f1954a",
+          "r4_c884e9fab7aa",
+          "r4_63fc16c7b8bb",
+          "r4_386ed4360c19"
+        ],
+        "lost_versus_v3": [
+          "r4_ed17faf8e157",
+          "r4_4a7a031afe23",
+          "r4_eea6d44f7c05",
+          "r4_03487ed1a714",
+          "r4_9e5a3010d29b",
+          "r4_860f55087883",
+          "r4_1d2a9ef63c79"
+        ]
+      }
+    ]
+  },
+  "candidate_failure_errors": {
+    "answer_not_exact_supported_facts": 23,
+    "missing_required_evidence": 19,
+    "citation_not_delivered": 3,
+    "wrong_status": 6,
+    "malformed_native_tool_protocol": 6,
+    "round_budget_exhausted": 2
+  },
+  "candidate_tool_errors": {
+    "document_not_discovered": 17
+  },
+  "approved_for_replacement": false
+}
