@@ -53,6 +53,7 @@ def train_step(
     loss_weight: float = 1.0,
     amp_dtype: torch.dtype | None = None,
     grad_clip: float | None = None,
+    loss_regularizer=None,
 ) -> dict[str, float | int]:
     model.train()
     input_ids = batch["input_ids"].to(device)
@@ -70,6 +71,8 @@ def train_step(
         # 4. 模型前向，直接返回 logits。
         logits = model(input_ids, attention_mask=attention_mask)
         loss, valid_tokens = next_token_loss(logits, labels)
+        if loss_regularizer is not None:
+            loss = loss + loss_regularizer(logits, labels, input_ids, attention_mask, batch)
 
     if not torch.isfinite(loss).item():
         raise FloatingPointError("SFT loss 出现 NaN 或 Inf，不执行更新")

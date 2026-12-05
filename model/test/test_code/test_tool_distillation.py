@@ -10,6 +10,21 @@ from model.distillation.tool_learning.rollout import run
 
 class ExecutedToolLearningTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('TRAINPILOT_TEST_TOKENIZER_DIR'), 'Requires the pinned server tokenizer')
+    def test_retention_row_flags_survive_encoding_and_collation(self):
+        from transformers import AutoTokenizer,DataCollatorForSeq2Seq
+        from model.dataset.dataset import QwenSFTEncoder
+        tok=AutoTokenizer.from_pretrained(os.environ['TRAINPILOT_TEST_TOKENIZER_DIR'],local_files_only=True)
+        tok.padding_side='right';encoder=QwenSFTEncoder(tok,max_length=4096)
+        message={'messages':[{'role':'user','content':'你好'},{'role':'assistant','content':'你好，我是TrainPilot。'}]}
+        plain=encoder(message);rows=[]
+        for flag in [True,False]:
+            e=encoder({**message,'retention_reference':flag})
+            self.assertEqual(e['input_ids'],plain['input_ids']);self.assertEqual(e['labels'],plain['labels'])
+            rows.append({k:v for k,v in e.items() if k!='validation'})
+        batch=DataCollatorForSeq2Seq(tok,padding=True,label_pad_token_id=-100)(rows)
+        self.assertEqual(batch['retention_reference'].tolist(),[True,False])
+
+    @unittest.skipUnless(os.environ.get('TRAINPILOT_TEST_TOKENIZER_DIR'), 'Requires the pinned server tokenizer')
     def test_tool_observations_are_context_and_native_calls_are_supervised(self):
         from transformers import AutoTokenizer
         from model.dataset.dataset import QwenSFTEncoder

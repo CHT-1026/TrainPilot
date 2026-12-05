@@ -106,7 +106,10 @@ class QwenSFTEncoder:
         group = json.dumps({"messages": prompts, "tools": tools}, ensure_ascii=False, sort_keys=True)
         bucket = hashlib.sha256(f"{self.split_seed}\0{group}".encode("utf-8")).digest()
         validation = int.from_bytes(bucket[:8], "big") < int(self.val_fraction * (1 << 64))
-        return {"input_ids": encoded["input_ids"], "labels": labels, "validation": validation}
+        result = {"input_ids": encoded["input_ids"], "labels": labels, "validation": validation}
+        if "retention_reference" in record:
+            result["retention_reference"] = bool(record["retention_reference"])
+        return result
 
 class TrainPilotTokenizer:
 

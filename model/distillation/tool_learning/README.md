@@ -186,3 +186,6 @@ TRAINPILOT_GPU_UUID=已核对的空闲GPU_UUID bash model/distillation/tool_lear
 该修正属于事后数据质量审计；原始结果保留，训练、验证和选模未受影响。后续采样使用 `round3_year_audit.make_checked`。
 确需检索任务为 55/160 → 115/160；旧业务回归 98/105 → 102/105，旧开发 69/70 → 66/70，完整保持门槛未通过。
 完整过程、逐类成绩与限制见[本轮实验记录](TOOL_DISTILLATION_V3.md)，权重只保存在本机和训练服务器。
+
+后续三轮学生状态纠错与冻结旧学生 KL 保持实验见[v4 方案与记录](TOOL_DISTILLATION_V4.md)。
+v4 的新工具测试在三轮和验证选模之后执行；旧参考概率只约束旧业务回放，不用于监督新工具动作。

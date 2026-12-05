@@ -13,6 +13,7 @@ from pathlib import Path
 import random
 import sys
 import time
+from functools import partial
 from tempfile import NamedTemporaryFile
 
 # 同时支持 python -m model.trainer.qwen_full_sft 和直接运行该文件。
@@ -239,6 +240,9 @@ def run_training(args, lora_config=None):
         raise ValueError("恢复训练请同时使用 --save-training-state")
     if args.max_updates is not None and args.max_updates <= 0:
         raise ValueError("max-updates 必须为正整数")
+    retention_weight = getattr(args, "retention_kl_weight", 0.0)
+    if retention_weight < 0 or (retention_weight > 0 and not getattr(args, "retention_adapter", None)):
+        raise ValueError("旧能力KL需要非负权重及固定reference adapter")
     device = torch.device(args.device)
     if args.dtype == "bfloat16" and (device.type != "cuda" or not torch.cuda.is_bf16_supported()):
         raise ValueError("BF16 模式需要支持 BF16 的 CUDA GPU；CPU 测试请使用 --dtype float32 --device cpu")
@@ -292,11 +296,41 @@ def run_training(args, lora_config=None):
         causal_lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model = QwenLogitsModel(causal_lm).to(device)
     optimizer = build_optimizer(model, args)
+    retention_penalty, retention_info = None, None
+    if retention_weight > 0:
+        from peft import PeftModel
+        from model.trainer.retention_kl import FrozenReplayKL
+        reference_path = project_path(args.retention_adapter)
+        reference_tokenizer = AutoTokenizer.from_pretrained(reference_path, local_files_only=True)
+        if tokenizer.get_vocab() != reference_tokenizer.get_vocab() or tokenizer.chat_template != reference_tokenizer.chat_template:
+            raise ValueError("旧能力reference的词表或聊天模板不一致")
+        reference_base = AutoModelForCausalLM.from_pretrained(
+            args.model, revision=args.revision, cache_dir=cache,
+            dtype=torch.bfloat16 if args.dtype == "bfloat16" else torch.float32, attn_implementation="sdpa",
+        )
+        reference_model = PeftModel.from_pretrained(reference_base, reference_path, is_trainable=False).to(device)
+        reference_model.requires_grad_(False); reference_model.eval()
+        def retention_record(value):
+            with (output / "retention_metrics.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(value) + "\n")
+        retention_penalty = FrozenReplayKL(reference_model, retention_weight, args.retention_temperature, retention_record)
+        retention_info = {"adapter": str(reference_path), "adapter_sha256": file_sha256(reference_path / "adapter_model.safetensors"),
+                          "config_sha256": file_sha256(reference_path / "adapter_config.json"),
+                          "weight": retention_weight, "temperature": args.retention_temperature,
+                          "reference_trainable_parameters": sum(p.numel() for p in reference_model.parameters() if p.requires_grad),
+                          "direction": "KL(reference || student)", "mask": "old replay assistant target tokens only",
+                          "normalization": "all supervised tokens, consistent with gradient accumulation"}
+        print("旧能力保持:", json.dumps(retention_info), flush=True)
     signature = {k: v for k, v in vars(args).items() if k not in {
         "output_dir", "model_cache", "data_path", "validation_data_path", "resume", "prepare_only", "max_updates", "log_steps", "save_steps", "save_epoch_adapters", "init_adapter", "config",
     }}
     if not getattr(args, "trainable_token_only", False):
         signature.pop("trainable_token_only", None)  # Keep pre-existing resume signatures compatible.
+    if retention_info is None:
+        for key in ["retention_adapter", "retention_kl_weight", "retention_temperature"]:
+            signature.pop(key, None)
+    else:
+        signature["retention_reference"] = retention_info
     if initial_adapter is not None:
         signature["initial_adapter"] = initial_adapter
     signature.update(source_sha256=data_info["source_sha256"],
@@ -341,6 +375,7 @@ def run_training(args, lora_config=None):
     total = sum(p.numel() for p in model.parameters())
     manifest = {"arguments": vars(args), "data": data_info,
                 "initial_adapter": initial_adapter,
+                "retention_reference": retention_info,
                 "model_commit": getattr(causal_lm.config, "_commit_hash", None),
                 "trainable_parameters": trainable, "total_parameters": total,
                 "torch": str(torch.__version__)}
@@ -397,7 +432,7 @@ def run_training(args, lora_config=None):
             amp_dtype=amp_dtype, grad_clip=args.grad_clip, base_lr=args.learning_rate,
             total_micro_steps=args.epochs * len(train_loader), epoch_index=epoch,
             start_state=epoch_state, on_update=on_update, limit_updates=args.max_updates,
-            train_step_fn=train_step,
+            train_step_fn=train_step if retention_penalty is None else partial(train_step, loss_regularizer=retention_penalty),
         )
         global_step = epoch_start_global + result["steps"]
         processed_tokens += result["valid_tokens"] - prior_tokens
