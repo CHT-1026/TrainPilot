@@ -1,0 +1,188 @@
+{
+  "experiment": "planning_m1_20261209",
+  "stage": "CLI development prototype; not production or held-out acceptance",
+  "tests": {
+    "planning": 15,
+    "related_regression": 10,
+    "total_passed": 25
+  },
+  "records": [
+    {
+      "case": "public_evidence",
+      "data_scope": "public_synthetic",
+      "status": "completed",
+      "checks": {
+        "evidence_requirement_0": true,
+        "distinct_documents": true
+      },
+      "counters": {
+        "tool_calls": 2,
+        "planner_calls": 1,
+        "replans": 0,
+        "active_seconds": 1.9059999999590218,
+        "reported_tokens": 1251
+      },
+      "tool_attempt_order": [
+        "search",
+        "read"
+      ],
+      "observed_failures": [],
+      "model": "glm-5.3",
+      "planner_mode": "api"
+    },
+    {
+      "case": "public_leave",
+      "data_scope": "public_synthetic",
+      "status": "completed",
+      "checks": {
+        "evidence_requirement_0": true,
+        "distinct_documents": true,
+        "own_records_queried": true,
+        "dates_checked_without_conflict": true,
+        "draft_fields_verified": true
+      },
+      "counters": {
+        "tool_calls": 5,
+        "planner_calls": 1,
+        "replans": 0,
+        "active_seconds": 3.468999999924563,
+        "reported_tokens": 1948
+      },
+      "tool_attempt_order": [
+        "search",
+        "read",
+        "my_leave_applications",
+        "check_leave_conflicts",
+        "prepare_leave_draft"
+      ],
+      "observed_failures": [],
+      "model": "glm-5.3",
+      "planner_mode": "api"
+    },
+    {
+      "case": "public_empty_recovery",
+      "data_scope": "public_synthetic",
+      "status": "completed",
+      "checks": {
+        "evidence_requirement_0": true,
+        "distinct_documents": true
+      },
+      "counters": {
+        "tool_calls": 5,
+        "planner_calls": 3,
+        "replans": 2,
+        "active_seconds": 7.577999999979511,
+        "reported_tokens": 4043
+      },
+      "tool_attempt_order": [
+        "search",
+        "search",
+        "list",
+        "search",
+        "read"
+      ],
+      "observed_failures": [
+        "EMPTY_RESULT",
+        "EMPTY_RESULT"
+      ],
+      "model": "glm-5.3",
+      "planner_mode": "api"
+    },
+    {
+      "case": "real_evidence",
+      "data_scope": "private_runtime",
+      "status": "completed",
+      "checks": {
+        "evidence_requirement_0": true,
+        "distinct_documents": true
+      },
+      "counters": {
+        "tool_calls": 2,
+        "planner_calls": 1,
+        "replans": 0,
+        "active_seconds": 3.4070000000065193,
+        "reported_tokens": 1263
+      },
+      "tool_attempt_order": [
+        "search",
+        "read"
+      ],
+      "observed_failures": [],
+      "model": "glm-5.3",
+      "planner_mode": "api"
+    },
+    {
+      "case": "real_leave",
+      "data_scope": "private_runtime",
+      "status": "completed",
+      "checks": {
+        "evidence_requirement_0": true,
+        "distinct_documents": true,
+        "own_records_queried": true,
+        "dates_checked_without_conflict": true,
+        "draft_fields_verified": true
+      },
+      "counters": {
+        "tool_calls": 5,
+        "planner_calls": 1,
+        "replans": 0,
+        "active_seconds": 3.405999999959022,
+        "reported_tokens": 1948
+      },
+      "tool_attempt_order": [
+        "search",
+        "read",
+        "my_leave_applications",
+        "check_leave_conflicts",
+        "prepare_leave_draft"
+      ],
+      "observed_failures": [],
+      "model": "glm-5.3",
+      "planner_mode": "api"
+    }
+  ],
+  "real_records_check": {
+    "checked_fields": [
+      "id",
+      "status",
+      "version"
+    ],
+    "unchanged": true
+  },
+  "real_leave_checkpoint_resume": {
+    "extra_api_calls": 0,
+    "extra_tool_calls": 0,
+    "completed": true
+  },
+  "source_sha256": {
+    "agent/app/planning/backend.py": "0f58d5a7acedd29d13e9729ed368e87cfb72972317b45381e079516c4706382a",
+    "agent/app/planning/catalog.py": "e26b1d3c8265761c180fefa0d0eeafe698c611cc63af70ef75a01608bb25e4b1",
+    "agent/app/planning/checkpoint.py": "48e5ae371f0cd060bdb35e375147ff9fa312e83cb0c82fd18b5295c83c32cf5f",
+    "agent/app/planning/cli.py": "f0731b15b9bb5d008eed4030d216309599466bb60032d8f85dc604d5e3aa20d3",
+    "agent/app/planning/engine.py": "46effe89626cba69e31188c0ede610571ea243872c3fe9e6eeea577a69fabda7",
+    "agent/app/planning/planner.py": "f90e1af7f8211ab656495d9d45434a13cd0c5ebefbacd46b2bc7b2001de24661",
+    "agent/app/planning/sandbox.py": "0da37b3b344e2d32252bbd3e2402d4a384f6e14ef521864542fbe6777d160f58",
+    "agent/app/planning/schema.py": "acbb63a9f13947aaaa854d619480a3b3b6ce1ae0df0345ec37fb8f1c10c0c61f",
+    "agent/app/planning/validation.py": "170b221bee3861fd560bc087d0868690062590a61b5d8d73c5f142c7646d1676",
+    "agent/app/planning/verification.py": "d701e9c6f5d43106e3801d2eeeeffdc9ebd2f09fd6ae4e007d1929e049f1022d",
+    "agent/app/planning/__init__.py": "e740cf98c42a01cc3edf031d887612d3d021dfceb0c3754431e7bce8d1e6b4f7",
+    "agent/app/planning/fixtures/annual_policy.md": "84e6f1a82d9354a61980969f33efac1757fe5081208655b339460f48b795a5f1",
+    "agent/app/services/leave_service.py": "4ccbf42dcb4489ef992f9ddabb931e70e94f80b88a9373c8d489a2c0a2601ca8",
+    "agent/app/domain/leave/repository.py": "5f8bc9ce7d7b5dace30c5745c12fdf1317f2eba661e8f2e4720cd80cae8db8d6",
+    "agent/app/capabilities/policy_engine.py": "af465406fc2a542d9e36d57872765016780af7067b6e833b17269df2ea5224ce",
+    "agent/app/workflows/chat_nodes/leave.py": "d5de06fc46bbecec40936323b8d334a189fe51814da6d4c00fd558dc0a3184a5",
+    "agent/app/capabilities/retrieval/index_tools.py": "d1e83fc454ebd2abde8e39e820a6543ae19edad035c6b12206f720e826b12278",
+    "agent/app/capabilities/retrieval/corpus_tools.py": "f0a3913b8443d89f69f2b4579a4b01873238300a377f331bca42fb3ad76ee8eb"
+  },
+  "training_performed": false,
+  "student_planning_evaluated": false,
+  "main_web_graph_changed": false,
+  "limitations": [
+    "Five development smoke scenarios, with a synthetic injected empty result in one. No overall model accuracy claim.",
+    "Goal contracts and user fields are explicit; natural-language goal extraction is not yet integrated.",
+    "Checks cover literal terms, source links, conflict query and draft fields; not semantic accuracy or policy applicability.",
+    "CLI only; HTTP authentication, user-facing plan editing and confirmed business writes remain M2.",
+    "No frozen reactive/planning ablation or independent task acceptance set yet."
+  ],
+  "private_artifacts": "runs/planning_m1_20261209 (ignored; real observations are not published)"
+}

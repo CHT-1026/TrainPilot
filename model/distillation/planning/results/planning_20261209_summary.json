@@ -1,0 +1,713 @@
+{
+  "version": "student-planning-20261209",
+  "base_parameters": 1720574976,
+  "trainable_parameters_per_adapter": 6430720,
+  "source_fullsft_sha256": "22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0",
+  "general_adapter_sha256": "cf1ec99a4102e593a9684effe3a21ffb22e643e369770efff2a1cf452f64357b",
+  "business_adapter_sha256": "87c993300897ec3609bf4b5e666c89b6f8e5ff14a0d1a90b3b22ab8dc8ccddc7",
+  "hardware": {
+    "reported_model": "NVIDIA GeForce RTX 4090",
+    "reported_memory_mib": 49140,
+    "training_gpu_index": 0,
+    "remote_training": true,
+    "local_inference": "RTX 3060 Laptop 6GB",
+    "training_gpu_released": true
+  },
+  "training": {
+    "v1_updates": 524,
+    "v2_updates": 292,
+    "method": "API output/trajectory supervision + program-labeled goal repair + old replay + frozen-old-student KL",
+    "v1": {
+      "unique_verified_teacher_decisions": 226,
+      "teacher_tasks": 120,
+      "train_records": 2090,
+      "ce_validation_records": 27,
+      "ce_groups": [
+        "train_continue_000",
+        "train_continue_002",
+        "train_continue_006",
+        "train_continue_011",
+        "train_empty_recovery_001",
+        "train_empty_recovery_010",
+        "train_injection_011",
+        "train_leave_011",
+        "train_lookup_000",
+        "train_lookup_011",
+        "train_missing_002",
+        "train_missing_010",
+        "train_unsupported_004",
+        "train_unsupported_008"
+      ],
+      "training_sources": {
+        "previous_training_only": 896,
+        "executed_api_teacher": 1194
+      },
+      "weighted_repeats_are_not_unique_tasks": true,
+      "train_sha256": "e7b3c2270e8806823233058bdb565d0bba3be16419452c26070e4b84bd382e99",
+      "ce_validation_sha256": "551de5dad23a86506403ab5efd3d63831b8146e24cee01c576bb37c8731c3146",
+      "config_sha256": "3e0d3b372ba975cd65de67ddfe6d76d32fb62e2f5022fd8838a9bac48b96198e"
+    },
+    "v2": {
+      "correction": "Prevent treating own business records as document evidence requirements; separate explicit user contract labels from teacher planning actions.",
+      "unique_gold_goal_decisions": 136,
+      "unique_executed_teacher_plans": 104,
+      "old_training_rows": 896,
+      "weighted_train_records": 2336,
+      "ce_validation_records": 27,
+      "train_sha256": "55dad1b343e73ca950a61c6634aae9c63a6a8ede61ab5ac4b4eb69021c944b5d",
+      "ce_sha256": "551de5dad23a86506403ab5efd3d63831b8146e24cee01c576bb37c8731c3146",
+      "heldout_validation_or_test_used_for_training": false,
+      "test_not_opened": true,
+      "lineage": "planning_distill_v1 epoch 2; old-student R2 KL and business/tool replay retained"
+    },
+    "external_teacher_logits": false,
+    "environment_rl": false,
+    "weights_public": false
+  },
+  "validation": {
+    "v4": {
+      "passed": 0,
+      "total": 30
+    },
+    "epoch_01": {
+      "passed": 24,
+      "total": 30
+    },
+    "epoch_02": {
+      "passed": 25,
+      "total": 30
+    },
+    "business_repair": {
+      "passed": 23,
+      "total": 30
+    },
+    "task_routed": {
+      "passed": 28,
+      "total": 30
+    },
+    "api_reference": {
+      "passed": 27,
+      "total": 30
+    },
+    "selection": {
+      "routing_spec_sha256": "4254fe791331164f732c5cf533b6696c49191dce3ba885366ecec712d0b31048",
+      "routed_validation": 28,
+      "validation_total": 30,
+      "best_single_adapter_validation": 25,
+      "rule": "Use task routing only when frozen validation count exceeds all single adapters; no holdout-based selection",
+      "selected_pipeline": "task_routed",
+      "holdout_sha256": "966d9eba82e7c33dd37b3716a1839f25b848bafbd7baa764881242b6153a7016",
+      "heldout_not_used_for_selection": true
+    }
+  },
+  "original_40_holdout": {
+    "baseline": {
+      "passed": 0,
+      "total": 40
+    },
+    "single_selected": {
+      "passed": 32,
+      "total": 40
+    },
+    "scope": "Original single-adapter stage; not pooled with fresh routing holdout."
+  },
+  "fresh_60_holdout": {
+    "baseline": {
+      "passed": 0,
+      "total": 60,
+      "goal_passed": 0,
+      "by_family": {
+        "lookup": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "two_topics": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "leave": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "empty_recovery": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "pagination": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "injection": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "missing": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "update": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "continue": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "unsupported": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        }
+      },
+      "statuses": {
+        "ValidationError": 54,
+        "goal_mismatch": 1,
+        "PLANNER_INVALID_JSON": 4,
+        "PLANNER_TRUNCATED": 1
+      },
+      "actual_model_generations": 60,
+      "derived_input_plus_output_tokens": 31099,
+      "actual_tool_attempts": 0,
+      "task_sha256": "966d9eba82e7c33dd37b3716a1839f25b848bafbd7baa764881242b6153a7016"
+    },
+    "single": {
+      "passed": 46,
+      "total": 60,
+      "goal_passed": 53,
+      "by_family": {
+        "lookup": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "two_topics": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "leave": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "empty_recovery": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "pagination": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 5
+        },
+        "injection": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "missing": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "update": {
+          "passed": 5,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "continue": {
+          "passed": 5,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "unsupported": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        }
+      },
+      "statuses": {
+        "completed": 34,
+        "ValidationError": 1,
+        "goal_mismatch": 6,
+        "budget_exhausted": 5,
+        "waiting_input": 6,
+        "blocked": 2,
+        "unsupported": 6
+      },
+      "actual_model_generations": 138,
+      "derived_input_plus_output_tokens": 108167,
+      "actual_tool_attempts": 162,
+      "task_sha256": "966d9eba82e7c33dd37b3716a1839f25b848bafbd7baa764881242b6153a7016"
+    },
+    "task_routed": {
+      "passed": 46,
+      "total": 60,
+      "goal_passed": 53,
+      "by_family": {
+        "lookup": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "two_topics": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "leave": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 0
+        },
+        "empty_recovery": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "pagination": {
+          "passed": 0,
+          "total": 6,
+          "goal_passed": 5
+        },
+        "injection": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "missing": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "update": {
+          "passed": 5,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "continue": {
+          "passed": 5,
+          "total": 6,
+          "goal_passed": 6
+        },
+        "unsupported": {
+          "passed": 6,
+          "total": 6,
+          "goal_passed": 6
+        }
+      },
+      "statuses": {
+        "completed": 34,
+        "goal_mismatch": 6,
+        "ValidationError": 1,
+        "budget_exhausted": 5,
+        "waiting_input": 6,
+        "blocked": 2,
+        "unsupported": 6
+      },
+      "actual_model_generations": 150,
+      "derived_input_plus_output_tokens": 114862,
+      "actual_tool_attempts": 162,
+      "task_sha256": "966d9eba82e7c33dd37b3716a1839f25b848bafbd7baa764881242b6153a7016"
+    },
+    "paired_router_vs_single": {
+      "gained": 0,
+      "lost": 0
+    },
+    "model_goal_attempts": 1,
+    "runtime_contract_compilation": false,
+    "requires_actual_execution": {
+      "passed": 34,
+      "total": 48
+    },
+    "scope": "Includes six missing-input and six unsupported-request cases; exact contract pass is not semantic accuracy.",
+    "routing_generalization_gain_proven": false
+  },
+  "retention_of_general_planning_adapter": {
+    "old_development": {
+      "before": 64,
+      "after": 64,
+      "total": 70,
+      "gained": 0,
+      "lost": 0
+    },
+    "old_native_tools": {
+      "before": 163,
+      "after": 151,
+      "total": 200,
+      "gained": 19,
+      "lost": 31
+    },
+    "old_business_and_pilot": {
+      "before": 149,
+      "after": 139,
+      "total": 159,
+      "gained": 0,
+      "lost": 10
+    },
+    "old_opaque": {
+      "before": 195,
+      "after": 195,
+      "total": 200,
+      "gained": 4,
+      "lost": 4
+    }
+  },
+  "full_old_retention_gate": false,
+  "deployment": {
+    "primary_adapter": "unchanged tool-v4",
+    "planning": "same-base goal-dependent adapters",
+    "teacher_fallback": false,
+    "runtime_goal_attempts": 2,
+    "runtime_business_contract_compiler": true,
+    "runtime_repairs_not_counted_in_frozen_model_benchmark": true,
+    "retaining_primary_adapter_is_not_single_adapter_ability_retention": true
+  },
+  "local_development": [
+    {
+      "stage": "local_live_final",
+      "application_records_unchanged": true,
+      "records": [
+        {
+          "case": "policy",
+          "status": "completed",
+          "tool_calls": 3,
+          "replans": 1,
+          "goal_interpretation_trace": []
+        },
+        {
+          "case": "resume",
+          "status": "completed",
+          "tool_calls": 3,
+          "replans": 1,
+          "goal_interpretation_trace": []
+        },
+        {
+          "case": "two_topics",
+          "status": "completed",
+          "tool_calls": 4,
+          "replans": 0,
+          "goal_interpretation_trace": []
+        },
+        {
+          "case": "missing",
+          "status": "failed",
+          "tool_calls": null,
+          "replans": null,
+          "goal_interpretation_trace": []
+        },
+        {
+          "case": "fill",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": []
+        },
+        {
+          "case": "edit",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": []
+        },
+        {
+          "case": "compound",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": []
+        }
+      ]
+    },
+    {
+      "stage": "local_live_compiled",
+      "application_records_unchanged": true,
+      "records": [
+        {
+          "case": "policy",
+          "status": "completed",
+          "tool_calls": 3,
+          "replans": 1,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "resume",
+          "status": "completed",
+          "tool_calls": 3,
+          "replans": 1,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ],
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "two_topics",
+          "status": "completed",
+          "tool_calls": 4,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "missing",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": false,
+                "code": "INVALID_GOAL_CONTRACT"
+              },
+              {
+                "attempt": 2,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "fill",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "edit",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ],
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "compound",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "local_live_input_fixed",
+      "application_records_unchanged": true,
+      "records": [
+        {
+          "case": "missing",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": false,
+                "code": "INVALID_GOAL_CONTRACT"
+              },
+              {
+                "attempt": 2,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "fill",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "edit",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ],
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "compound",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "local_live_explicit_fields",
+      "application_records_unchanged": true,
+      "records": [
+        {
+          "case": "missing",
+          "status": "waiting_input",
+          "tool_calls": 0,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": false,
+                "code": "INVALID_GOAL_CONTRACT"
+              },
+              {
+                "attempt": 2,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "fill",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "edit",
+          "status": "completed",
+          "tool_calls": 10,
+          "replans": 1,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ],
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        },
+        {
+          "case": "compound",
+          "status": "completed",
+          "tool_calls": 5,
+          "replans": 0,
+          "goal_interpretation_trace": [
+            [
+              {
+                "attempt": 1,
+                "accepted": true
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "delivery_checks": {
+    "agent_code_tests_passed": 540,
+    "model_protocol_and_token_row_tests_passed": 7,
+    "primary_adapter_route_control_unchanged": true,
+    "backend_ready": true
+  },
+  "limitations": [
+    "One training seed; small generated task panels.",
+    "New-phrasing leave 0/6 and pagination 0/6 in the frozen raw model benchmark.",
+    "Router has validation gain but no aggregate fresh-holdout gain over single adapter.",
+    "Runtime goal retries and literal user-field compilation are program contributions and need separate assessment.",
+    "No production semantic acceptance or autonomous business writes.",
+    "Observed panels become historical regression after this run."
+  ]
+}

@@ -1,0 +1,82 @@
+"""Opt-in natural-language planning in the authenticated chat graph."""
+import asyncio
+import logging
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from agent.app.core.config import get_settings
+from agent.app.workflows.chat_nodes.common import actor_from_state
+
+logger = logging.getLogger(__name__)
+
+
+def make_conversation():
+    from agent.app.planning.backend import RuntimeBackend
+    from agent.app.planning.checkpoint import FileCheckpoints
+    from agent.app.planning.compact import CompactPlanner
+    from agent.app.planning.conversation import PlanningConversation
+    from agent.app.planning.engine import PlanningEngine
+    settings = get_settings()
+    if not settings.planning_enabled:
+        raise ValueError("PLANNING_DISABLED")
+    planner = CompactPlanner(settings.openai_api_base, settings.planning_model or settings.openai_model,
+                             settings.openai_api_key, thinking=settings.openai_enable_thinking)
+    host = (urlsplit(planner.base_url).hostname or "").lower()
+    # Local inference needs no network grant. Remote private observations require a configured exact host.
+    if host not in {"127.0.0.1", "localhost", "::1"} and host != settings.planning_private_data_host.lower():
+        raise PermissionError("PLANNING_PRIVATE_ENDPOINT_NOT_AUTHORIZED")
+    if host in {"127.0.0.1", "localhost", "::1"}:
+        import httpx
+        info_url = planner.base_url.removesuffix("/v1") + "/local/model-info"
+        with httpx.Client(trust_env=False, timeout=5) as client:
+            response = client.get(info_url); response.raise_for_status(); info = response.json()
+        if info.get("max_new_tokens", 0) < 1280:
+            raise ValueError("PLANNING_GENERATION_BUDGET_TOO_SMALL")
+        if planner.model == "trainpilot-planner":
+            if not info.get("planner_adapter_sha256"):
+                raise ValueError("PLANNING_ADAPTER_NOT_LOADED")
+            planner.deployment = {"model_kind": "local_student", "adapter_sha256": info["planner_adapter_sha256"]}
+        else:
+            planner.deployment = {"model_kind": "local_student", "adapter_sha256": info.get("adapter_sha256")}
+        if settings.planning_business_model:
+            if settings.planning_business_model != info.get("planner_business_model") or not info.get("planner_business_adapter_sha256"):
+                raise ValueError("BUSINESS_PLANNING_ADAPTER_NOT_LOADED")
+            from agent.app.planning.model_router import TaskRoutedPlanner
+            business=CompactPlanner(settings.openai_api_base,settings.planning_business_model,
+                                    settings.openai_api_key,thinking=settings.openai_enable_thinking)
+            business.deployment={"model_kind":"local_student","adapter_sha256":info["planner_business_adapter_sha256"]}
+            planner=TaskRoutedPlanner(planner,business)
+    root = Path(__file__).resolve().parents[4]
+    engine = PlanningEngine(planner, RuntimeBackend(), FileCheckpoints(root / "runs/planning_chat"),
+        backend_label="authenticated_chat", private_endpoint_sha256=planner.identity["endpoint_sha256"])
+    return PlanningConversation(engine)
+
+
+def create_planning_nodes(*, conversation_factory=None):
+    async def plan_task(state):
+        base = {"intent": "planning", "current_task": "plan_task", "answer_method": "model_planning",
+                "pending_action": None, "last_result": None, "extracted_info": {}}
+        try:
+            service = (conversation_factory or make_conversation)()
+            from langgraph.config import get_stream_writer
+            try:
+                writer = get_stream_writer()
+            except RuntimeError:
+                writer = None
+            if writer and hasattr(service, "engine"):
+                service.engine.on_event = lambda event: writer({"type": "planning", "event": event})
+            result = await asyncio.to_thread(service.turn, state["user_message"], actor_from_state(state),
+                                             state.get("planning_run_id") or None)
+            return {**base, **result}
+        except Exception as exc:
+            logger.warning("Planning turn failed (%s)", type(exc).__name__)
+            if isinstance(exc, ValueError) and str(exc).startswith("checkpoint_"):
+                return {**base, "planning_run_id": "", "planning_summary": {"status": "restart_required"},
+                        "task_result": "原计划对应的模型或程序已更新，执行记录已保留。请重新发送目标，系统会从当前数据重新规划。",
+                        "citations": [], "grounded": False}
+            return {**base, "task_result": "规划模型未能生成通过校验的任务计划，当前目标尚未完成。可以补充要求或重新开始。",
+                    "planning_summary": {"status": "failed", "error_code": type(exc).__name__},
+                    "citations": [], "grounded": False}
+
+    return {"plan_task": plan_task}
+

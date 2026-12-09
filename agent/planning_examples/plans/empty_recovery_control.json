@@ -1,0 +1,7 @@
+[
+  {"steps": [{"id": "miss", "tool": "search", "arguments": {"query": "no_such_policy_8931"}}]},
+  {"steps": [
+    {"id": "policy", "tool": "search", "arguments": {"query": "年假"}},
+    {"id": "body", "tool": "read", "arguments": {"doc_id": {"$ref": "policy.hits.0.doc_id"}}, "depends_on": ["policy"]}
+  ]}
+]

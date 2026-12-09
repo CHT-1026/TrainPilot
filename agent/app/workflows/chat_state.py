@@ -55,6 +55,9 @@ class ChatState(TypedDict, total=False):
     dialog_state: dict[str, Any]
     # 信息来源类型：document / business_record / public_info / unknown
     source_kind: str
+    planning_mode: bool
+    planning_run_id: str
+    planning_summary: dict[str, Any]
 
 
 INTENT_RECOGNITION_HISTORY_COUNT = 6

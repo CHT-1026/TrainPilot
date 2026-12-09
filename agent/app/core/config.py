@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
     llm_max_tokens: int | None = None
     llm_trust_env: bool = True
+    planning_enabled: bool = False
+    planning_model: str = ""
+    planning_business_model: str = ""
+    planning_private_data_host: str = ""
 
     # MySQL
     mysql_host: str = "localhost"

@@ -313,7 +313,7 @@ async def get_chat_history(thread_id: str, user: UserContext = Depends(get_user_
 
 
 async def build_chat_initial_state(
-    graph, thread_id: str, user_message: str, user: UserContext, trace_id: str = ""
+    graph, thread_id: str, user_message: str, user: UserContext, trace_id: str = "", *, planning_mode: bool = False
 ):
     config = {"configurable": {"thread_id": thread_id}}
     existing = await graph.aget_state(config)
@@ -369,6 +369,9 @@ async def build_chat_initial_state(
         "draft_version": int(existing_values.get("draft_version", 0) or 0),
         "dialog_state": dict(existing_values.get("dialog_state") or {}),
         "source_kind": "",
+        "planning_mode": planning_mode,
+        "planning_run_id": existing_values.get("planning_run_id", ""),
+        "planning_summary": {},
     }
     return initial_state, config
 
@@ -419,7 +422,7 @@ async def chat_stream(
             yield f"event: status\ndata: {json.dumps({'stage': 'understanding', 'phase': 'accepted', 'seq': seq})}\n\n"
 
             initial_state, config = await lease.run(build_chat_initial_state(
-                graph, thread_id, payload.user_message, user, trace_id
+                graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode
             ))
             seq += 1
             yield f"event: status\ndata: {json.dumps({'stage': 'generating', 'phase': 'accepted', 'seq': seq})}\n\n"
@@ -442,6 +445,9 @@ async def chat_stream(
                         "seq": seq,
                     }
                     yield f"event: status\ndata: {json.dumps(payload_status, ensure_ascii=False)}\n\n"
+                elif mode == "custom" and isinstance(chunk, dict) and chunk.get("type") == "planning":
+                    seq += 1
+                    yield f"event: planning\ndata: {json.dumps({'event': chunk.get('event', {}), 'seq': seq}, ensure_ascii=False)}\n\n"
                 elif mode == "custom" and isinstance(chunk, dict) and chunk.get("type") == "token":
                     delta = chunk.get("delta") or ""
                     if delta:
@@ -507,6 +513,7 @@ async def chat_stream(
                 "knowledge_namespace": final_state.get("knowledge_namespace", ""),
                 "answer_method": final_state.get("answer_method", ""),
                 "tool_execution": final_state.get("knowledge_tool_trace", {}),
+                "planning": final_state.get("planning_summary", {}),
                 "grounded": final_state.get("grounded", False),
                 "state_version": final_state.get("state_version", 0),
                 "seq": seq + 1,
@@ -578,7 +585,7 @@ async def chat_once(
         _touch_session(user.user_id, thread_id, user_message=payload.user_message)
         graph = await lease.run(get_chat_graph())
         initial_state, config = await lease.run(build_chat_initial_state(
-            graph, thread_id, payload.user_message, user, trace_id
+            graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode
         ))
         final_state = await lease.run(graph.ainvoke(initial_state, config))
         await lease.check()
@@ -602,6 +609,7 @@ async def chat_once(
                 "knowledge_namespace": final_state.get("knowledge_namespace", ""),
                 "answer_method": final_state.get("answer_method", ""),
                 "tool_execution": final_state.get("knowledge_tool_trace", {}),
+                "planning": final_state.get("planning_summary", {}),
                 "grounded": final_state.get("grounded", False),
                 "state_version": final_state.get("state_version", 0),
             },

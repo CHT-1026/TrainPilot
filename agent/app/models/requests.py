@@ -10,6 +10,7 @@ class ChatRequest(BaseModel):
     thread_id: str | None = Field(default=None, max_length=64)
     user_message: str = Field(..., min_length=1, max_length=2000)
     client_request_id: str | None = Field(default=None, max_length=64)
+    planning_mode: bool = False
 
     @field_validator("user_message")
     @classmethod

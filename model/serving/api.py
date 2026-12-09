@@ -14,7 +14,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def make_handler(infer, model_name, alternatives=None, metadata=None, tool_inference=None):
+def make_handler(infer, model_name, alternatives=None, metadata=None, tool_inference=None,
+                 bare_json_compat=True):
     inference_by_model = {model_name: infer, **(alternatives or {})}
     class Handler(BaseHTTPRequestHandler):
         def send_json(self, status, body):
@@ -31,7 +32,22 @@ def make_handler(infer, model_name, alternatives=None, metadata=None, tool_infer
                         "adapter": metadata.get("adapter"), "decode": "greedy",
                         "tool_calls": bool(tool_inference)}
                 if tool_inference:
-                    info.update(tool_calls=True, tool_protocol="qwen3-hermes+bare-json-v1")
+                    info.update(tool_calls=True, tool_protocol=(metadata or {}).get(
+                        "tool_protocol", "qwen3-hermes+bare-json-v1"))
+                if metadata.get("context_limit"):
+                    info["context_limit"] = metadata["context_limit"]
+                if "autocast" in metadata:
+                    info["autocast"] = metadata["autocast"]
+                if "max_new_tokens" in metadata:
+                    info["max_new_tokens"] = metadata["max_new_tokens"]
+                if "cache_token_rows" in metadata:
+                    info["cache_token_rows"] = metadata["cache_token_rows"]
+                if metadata.get("planner_adapter_sha256"):
+                    info.update(planner_adapter_sha256=metadata["planner_adapter_sha256"],
+                                planner_adapter=metadata["planner_adapter"], planner_model="trainpilot-planner")
+                if metadata.get("planner_business_adapter_sha256"):
+                    info.update(planner_business_adapter_sha256=metadata["planner_business_adapter_sha256"],
+                                planner_business_model="trainpilot-planner-business")
                 self.send_json(200, info)
             elif self.path == "/v1/models":
                 self.send_json(200, {"object": "list", "data": [
@@ -72,7 +88,8 @@ def make_handler(infer, model_name, alternatives=None, metadata=None, tool_infer
             if tools and finish != "length":
                 from model.serving.tool_protocol import parse_tool_output
                 try:
-                    message = parse_tool_output(result["text"], bare_names={t["function"]["name"] for t in tools})
+                    message = parse_tool_output(result["text"], bare_names=(
+                        {t["function"]["name"] for t in tools} if bare_json_compat else ()))
                 except (ValueError, json.JSONDecodeError) as error:
                     parse_error = str(error)
                 if message.get("tool_calls"):

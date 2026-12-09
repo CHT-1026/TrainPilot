@@ -1,0 +1,9 @@
+[
+  {"steps": [
+    {"id": "policy", "tool": "search", "arguments": {"query": "年假", "top_k": 3}, "depends_on": []},
+    {"id": "policy_body", "tool": "read", "arguments": {"doc_id": {"$ref": "policy.hits.0.doc_id"}}, "depends_on": ["policy"]},
+    {"id": "mine", "tool": "my_leave_applications", "arguments": {}, "depends_on": []},
+    {"id": "overlap", "tool": "check_leave_conflicts", "arguments": {"start_date": {"$input": "start_date"}, "end_date": {"$input": "end_date"}}, "depends_on": ["mine"]},
+    {"id": "draft", "tool": "prepare_leave_draft", "arguments": {"leave_type": {"$input": "leave_type"}, "start_date": {"$input": "start_date"}, "end_date": {"$input": "end_date"}, "reason": {"$input": "reason"}}, "depends_on": ["policy_body", "overlap"]}
+  ]}
+]

@@ -4,7 +4,14 @@
 
 ## 当前本地演示
 
-当前本机演示通过 OpenAI 兼容 API 使用 `glm-5.3`，用于对比模型能力对 Agent 可靠性的影响。
+2026-12-09 新增 [学生自主任务规划](agent/app/planning/CURRENT_PLANNING.md)：自然语言目标、依赖计划、真实工具执行、有限重规划、用户补充和草稿修改已接入原网页。
+规划由项目的 Qwen3-1.7B 学生生成，可在同一底座上使用通用／业务规划 adapter；普通对话保留原工具 v4 adapter。
+网页勾选“自主规划”后输入目标；当前规划范围为资料原文和本人请假草稿，尚不自主提交或审批。
+模型来源、训练方法与能力保持边界见 [规划学习记录](model/distillation/planning/README.md)，权重只留在本机和训练服务器。
+
+### API 对照配置
+
+此前本机通过 OpenAI 兼容 API 使用 `glm-5.3`，用于对比模型能力对 Agent 可靠性的影响；保留 API 对照配置以便切回。
 使用固定检索，不启用模型自主工具调用；请假与审批继续走确认后的业务工作流。
 推理时，问题、对话上下文和检索到的资料片段会发送到配置的模型网关。
 制度问答的生成内容未通过校验时，会明确展示可定位的检索原文片段供查阅；片段不冒充可靠总结，无检索证据时仍拒答。
@@ -19,7 +26,7 @@ GLM-5.3 使用启用思考、低推理强度，并为思考与正文共用的输
 `local_demo.json` 到 `agent/config/local_demo.json`，然后重启即可回退。
 V6 权重仍在 `runs/trainpilot_agent_lora_v6/adapter/`，适配器 SHA256 为
 `4d89275137bee224b724f06b2ff9990ab784d19e3ded9e570499b9abfd6407b8`。
-权重与本机配置不随 Git 提交；历史 V7 实验和评测记录保留。
+权重和私有 `.env.local` 不随 Git 提交；历史 V7 实验和评测记录保留。
 
 ## 输出蒸馏试验
 
@@ -78,6 +85,15 @@ TRAINPILOT_GPU_UUID=已核对的GPU_UUID bash model/distillation/run_remote.sh
 但两跳、空结果恢复和分页仍未通过，历史业务回归也有退化，保留为研究候选。
 结果见[工具学习验收](model/distillation/tool_learning/README.md#本轮验收结果)，
 权重标识见[固定候选清单](model/releases/student-tool-distill-v2-20261204/README.md)。
+
+## 可验证任务规划
+
+后续按“任务规划与执行 → 真实环境评测 → 轨迹蒸馏／Agentic RL → 多智能体对照”推进。
+研究路线与验收标准见 [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md)。
+第一阶段增加独立的 [M1 规划原型](agent/app/planning/README.md)，支持结构化依赖、真实只读工具、
+草稿生成、有限重规划和检查点恢复。可单独指定 API 规划模型，不切换当前网页演示。
+后续已加入自然语言和网页规划分支，并实际训练学生模型；M1 历史验证与后续学生验收分别记录。
+阶段性代码验证、模型实测和最终任务验收分别报告；程序化证据检查不视为通用语义准确率。
 
 ## 项目结构如下
 

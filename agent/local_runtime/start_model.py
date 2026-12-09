@@ -20,8 +20,17 @@ def model_info():
     except (urllib.error.URLError, TimeoutError):
         return None
     if (data.get("adapter_sha256") != config["adapter_sha256"]
-            or bool(data.get("tool_calls")) != bool(config.get("tool_calls", True))):
+            or bool(data.get("tool_calls")) != bool(config.get("tool_calls", True))
+            or (config.get("strict_tool_protocol") and data.get("tool_protocol") != "qwen3-hermes")
+            or ("inference_autocast" in config and data.get("autocast") != config["inference_autocast"])
+            or (config.get("max_context_tokens") and data.get("context_limit") != config["max_context_tokens"])
+            or ("inference_cache_token_rows" in config and data.get("cache_token_rows") != config["inference_cache_token_rows"])
+            or (config.get("min_generation_budget") and data.get("max_new_tokens", 0) < config["min_generation_budget"])):
         raise RuntimeError(f"模型端口上的权重或工具协议与固定 {config['model_version']} 不一致，未切换其他模型。")
+    if config.get("planner_adapter_sha256") and data.get("planner_adapter_sha256") != config["planner_adapter_sha256"]:
+        raise RuntimeError("规划适配器与固定配置不一致，请停止本项目服务后重新启动。")
+    if config.get("planner_business_adapter_sha256") and data.get("planner_business_adapter_sha256") != config["planner_business_adapter_sha256"]:
+        raise RuntimeError("业务规划适配器与固定配置不一致，请停止本项目服务后重新启动。")
     return data
 
 
@@ -44,6 +53,21 @@ def ensure_model():
         "--expected-adapter-sha256", config["adapter_sha256"],
         "--port", str(config["model_port"]), "--max-new-tokens", str(config["max_new_tokens"]),
         "--output-dir", str(PROJECT_ROOT / f"runs/local-agent-{version.lower()}")]
+    if config.get("tool_calls", True):
+        if config.get("planner_adapter_dir"):
+            command.extend(["--planner-adapter-dir", str(project_path(config["planner_adapter_dir"])),
+                            "--planner-adapter-sha256", config["planner_adapter_sha256"]])
+        if config.get("planner_business_adapter_dir"):
+            command.extend(["--planner-business-adapter-dir", str(project_path(config["planner_business_adapter_dir"])),
+                            "--planner-business-adapter-sha256", config["planner_business_adapter_sha256"]])
+        if config.get("max_context_tokens"):
+            command.extend(["--max-context-tokens", str(config["max_context_tokens"])])
+        if config.get("strict_tool_protocol"):
+            command.append("--strict-tool-protocol")
+        if config.get("inference_autocast") is False:
+            command.append("--no-autocast")
+        if config.get("inference_cache_token_rows"):
+            command.append("--cache-token-rows")
     with log_path.open("ab") as log:
         process = subprocess.Popen(command, cwd=PROJECT_ROOT, stdout=log, stderr=log,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

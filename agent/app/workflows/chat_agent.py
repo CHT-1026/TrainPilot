@@ -36,13 +36,19 @@ TASK_TO_NODE = {
 def build_chat_graph(llm, checkpointer, *, recognition_prompt_builder=None):
     """网页、终端和评测共用业务图；只注入模型、会话存储和可选意图提示词。"""
     nodes = create_all_nodes(llm, recognition_prompt_builder=recognition_prompt_builder)
+    from agent.app.workflows.chat_nodes.planning import create_planning_nodes
+    nodes.update(create_planning_nodes())
     builder = StateGraph(ChatState)
 
     for node_name, node_func in nodes.items():
         if node_name != "route_task_execution":
             builder.add_node(node_name, node_func)
 
-    builder.set_entry_point("intent_recognition")
+    builder.set_conditional_entry_point(
+        lambda state: "plan_task" if state.get("planning_mode") else "intent_recognition",
+        {"plan_task": "plan_task", "intent_recognition": "intent_recognition"},
+    )
+    builder.add_edge("plan_task", "response_generator")
     builder.add_edge("intent_recognition", "task_router")
     builder.add_edge("task_router", "task_executor")
     builder.add_conditional_edges(
