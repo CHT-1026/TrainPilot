@@ -1,0 +1,97 @@
+{
+  "release": "student-planning-v2.1-20261209",
+  "source_baseline_commit": "0d0135534911471560995d40a4a725613b0d5f07",
+  "base": {
+    "architecture": "Qwen3-1.7B",
+    "parameters": 1720574976,
+    "weights": "Project Full SFT checkpoint, not the unmodified upstream base",
+    "source_sha256": "22d430efa4b9d5079d7a5cc7c095a25f3a7d5496c2c5ab077907543e6741cba0",
+    "local_checkpoint": "runs/qwen-fullsft/checkpoint.pt",
+    "hf_export": "runs/distill_fullsft_base"
+  },
+  "roles": {
+    "ordinary": {
+      "model": "trainpilot-lora",
+      "adapter_dir": "runs/frozen/student-tool-distill-v4-20261205/adapter",
+      "adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+      "changed_this_release": false
+    },
+    "goal": {
+      "model": "trainpilot-goal",
+      "adapter_dir": "runs/frozen/student-goal-v2-20261209/adapter",
+      "adapter_sha256": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3",
+      "selected_updates": 100,
+      "rank": 16,
+      "trainable_parameters": 6430720,
+      "files": {
+        "tokenizer_config.json": "67e5a0a11cd35f9c00ee52e0af4cdc0baa75fea0cb5fce7d1beb251b4621d15c",
+        "adapter_config.json": "059fc65d77b17ce8d2b91444a2eff8b6f3ab8e47e73000c4436a6d375fb6be08",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "adapter_model.safetensors": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3",
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "tokenizer.json": "2f1298e298f2fe0059aba46f037697a339ccba45a1908780ce8ca14b45582f23",
+        "special_tokens_map.json": "6676f091c8bc4d1b50146427cfde92073402866b87b6e39223227931b70083e9",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "chat_template.jinja": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5",
+        "README.md": "1e558cd5c909ce517bde5139fe4ca051b128ff5e57b1d34ee7f6a88b9a7499c4"
+      }
+    },
+    "business_planning": {
+      "model": "trainpilot-planner-business",
+      "adapter_dir": "runs/frozen/student-planning-v2-20261209/adapter",
+      "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+      "rank": 32,
+      "selected_updates": 400,
+      "files": {
+        "tokenizer_config.json": "67e5a0a11cd35f9c00ee52e0af4cdc0baa75fea0cb5fce7d1beb251b4621d15c",
+        "adapter_config.json": "0cdc0d93262eb8e0c7ebd22e5e5a51a2b4f37060080e474359a00270fb473213",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "adapter_model.safetensors": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "tokenizer.json": "2f1298e298f2fe0059aba46f037697a339ccba45a1908780ce8ca14b45582f23",
+        "special_tokens_map.json": "6676f091c8bc4d1b50146427cfde92073402866b87b6e39223227931b70083e9",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "chat_template.jinja": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5",
+        "README.md": "1e558cd5c909ce517bde5139fe4ca051b128ff5e57b1d34ee7f6a88b9a7499c4"
+      },
+      "selection_reason": "Retained after real compound-business regression of new single planning adapter; fixed task-kind routing"
+    },
+    "planning": {
+      "model": "trainpilot-planner",
+      "adapter_dir": "runs/frozen/student-planning-v2.1-20261209/adapter",
+      "adapter_sha256": "6aba39bd26b3a8079217b6d3f6b2c9d7b3eaed84db0ef8b26942cf5a436fb610",
+      "initial_planning_updates": 400,
+      "additional_updates_executed": 100,
+      "selected_additional_updates": 100,
+      "rank": 32,
+      "alpha": 64,
+      "trainable_parameters": 12853248,
+      "files": {
+        "tokenizer_config.json": "67e5a0a11cd35f9c00ee52e0af4cdc0baa75fea0cb5fce7d1beb251b4621d15c",
+        "adapter_config.json": "0cdc0d93262eb8e0c7ebd22e5e5a51a2b4f37060080e474359a00270fb473213",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "adapter_model.safetensors": "6aba39bd26b3a8079217b6d3f6b2c9d7b3eaed84db0ef8b26942cf5a436fb610",
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "tokenizer.json": "2f1298e298f2fe0059aba46f037697a339ccba45a1908780ce8ca14b45582f23",
+        "special_tokens_map.json": "6676f091c8bc4d1b50146427cfde92073402866b87b6e39223227931b70083e9",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "chat_template.jinja": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5",
+        "README.md": "1e558cd5c909ce517bde5139fe4ca051b128ff5e57b1d34ee7f6a88b9a7499c4"
+      }
+    }
+  },
+  "method": "Executed teacher action SFT, gold goal-contract SFT, training-only replay and frozen old-student KL",
+  "external_teacher_logits_used": false,
+  "environment_rl": false,
+  "weight_merge": false,
+  "multi_agent": false,
+  "teacher_fallback": false,
+  "weights_distribution": "Only on owner machine and authorized training server; no public binary release",
+  "selection_file_sha256": "3ee511c7f7e797a0bf0602d59fc8d25d5415293ac983c2388b62e73a10357b58",
+  "validation_selection": "Independent 40-task rollout validation; 50/100 additional update candidates; chosen 100 passed 40/40",
+  "runtime_profile": "agent/config/profiles/student_planning_v2_1.json",
+  "evaluation": "model/distillation/planning_v2/results/routed_ablation.json",
+  "routing": "Single goal interpretation then deterministic task-kind student adapter selection; identical bundle in each final ablation arm",
+  "authorization": "Model read/draft tools only; authenticated current-version user confirmation and program-controlled SQL transaction/readback",
+  "limitations": "Fictional task templates, one seed per training stage, narrow business scope; see all original failure panels and old-capability regression, not general accuracy"
+}

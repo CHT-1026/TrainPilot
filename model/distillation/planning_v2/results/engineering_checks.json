@@ -1,0 +1,270 @@
+{
+  "scope": "Separate engineering, isolated real MySQL and authenticated local real-corpus checks; no general semantic or exhaustive permission claim",
+  "agent_unit_and_contract_tests": {
+    "passed": 573,
+    "total": 573,
+    "log_sha256": "92b71482a73844b343ba9d098449d5bc84499591bf837edfb393598a8ea72ddb",
+    "includes_os_process_recovery_tests": 2,
+    "includes_http_sse_versioned_confirmation": true
+  },
+  "model_serving_tests": {
+    "passed": 13,
+    "total": 13,
+    "log_sha256": "72718522b5cbc9d2e9feacef176c2f8d9d17c23f10c2fd1bcb6753b1b6cb96d1"
+  },
+  "metric_behavior_tests": {
+    "passed": 2,
+    "total": 2,
+    "scope": "Query rewrite behavior and paired old-correct losses"
+  },
+  "operation_inline_javascript_syntax": {
+    "passed": true,
+    "source_sha256": "634c5c24160176a2b9657b2d0423c7bf81a9b05c8062fb10c2d0a484fd8ecc58"
+  },
+  "isolated_real_mysql": {
+    "database": "trainpilot_planning_eval_20261209",
+    "mysql_version": "8.0.46-0ubuntu0.24.04.6",
+    "checks_passed": [
+      "owner_bound_before_write",
+      "confirmed_idempotent_sql_terminal",
+      "expired_cache_recovered_from_application",
+      "original_permission_and_state_machine",
+      "edit_reuses_evidence_and_requires_new_confirmation",
+      "committed_crash_readback_without_retry",
+      "concurrent_plans_same_dates_one_database_write",
+      "cancelled_draft_cannot_write"
+    ],
+    "passed": 8,
+    "total": 8,
+    "source_database_written": false,
+    "model_called": false,
+    "fixtures_only": true,
+    "concurrent_submission_lock": "employee user row FOR UPDATE",
+    "demo_business_tables_unchanged": true
+  },
+  "actual_student_isolated_mysql_basic": {
+    "passed": true,
+    "model_called": true,
+    "database": "isolated_mysql",
+    "public_fixture_only": true,
+    "source_demo_tables_unchanged": true,
+    "draft_modified_new_confirmation": false,
+    "invalid_confirmation_rejected_without_write": true,
+    "repeat_confirmation_one_row_one_audit": true,
+    "terminal_state": "pending/manager",
+    "exact_dates_type_reason_verified": true,
+    "model_calls": 2,
+    "tool_calls": 5,
+    "reported_tokens": 1546,
+    "student_roles": {
+      "mode": "api",
+      "endpoint_sha256": "f22cd889e65ca76abe8787ff83ce69ed169c3635b23bf8d43bc6aa74f29a4c51",
+      "routing": "goal-contract-then-planning-v2",
+      "goal_protocol_sha256": "e33cd43d24b0bfc2f309c995d77fa5ed0358b4cb07bd2ef401af5c8721d4a0bf",
+      "members": {
+        "goal": {
+          "mode": "api",
+          "model": "trainpilot-goal",
+          "endpoint_sha256": "f22cd889e65ca76abe8787ff83ce69ed169c3635b23bf8d43bc6aa74f29a4c51",
+          "prompt_sha256": "7b7e803a8195158fb842f90456ba74dcf16d5ce7b1d2963467c056cb92845029",
+          "temperature": 0,
+          "max_tokens": 4096,
+          "thinking": "false",
+          "goal_prompt_sha256": "43f27c2cb2a2b3ffae48c66deafa0fc3d3aea10437eec292071ccbc617ecbe3d",
+          "deployment": {
+            "model_kind": "local_student",
+            "adapter_sha256": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3"
+          },
+          "format": "compact-planning-v1"
+        },
+        "planning": {
+          "mode": "api",
+          "model": "student-task-routed-planner",
+          "endpoint_sha256": "f22cd889e65ca76abe8787ff83ce69ed169c3635b23bf8d43bc6aa74f29a4c51",
+          "routing": "goal-kind-adapters-v1",
+          "members": {
+            "general": {
+              "mode": "api",
+              "model": "trainpilot-planner",
+              "endpoint_sha256": "f22cd889e65ca76abe8787ff83ce69ed169c3635b23bf8d43bc6aa74f29a4c51",
+              "prompt_sha256": "7b7e803a8195158fb842f90456ba74dcf16d5ce7b1d2963467c056cb92845029",
+              "temperature": 0,
+              "max_tokens": 4096,
+              "thinking": "false",
+              "goal_prompt_sha256": "43f27c2cb2a2b3ffae48c66deafa0fc3d3aea10437eec292071ccbc617ecbe3d",
+              "deployment": {
+                "model_kind": "local_student",
+                "adapter_sha256": "6aba39bd26b3a8079217b6d3f6b2c9d7b3eaed84db0ef8b26942cf5a436fb610"
+              },
+              "format": "compact-planning-v1"
+            },
+            "leave": {
+              "mode": "api",
+              "model": "trainpilot-planner-business",
+              "endpoint_sha256": "f22cd889e65ca76abe8787ff83ce69ed169c3635b23bf8d43bc6aa74f29a4c51",
+              "prompt_sha256": "7b7e803a8195158fb842f90456ba74dcf16d5ce7b1d2963467c056cb92845029",
+              "temperature": 0,
+              "max_tokens": 4096,
+              "thinking": "false",
+              "goal_prompt_sha256": "43f27c2cb2a2b3ffae48c66deafa0fc3d3aea10437eec292071ccbc617ecbe3d",
+              "deployment": {
+                "model_kind": "local_student",
+                "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374"
+              },
+              "format": "compact-planning-v1"
+            }
+          }
+        }
+      }
+    }
+  },
+  "actual_ordinary_role_isolation": {
+    "scope": "Actual ordinary adapter before/after goal and planning role calls; deterministic output isolation, not an accuracy panel",
+    "primary_adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+    "planning_adapter_sha256": "6aba39bd26b3a8079217b6d3f6b2c9d7b3eaed84db0ef8b26942cf5a436fb610",
+    "goal_adapter_sha256": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3",
+    "business_adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+    "passed": true,
+    "checks": [
+      {
+        "ordinary_output_unchanged_after_both_roles": true
+      },
+      {
+        "ordinary_output_unchanged_after_both_roles": true
+      },
+      {
+        "ordinary_output_unchanged_after_both_roles": true
+      }
+    ]
+  },
+  "extra_student_mysql_edit_probe": {
+    "passed": false,
+    "first_draft_prepared": true,
+    "modified_draft_new_confirmation_check_passed": false,
+    "submission_attempted": false,
+    "scope": "Additional public-fixture reason-only edit probe, not an independent accuracy panel; no current-version confirmation sent",
+    "private_failure_log_sha256": "59eb710c012f7c09b6f0f2c47858c554dcf64142d43a8e54053562a536ee793f"
+  },
+  "local_authenticated_student": {
+    "cases_passed": 8,
+    "cases_total": 8,
+    "submission_confirmation_sent": false,
+    "business_tables_unchanged": true,
+    "unit": "Eight conversation-turn checks over four sessions, not eight independent held-out tasks",
+    "sessions": 4,
+    "unauthenticated_rejected": true,
+    "draft_edit_uses_new_nonce": true,
+    "exact_edit_fields_checked": true,
+    "cases": [
+      {
+        "name": "policy",
+        "status": "completed",
+        "seconds": 19.8,
+        "model_calls": 3,
+        "tool_calls": 3
+      },
+      {
+        "name": "resume",
+        "status": "completed",
+        "seconds": 0.38,
+        "model_calls": 3,
+        "tool_calls": 3
+      },
+      {
+        "name": "two_topics",
+        "status": "completed",
+        "seconds": 74.39,
+        "model_calls": 3,
+        "tool_calls": 4
+      },
+      {
+        "name": "missing",
+        "status": "waiting_input",
+        "seconds": 11.53,
+        "model_calls": 1,
+        "tool_calls": 0
+      },
+      {
+        "name": "fill",
+        "status": "awaiting_confirmation",
+        "seconds": 18.39,
+        "model_calls": 2,
+        "tool_calls": 5
+      },
+      {
+        "name": "edit",
+        "status": "awaiting_confirmation",
+        "seconds": 38.78,
+        "model_calls": 3,
+        "tool_calls": 7
+      },
+      {
+        "name": "plain_confirm",
+        "status": "awaiting_confirmation",
+        "seconds": 0.39,
+        "model_calls": 3,
+        "tool_calls": 7
+      },
+      {
+        "name": "compound",
+        "status": "awaiting_confirmation",
+        "seconds": 29.84,
+        "model_calls": 2,
+        "tool_calls": 5
+      }
+    ],
+    "raw_private_report_sha256": "8f6675c0faaab99911ba39554125e85a5cb7029c09c559cd9f67053b68b11a64"
+  },
+  "preserved_single_adapter_real_failure": {
+    "returned_cases_passed": 7,
+    "intended_cases": 8,
+    "compound_completed": false,
+    "reason": "Repeated wrong references, invalid JSON and transport timeout; interrupted read/draft-only self-test to activate proven business role. No business writes.",
+    "business_tables_unchanged_through_reactivation": true,
+    "raw_private_report_sha256": "bec5e8d539ed6f1948b35d65ddb61e46a14e37b4a111727ab31e1face96324e9",
+    "private_log_sha256": "c6cb3dda48fa3f4578810fb85f5211f26565dd60d61280f057188a042da5475e"
+  },
+  "selftest_cleanup": {
+    "cancelled_only_self_created_unchanged_drafts": 2,
+    "skipped_changed_drafts": 0,
+    "business_submission_called": false,
+    "historical_results_preserved": true
+  },
+  "privacy": "No real corpus quotes, employee records, credentials, confirmation tokens or binary weights in this public report",
+  "source_provenance": {
+    "executed_source_manifest": "routed_ablation.json/source_sha256",
+    "release_source_sha256": {
+      "agent/app/planning/backend.py": "ba821ace0fc9ce4aeef4682e99f1fc4feb066e9113bccafe9b4358e0b13e67a2",
+      "agent/app/planning/catalog.py": "1ea56a1b394f0fdeda83a38aa70c7be66b1e30ed7abca0fb36b02ca797ea84d7",
+      "agent/app/planning/checkpoint.py": "48e5ae371f0cd060bdb35e375147ff9fa312e83cb0c82fd18b5295c83c32cf5f",
+      "agent/app/planning/cli.py": "c805ae62ce64ef7c8a84025565a0698546ad9038def6c2eb4864e4ac9cbc3c1e",
+      "agent/app/planning/compact.py": "a910621606dc8c2264c919d84a76dbcb22cc50bfc113554a5fd234d23bf79183",
+      "agent/app/planning/confirmation.py": "3ee844aa6210557021050c70fd384d415a31bc6e17ccfd5756c66473312b28a0",
+      "agent/app/planning/contracts.py": "5454a20109f35dcff980fef8b4e205bf6e3a1dcb2a3b0d88515194d33dde4531",
+      "agent/app/planning/conversation.py": "1dfba2269e7c904206e1b88b2572d30793f03cd5130c7453c393c7556bcab247",
+      "agent/app/planning/engine.py": "64cf9b50a7b70da56d4af224bd1824ce71d4eb8712d32b54916c889697875bd9",
+      "agent/app/planning/goal_protocol.py": "cf5e0ad79cbcbb163380053e85c30496c1cff44a5925e0de3dabdf53fe0c2e35",
+      "agent/app/planning/input_grounding.py": "d5b5aafc0e72056c7235c1d93c838d7fe9142ca6177c85face8d1fe376b63443",
+      "agent/app/planning/invalidation.py": "cbc1e939b1d73b935ddc37c2d79a23ecec96c3df3e8cbde208f398f12a0e108b",
+      "agent/app/planning/model_router.py": "604ac083bd5cef141a3a876f5f63d646ec7b4740ae18397aece830571beeff25",
+      "agent/app/planning/natural.py": "a9eebc6195b94a781eb3a847a7377495120ef999f4a506588787b39e89d6b3b6",
+      "agent/app/planning/planner.py": "da298aeecfd5c9df943f25748968a07171f8fb750d76a3cb11a6949b473818c2",
+      "agent/app/planning/sandbox.py": "322921263d4e23753e7f506f209e51e00b4abfef10bd78757bca3aa5cabb41be",
+      "agent/app/planning/schema.py": "30b978c6da367ec909ffaee2f6b1571997cbfb2ee0c318768a409fd72286d416",
+      "agent/app/planning/validation.py": "0d5e5f66d1240fbf3956cc4c6cbd21177c13fce9e0c7609588ff2661b857e823",
+      "agent/app/planning/verification.py": "b4b9b52999203373c8e973682979b918a19d202dd0810207ad2704ea6c78e645",
+      "agent/app/planning/__init__.py": "e740cf98c42a01cc3edf031d887612d3d021dfceb0c3754431e7bce8d1e6b4f7",
+      "agent/app/planning/fixtures/annual_policy.md": "bfbfa7353f7a0691d32083bd1060adca7253a5c922cba3509401923dae97c43b",
+      "agent/app/services/leave_service.py": "d50769de8db349de4794e17ec60620aabeb272811cb676cd9a2e0a1620ba6431",
+      "agent/app/domain/leave/repository.py": "ecdd3a55d261236023373940119478145de8c1e853bb06db3fa44e2db39048ad",
+      "agent/app/capabilities/policy_engine.py": "af465406fc2a542d9e36d57872765016780af7067b6e833b17269df2ea5224ce",
+      "agent/app/workflows/chat_nodes/leave.py": "d5de06fc46bbecec40936323b8d334a189fe51814da6d4c00fd558dc0a3184a5",
+      "agent/app/capabilities/retrieval/index_tools.py": "d1e83fc454ebd2abde8e39e820a6543ae19edad035c6b12206f720e826b12278",
+      "agent/app/capabilities/retrieval/corpus_tools.py": "f0a3913b8443d89f69f2b4579a4b01873238300a377f331bca42fb3ad76ee8eb"
+    },
+    "release_only_changes": [
+      "agent/app/planning/invalidation.py"
+    ],
+    "change_kind": "Removed an extra blank line at EOF after evaluation; executable code unchanged. Original source bundles and hashes preserved."
+  }
+}

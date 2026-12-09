@@ -13,9 +13,17 @@ def evidence(state):
 
 def assess(state):
     rows = evidence(state)
-    normalize = lambda text: "".join(text.lower().split())
+    normalize = lambda text: "".join(text.lower().lstrip("#* ").split())
+    titles={}
+    for record in state.completed.values():
+        for key in ("hits","documents","segments"):
+            for item in record.data.get(key,[]):
+                if item.get("title"):titles.setdefault(item["doc_id"],set()).add(normalize(item["title"]))
+    # A read of a heading is real execution but is not evidence from the body.
+    # Keep the original segments for citations/checkpoints; only acceptance excludes pure titles.
+    rows=[s for s in rows if normalize(s["text"]) not in titles.get(s["doc_id"],set())]
     checks = {
-        f"evidence_requirement_{i}": any(all(normalize(term) in normalize(s.get("title", "") + " " + s["text"])
+        f"evidence_requirement_{i}": any(all(normalize(term) in normalize(s["text"])
                                             for term in terms) for s in rows)
         for i, terms in enumerate(state.goal.evidence_requirements)
     }

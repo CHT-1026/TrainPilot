@@ -31,6 +31,8 @@ def model_info():
         raise RuntimeError("规划适配器与固定配置不一致，请停止本项目服务后重新启动。")
     if config.get("planner_business_adapter_sha256") and data.get("planner_business_adapter_sha256") != config["planner_business_adapter_sha256"]:
         raise RuntimeError("业务规划适配器与固定配置不一致，请停止本项目服务后重新启动。")
+    if config.get("goal_adapter_sha256") and data.get("goal_adapter_sha256")!=config["goal_adapter_sha256"]:
+        raise RuntimeError("目标解释适配器与固定配置不一致，请停止本项目服务后重新启动。")
     return data
 
 
@@ -60,6 +62,9 @@ def ensure_model():
         if config.get("planner_business_adapter_dir"):
             command.extend(["--planner-business-adapter-dir", str(project_path(config["planner_business_adapter_dir"])),
                             "--planner-business-adapter-sha256", config["planner_business_adapter_sha256"]])
+        if config.get("goal_adapter_dir"):
+            command.extend(["--goal-adapter-dir",str(project_path(config["goal_adapter_dir"])),
+                            "--goal-adapter-sha256",config["goal_adapter_sha256"]])
         if config.get("max_context_tokens"):
             command.extend(["--max-context-tokens", str(config["max_context_tokens"])])
         if config.get("strict_tool_protocol"):

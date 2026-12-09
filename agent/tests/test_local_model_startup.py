@@ -19,6 +19,8 @@ class LocalModelStartupChecks(unittest.TestCase):
         self.config.pop("planner_adapter_sha256", None)
         self.config.pop("planner_business_adapter_dir", None)
         self.config.pop("planner_business_adapter_sha256", None)
+        self.config.pop("goal_adapter_dir",None)
+        self.config.pop("goal_adapter_sha256",None)
         config_patch = patch.object(start_model, "load_config", return_value=self.config)
         config_patch.start()
         self.addCleanup(config_patch.stop)
@@ -92,6 +94,11 @@ class LocalModelStartupChecks(unittest.TestCase):
         info={"adapter_sha256":self.config["adapter_sha256"],"tool_calls":True,"planner_adapter_sha256":"other"}
         with patch.object(start_model.OPENER,"open",return_value=io.BytesIO(json.dumps(info).encode())):
             with self.assertRaisesRegex(RuntimeError,"规划适配器"):start_model.model_info()
+    def test_goal_profile_rejects_a_different_goal_adapter(self):
+        self.config["goal_adapter_sha256"]="goal-sha"
+        info={"adapter_sha256":self.config["adapter_sha256"],"tool_calls":True,"goal_adapter_sha256":"another-sha"}
+        with patch.object(start_model.OPENER,"open",return_value=io.BytesIO(json.dumps(info).encode())):
+            with self.assertRaisesRegex(RuntimeError,"目标解释适配器"):start_model.model_info()
 
 
 if __name__ == "__main__":

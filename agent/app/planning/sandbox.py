@@ -15,7 +15,13 @@ class FixtureIndex:
         self.tools = tools
 
     def run(self, name, args):
-        return self.tools.run(name, args)
+        data=self.tools.run(name,args)
+        # Match the production index's verified document metadata. CorpusTools
+        # stores titles separately; do not infer a heading from a model's text.
+        for key in ("hits","segments"):
+            if key in data:
+                data[key]=[{**row,"title":self.tools.docs[row["doc_id"]]["title"]} for row in data[key]]
+        return data
 
     def validate_citations(self, citations):
         rows = {(s["doc_id"], s["locator"]): s["text"] for s in self.tools.segments}
@@ -50,8 +56,9 @@ def sandbox_backend(workspace, actor):
     index = FixtureIndex(CorpusTools(snapshot))
     db = SQLiteSandbox(":memory:")
     db.seed("leave_fixture_existing", owner=actor.user_id, start="2030-04-01", end="2030-04-02")
+    from agent.app.services.leave_service import LeaveApplicationService
     try:
         yield PublicFixtureBackend(index_factory=lambda *a, **kw: index,
-            service=FixtureLeaveReader(db), connect=db.connection), db
+            service=LeaveApplicationService(connect=db.connection,transact=db.transaction), connect=db.connection), db
     finally:
         db.db.close()

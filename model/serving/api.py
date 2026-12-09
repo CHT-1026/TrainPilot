@@ -48,6 +48,8 @@ def make_handler(infer, model_name, alternatives=None, metadata=None, tool_infer
                 if metadata.get("planner_business_adapter_sha256"):
                     info.update(planner_business_adapter_sha256=metadata["planner_business_adapter_sha256"],
                                 planner_business_model="trainpilot-planner-business")
+                if metadata.get("goal_adapter_sha256"):
+                    info.update(goal_adapter_sha256=metadata["goal_adapter_sha256"],goal_model="trainpilot-goal")
                 self.send_json(200, info)
             elif self.path == "/v1/models":
                 self.send_json(200, {"object": "list", "data": [

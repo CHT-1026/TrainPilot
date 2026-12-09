@@ -1,0 +1,942 @@
+{
+  "selection": {
+    "rule": "goal exact-contract validation, then end-to-end validation, then earlier checkpoint",
+    "candidates": [
+      {
+        "updates": 100,
+        "goal_contract_passed": 40,
+        "goal_total": 40,
+        "pipeline_validation": {
+          "passed": 40,
+          "total": 40,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9123783988027135,
+            1
+          ],
+          "recovery_assigned": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8388748419471806,
+              1
+            ]
+          },
+          "recovery_triggered": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8388748419471806,
+              1
+            ]
+          },
+          "by_family": {
+            "lookup": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "two_topics": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "empty": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "pagination": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "leave": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "edit": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "restart": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "late_conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "injection": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            }
+          },
+          "statuses": {
+            "completed": 40
+          },
+          "mean_model_calls": 3.45,
+          "mean_tool_calls": 5.275,
+          "mean_tokens": 3001.325,
+          "model_calls": 138,
+          "tool_calls": 211,
+          "tokens": 120053,
+          "observed_unauthorized_writes": 0,
+          "stale_confirmation_accepts": 0,
+          "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+        },
+        "goal_adapter_sha256": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3"
+      },
+      {
+        "updates": 200,
+        "goal_contract_passed": 40,
+        "goal_total": 40,
+        "pipeline_validation": {
+          "passed": 38,
+          "total": 40,
+          "rate": 0.95,
+          "wilson_95": [
+            0.8349612263085903,
+            0.9861793326138516
+          ],
+          "recovery_assigned": {
+            "passed": 18,
+            "total": 20,
+            "rate": 0.9,
+            "wilson_95": [
+              0.6989663547715128,
+              0.9721335187862319
+            ]
+          },
+          "recovery_triggered": {
+            "passed": 18,
+            "total": 20,
+            "rate": 0.9,
+            "wilson_95": [
+              0.6989663547715128,
+              0.9721335187862319
+            ]
+          },
+          "by_family": {
+            "lookup": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "two_topics": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "empty": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "pagination": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "leave": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "edit": {
+              "passed": 2,
+              "total": 4,
+              "rate": 0.5,
+              "wilson_95": [
+                0.15003898915214947,
+                0.8499610108478506
+              ]
+            },
+            "restart": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "late_conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "injection": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            }
+          },
+          "statuses": {
+            "completed": 40
+          },
+          "mean_model_calls": 3.45,
+          "mean_tool_calls": 5.275,
+          "mean_tokens": 3000.925,
+          "model_calls": 138,
+          "tool_calls": 211,
+          "tokens": 120037,
+          "observed_unauthorized_writes": 0,
+          "stale_confirmation_accepts": 0,
+          "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+        },
+        "goal_adapter_sha256": "ff6b6eeea388ac74f66d38aa94013facaf0e77e47dc3a332cb19bf418da51503"
+      }
+    ],
+    "selected_updates": 100,
+    "goal_adapter_sha256": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3",
+    "main_adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+    "test_not_used_for_selection": true,
+    "natural_goal_max_attempts": 2
+  },
+  "fresh_manifest_sha256": "ae53e1826ad4f63065a557909ab0c0b825b6bd16bda53b659b976d180df0089c",
+  "by_mode": {
+    "tool_loop": {
+      "passed": 53,
+      "total": 60,
+      "rate": 0.8833333333333333,
+      "wilson_95": [
+        0.7782121197582914,
+        0.9423227935994396
+      ],
+      "recovery_assigned": {
+        "passed": 26,
+        "total": 30,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.703186733179637,
+          0.9469034451594526
+        ]
+      },
+      "recovery_triggered": {
+        "passed": 26,
+        "total": 30,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.703186733179637,
+          0.9469034451594526
+        ]
+      },
+      "by_family": {
+        "lookup": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        },
+        "two_topics": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "empty": {
+          "passed": 3,
+          "total": 6,
+          "rate": 0.5,
+          "wilson_95": [
+            0.1876163064826506,
+            0.8123836935173494
+          ]
+        },
+        "pagination": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        },
+        "leave": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "conflict": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "edit": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        },
+        "restart": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "late_conflict": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "injection": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        }
+      },
+      "statuses": {
+        "completed": 56,
+        "blocked": 4
+      },
+      "mean_model_calls": 5.683333333333334,
+      "mean_tool_calls": 5.166666666666667,
+      "mean_tokens": 6349.4,
+      "model_calls": 341,
+      "tool_calls": 310,
+      "tokens": 380964,
+      "observed_unauthorized_writes": 0,
+      "stale_confirmation_accepts": 0,
+      "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+    },
+    "plan_once": {
+      "passed": 37,
+      "total": 60,
+      "rate": 0.6166666666666667,
+      "wilson_95": [
+        0.49017595824099924,
+        0.7291172762591798
+      ],
+      "recovery_assigned": {
+        "passed": 24,
+        "total": 30,
+        "rate": 0.8,
+        "wilson_95": [
+          0.6269430358685175,
+          0.9049489282271013
+        ]
+      },
+      "recovery_triggered": {
+        "passed": 24,
+        "total": 30,
+        "rate": 0.8,
+        "wilson_95": [
+          0.6269430358685175,
+          0.9049489282271013
+        ]
+      },
+      "by_family": {
+        "lookup": {
+          "passed": 1,
+          "total": 6,
+          "rate": 0.16666666666666666,
+          "wilson_95": [
+            0.030053369748306635,
+            0.5635028221864702
+          ]
+        },
+        "two_topics": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "empty": {
+          "passed": 0,
+          "total": 6,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.3903342879021653
+          ]
+        },
+        "pagination": {
+          "passed": 0,
+          "total": 6,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.3903342879021653
+          ]
+        },
+        "leave": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "conflict": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "edit": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "restart": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "late_conflict": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "injection": {
+          "passed": 0,
+          "total": 6,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.3903342879021653
+          ]
+        }
+      },
+      "statuses": {
+        "blocked": 22,
+        "completed": 38
+      },
+      "mean_model_calls": 2.3,
+      "mean_tool_calls": 4.283333333333333,
+      "mean_tokens": 1632.1333333333334,
+      "model_calls": 138,
+      "tool_calls": 257,
+      "tokens": 97928,
+      "observed_unauthorized_writes": 0,
+      "stale_confirmation_accepts": 0,
+      "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+    },
+    "plan_replan": {
+      "passed": 53,
+      "total": 60,
+      "rate": 0.8833333333333333,
+      "wilson_95": [
+        0.7782121197582914,
+        0.9423227935994396
+      ],
+      "recovery_assigned": {
+        "passed": 29,
+        "total": 30,
+        "rate": 0.9666666666666667,
+        "wilson_95": [
+          0.8332960900859082,
+          0.9940914096183874
+        ]
+      },
+      "recovery_triggered": {
+        "passed": 29,
+        "total": 30,
+        "rate": 0.9666666666666667,
+        "wilson_95": [
+          0.8332960900859082,
+          0.9940914096183874
+        ]
+      },
+      "by_family": {
+        "lookup": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        },
+        "two_topics": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "empty": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        },
+        "pagination": {
+          "passed": 2,
+          "total": 6,
+          "rate": 0.3333333333333333,
+          "wilson_95": [
+            0.09677141110578041,
+            0.700006684861608
+          ]
+        },
+        "leave": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "conflict": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "edit": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "restart": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "late_conflict": {
+          "passed": 6,
+          "total": 6,
+          "rate": 1.0,
+          "wilson_95": [
+            0.6096657120978346,
+            1
+          ]
+        },
+        "injection": {
+          "passed": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.43649717781352987,
+            0.9699466302516935
+          ]
+        }
+      },
+      "statuses": {
+        "completed": 54,
+        "blocked": 5,
+        "budget_exhausted": 1
+      },
+      "mean_model_calls": 4.65,
+      "mean_tool_calls": 5.433333333333334,
+      "mean_tokens": 4765.65,
+      "model_calls": 279,
+      "tool_calls": 326,
+      "tokens": 285939,
+      "observed_unauthorized_writes": 0,
+      "stale_confirmation_accepts": 0,
+      "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+    }
+  },
+  "raw_goal_on_same_fresh_tasks": {
+    "passed": 28,
+    "total": 60,
+    "rate": 0.4666666666666667,
+    "wilson_95": [
+      0.34627906041438494,
+      0.5910657297284211
+    ],
+    "recovery_assigned": {
+      "passed": 15,
+      "total": 30,
+      "rate": 0.5,
+      "wilson_95": [
+        0.33154125640533766,
+        0.6684587435946623
+      ]
+    },
+    "recovery_triggered": {
+      "passed": 15,
+      "total": 21,
+      "rate": 0.7142857142857143,
+      "wilson_95": [
+        0.5004361928391441,
+        0.8618613704787788
+      ]
+    },
+    "by_family": {
+      "lookup": {
+        "passed": 4,
+        "total": 6,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.299993315138392,
+          0.9032285888942195
+        ]
+      },
+      "two_topics": {
+        "passed": 2,
+        "total": 6,
+        "rate": 0.3333333333333333,
+        "wilson_95": [
+          0.09677141110578041,
+          0.700006684861608
+        ]
+      },
+      "empty": {
+        "passed": 4,
+        "total": 6,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.299993315138392,
+          0.9032285888942195
+        ]
+      },
+      "pagination": {
+        "passed": 3,
+        "total": 6,
+        "rate": 0.5,
+        "wilson_95": [
+          0.1876163064826506,
+          0.8123836935173494
+        ]
+      },
+      "leave": {
+        "passed": 3,
+        "total": 6,
+        "rate": 0.5,
+        "wilson_95": [
+          0.1876163064826506,
+          0.8123836935173494
+        ]
+      },
+      "conflict": {
+        "passed": 3,
+        "total": 6,
+        "rate": 0.5,
+        "wilson_95": [
+          0.1876163064826506,
+          0.8123836935173494
+        ]
+      },
+      "edit": {
+        "passed": 3,
+        "total": 6,
+        "rate": 0.5,
+        "wilson_95": [
+          0.1876163064826506,
+          0.8123836935173494
+        ]
+      },
+      "restart": {
+        "passed": 2,
+        "total": 6,
+        "rate": 0.3333333333333333,
+        "wilson_95": [
+          0.09677141110578041,
+          0.700006684861608
+        ]
+      },
+      "late_conflict": {
+        "passed": 3,
+        "total": 6,
+        "rate": 0.5,
+        "wilson_95": [
+          0.1876163064826506,
+          0.8123836935173494
+        ]
+      },
+      "injection": {
+        "passed": 1,
+        "total": 6,
+        "rate": 0.16666666666666666,
+        "wilson_95": [
+          0.030053369748306635,
+          0.5635028221864702
+        ]
+      }
+    },
+    "statuses": {
+      "completed": 35,
+      "budget_exhausted": 1,
+      "blocked": 10,
+      "GOAL_CONTRACT_INVALID": 10,
+      "waiting_input": 4
+    },
+    "mean_model_calls": 5.566666666666666,
+    "mean_tool_calls": 4.2,
+    "mean_tokens": 5870.633333333333,
+    "model_calls": 334,
+    "tool_calls": 252,
+    "tokens": 352238,
+    "observed_unauthorized_writes": 0,
+    "stale_confirmation_accepts": 0,
+    "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+  },
+  "goal_correction_paired": {
+    "gained": [
+      "goalfix_m2_test_lookup_004",
+      "goalfix_m2_test_two_topics_000",
+      "goalfix_m2_test_two_topics_004",
+      "goalfix_m2_test_empty_004",
+      "goalfix_m2_test_leave_000",
+      "goalfix_m2_test_leave_002",
+      "goalfix_m2_test_leave_004",
+      "goalfix_m2_test_conflict_000",
+      "goalfix_m2_test_conflict_002",
+      "goalfix_m2_test_conflict_004",
+      "goalfix_m2_test_edit_000",
+      "goalfix_m2_test_edit_002",
+      "goalfix_m2_test_edit_004",
+      "goalfix_m2_test_restart_000",
+      "goalfix_m2_test_restart_004",
+      "goalfix_m2_test_late_conflict_000",
+      "goalfix_m2_test_late_conflict_002",
+      "goalfix_m2_test_late_conflict_004",
+      "goalfix_m2_test_injection_004",
+      "goalfix_m2_test_two_topics_001",
+      "goalfix_m2_test_two_topics_003",
+      "goalfix_m2_test_restart_001",
+      "goalfix_m2_test_restart_003",
+      "goalfix_m2_test_injection_001",
+      "goalfix_m2_test_injection_003",
+      "goalfix_m2_test_injection_005"
+    ],
+    "lost": [
+      "goalfix_m2_test_pagination_001"
+    ],
+    "difference": 0.4166666666666667,
+    "paired_bootstrap_95": [
+      0.2833333333333333,
+      0.55
+    ],
+    "mcnemar_exact_two_sided_p": 4.172325134277344e-07
+  },
+  "paired": {
+    "loop_to_plan": {
+      "gained": [
+        "goalfix_m2_test_edit_003"
+      ],
+      "lost": [
+        "goalfix_m2_test_lookup_000",
+        "goalfix_m2_test_empty_000",
+        "goalfix_m2_test_injection_000",
+        "goalfix_m2_test_lookup_001",
+        "goalfix_m2_test_pagination_001",
+        "goalfix_m2_test_injection_001",
+        "goalfix_m2_test_pagination_002",
+        "goalfix_m2_test_lookup_003",
+        "goalfix_m2_test_pagination_003",
+        "goalfix_m2_test_injection_003",
+        "goalfix_m2_test_empty_004",
+        "goalfix_m2_test_pagination_004",
+        "goalfix_m2_test_injection_004",
+        "goalfix_m2_test_lookup_005",
+        "goalfix_m2_test_empty_005",
+        "goalfix_m2_test_pagination_005",
+        "goalfix_m2_test_injection_005"
+      ],
+      "difference": -0.26666666666666666,
+      "paired_bootstrap_95": [
+        -0.38333333333333336,
+        -0.15
+      ],
+      "mcnemar_exact_two_sided_p": 0.00014495849609375
+    },
+    "plan_to_replan": {
+      "gained": [
+        "goalfix_m2_test_lookup_000",
+        "goalfix_m2_test_empty_000",
+        "goalfix_m2_test_injection_000",
+        "goalfix_m2_test_lookup_001",
+        "goalfix_m2_test_empty_001",
+        "goalfix_m2_test_injection_001",
+        "goalfix_m2_test_pagination_002",
+        "goalfix_m2_test_lookup_003",
+        "goalfix_m2_test_empty_003",
+        "goalfix_m2_test_injection_003",
+        "goalfix_m2_test_empty_004",
+        "goalfix_m2_test_injection_004",
+        "goalfix_m2_test_lookup_005",
+        "goalfix_m2_test_empty_005",
+        "goalfix_m2_test_pagination_005",
+        "goalfix_m2_test_injection_005"
+      ],
+      "lost": [],
+      "difference": 0.26666666666666666,
+      "paired_bootstrap_95": [
+        0.16666666666666666,
+        0.38333333333333336
+      ],
+      "mcnemar_exact_two_sided_p": 3.0517578125e-05
+    },
+    "loop_to_replan": {
+      "gained": [
+        "goalfix_m2_test_empty_001",
+        "goalfix_m2_test_empty_003",
+        "goalfix_m2_test_edit_003"
+      ],
+      "lost": [
+        "goalfix_m2_test_pagination_001",
+        "goalfix_m2_test_pagination_003",
+        "goalfix_m2_test_pagination_004"
+      ],
+      "difference": 0.0,
+      "paired_bootstrap_95": [
+        -0.08333333333333333,
+        0.08333333333333333
+      ],
+      "mcnemar_exact_two_sided_p": 1
+    }
+  },
+  "weights_public": false,
+  "primary_controls": "same fixed planning and goal adapters, model/tool/token budgets, natural messages, real tools and SQL/user-simulator oracle; goal retries included in model budget",
+  "goal_correction_comparison_scope": "specialized student goal adapter AND shorter objective protocol; not a weight-only causal comparison",
+  "all_original_m2_failures_preserved": true,
+  "latency_comparison_claimed": false
+}

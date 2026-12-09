@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 class StrictModel(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid",protected_namespaces=())
 
 
 class LeaveInputs(StrictModel):
@@ -46,6 +46,10 @@ class Step(StrictModel):
     tool: str = Field(min_length=1, max_length=60)
     arguments: dict[str, Any] = Field(default_factory=dict)
     depends_on: list[str] = Field(default_factory=list, max_length=12)
+    outputs: list[str] = Field(default_factory=list, max_length=12)
+    done_when: list[str] = Field(default_factory=list, max_length=12)
+    input_dependencies: list[str] = Field(default_factory=list, max_length=8)
+    contract_source: str = "tool_registry"
 
 
 class Proposal(StrictModel):
@@ -63,21 +67,38 @@ class Proposal(StrictModel):
 
 
 class Budget(StrictModel):
+    max_model_calls: int = Field(default=16, ge=1, le=40)
     max_goal_calls: int = Field(default=8, ge=1, le=20)
     max_tool_calls: int = Field(default=16, ge=1, le=60)
-    max_planner_calls: int = Field(default=5, ge=1, le=12)
-    max_replans: int = Field(default=3, ge=0, le=10)
+    max_planner_calls: int = Field(default=5, ge=1, le=40)
+    max_replans: int = Field(default=3, ge=0, le=39)
     max_active_seconds: float = Field(default=180, ge=1, le=900)
     max_reported_tokens: int = Field(default=30000, ge=1, le=100000)
 
 
 class Counters(StrictModel):
+    model_calls: int = 0
     goal_calls: int = 0
+    goal_model_calls: int = 0
     tool_calls: int = 0
     planner_calls: int = 0
     replans: int = 0
     active_seconds: float = 0
     reported_tokens: int = 0
+    invalid_actions: int = 0
+    tool_seconds: float = 0
+    model_seconds: float = 0
+
+
+class Submission(StrictModel):
+    phase: Literal["none","prepared","executing","verified","failed","cancelled"] = "none"
+    token: str = ""
+    draft_revision: int = -1
+    draft_sha256: str = ""
+    action_id: str = ""
+    fields: dict[str, Any] = Field(default_factory=dict)
+    receipt: dict[str, Any] = Field(default_factory=dict)
+    confirmed_at: str = ""
 
 
 class Completed(StrictModel):
@@ -93,7 +114,7 @@ class RunState(StrictModel):
     goal: Goal
     budget: Budget = Field(default_factory=Budget)
     counters: Counters = Field(default_factory=Counters)
-    status: Literal["ready", "running", "waiting_input", "completed", "blocked", "budget_exhausted"] = "ready"
+    status: Literal["ready", "running", "waiting_input", "completed", "blocked", "budget_exhausted","cancelled"] = "ready"
     revision: int = 0
     input_revision: int = 0
     pending: list[Step] = Field(default_factory=list)
@@ -104,4 +125,6 @@ class RunState(StrictModel):
     checks: dict[str, bool] = Field(default_factory=dict)
     events: list[dict[str, Any]] = Field(default_factory=list)
     provenance: dict[str, Any] = Field(default_factory=dict)
+    submission: Submission = Field(default_factory=Submission)
+    strategy: Literal["tool_loop","plan_once","plan_replan"] = "plan_replan"
     verification_scope: str = "Programmatic contract, delivered excerpts and draft fields; not semantic accuracy or production acceptance."

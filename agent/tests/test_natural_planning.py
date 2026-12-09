@@ -58,7 +58,7 @@ class NaturalPlanningTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as root, sandbox_backend(root, actor) as (backend, db):
             engine = PlanningEngine(ScriptedPlanner([plan]), backend, FileCheckpoints(Path(root)/"runs"), backend_label="sandbox")
             service = PlanningConversation(engine, interpreter=Interpreter([
-                {"action": "start", "goal": goal.model_dump()}, {"action": "continue"}, {"action": "cancel"}]))
+                {"action": "start", "goal": goal.model_dump()}, {"action": "cancel"}]))
             before = db.rows(); first = service.turn("查年假制度", actor)
             self.assertEqual(first["planning_summary"]["status"], "completed")
             second = service.turn("继续", actor, first["planning_run_id"])

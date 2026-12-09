@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--planner-adapter-sha256", help="Required exact SHA256 for the optional planning adapter")
     parser.add_argument("--planner-business-adapter-dir", type=Path)
     parser.add_argument("--planner-business-adapter-sha256")
+    parser.add_argument("--goal-adapter-dir",type=Path)
+    parser.add_argument("--goal-adapter-sha256")
     parser.add_argument("--cache-token-rows", action="store_true", help="Materialize four selected token rows once per request to avoid per-token full-vocabulary copies")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "runs/local-agent-v7")
     parser.add_argument("--port", type=int, default=8011)
@@ -60,6 +62,17 @@ def main():
         model.set_adapter("default"); model.eval()
         metadata.update(planner_business_adapter_sha256=args.planner_business_adapter_sha256,
                         planner_business_adapter=str(args.planner_business_adapter_dir.resolve()))
+    if args.goal_adapter_dir:
+        from model.serving.weights import sha256
+        from transformers import AutoTokenizer
+        if not args.goal_adapter_sha256 or sha256(args.goal_adapter_dir/"adapter_model.safetensors")!=args.goal_adapter_sha256:
+            raise ValueError("Goal adapter SHA256 mismatch")
+        other_tokenizer=AutoTokenizer.from_pretrained(args.goal_adapter_dir,local_files_only=True)
+        if other_tokenizer.get_vocab()!=tokenizer.get_vocab() or other_tokenizer.chat_template!=tokenizer.chat_template:
+            raise ValueError("Goal adapter tokenizer/template mismatch")
+        model.load_adapter(str(args.goal_adapter_dir),adapter_name="goal",is_trainable=False)
+        model.set_adapter("default");model.eval()
+        metadata.update(goal_adapter_sha256=args.goal_adapter_sha256,goal_adapter=str(args.goal_adapter_dir.resolve()),goal_model="trainpilot-goal")
     if "tools" not in tokenizer.chat_template or "<tool_call>" not in tokenizer.chat_template:
         raise ValueError("当前tokenizer模板不支持Qwen工具调用")
     context_limit = min(args.max_context_tokens or model.config.max_position_embeddings,
@@ -107,6 +120,8 @@ def main():
     if args.planner_business_adapter_dir:
         normal["trainpilot-planner-business"] = lambda messages, limit: infer(messages, limit, adapter_name="planning_business")
         tool["trainpilot-planner-business"] = lambda messages, limit, tools: infer(messages, limit, tools, adapter_name="planning_business")
+    if args.goal_adapter_dir:
+        normal["trainpilot-goal"]=lambda messages,limit:infer(messages,limit,adapter_name="goal")
     print(f"READY http://127.0.0.1:{args.port}/v1 adapter={metadata['adapter_sha256']}", flush=True)
     with HTTPServer(("127.0.0.1", args.port), make_handler(
             normal["trainpilot-lora"], "trainpilot-lora", alternatives={k: v for k, v in normal.items() if k != "trainpilot-lora"}, metadata=metadata, tool_inference=tool,

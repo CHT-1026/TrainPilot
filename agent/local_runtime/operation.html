@@ -225,7 +225,7 @@ textarea{resize:vertical;min-height:104px;max-height:280px;line-height:1.7}
 <section class="chat panel">
 <div class="toolbar"><button id="askCompany">问公司信息</button><button id="queryMine">查询我的申请</button><button id="pending">查看待审批</button><button id="leaveTemplate">填写请假模板</button><button id="refreshStatus">检查运行状态</button><button id="jobCenter">任务中心</button></div>
 <div id="messages"><div class="empty">可以问“公司叫什么名字？”，也可以从“查询我的申请”开始。</div></div>
-<div class="composer"><label class="hint"><input id="planningMode" type="checkbox" style="width:auto;margin-right:8px">自主规划：查资料、检查本人申请并准备草稿</label><textarea id="message" maxlength="2000" placeholder="例如：查一下年假制度和我的申请，检查日期冲突，再帮我准备请假草稿。"></textarea><div class="compose-bottom"><div class="hint">规划模式会展示实际执行步骤，只准备草稿。普通模式的请假与审批仍需确认后提交。</div><button id="send" class="primary">发送消息<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button></div><div id="conversationId"></div></div>
+<div class="composer"><label class="hint"><input id="planningMode" type="checkbox" style="width:auto;margin-right:8px">自主规划：查资料、核对申请、准备并确认草稿</label><textarea id="message" maxlength="2000" placeholder="例如：查一下年假制度和我的申请，检查日期冲突，再帮我准备请假草稿。"></textarea><div class="compose-bottom"><div class="hint">规划模式展示实际步骤。提交须确认当前草稿版本，修改后需重新确认。</div><button id="send" class="primary">发送消息<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button></div><div id="conversationId"></div></div>
 </section></main>
 <div id="jobDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="jobTitle" aria-hidden="true" inert>
 <div class="drawer-panel">
@@ -416,7 +416,7 @@ $("loginForm").onsubmit=async event=>{
 };
 $("logout").onclick=()=>{token="";currentUser=null;threadId="";setJobsOpen(false);jobsSignature="";openJobId="";$("jobList").replaceChildren();$("messages").replaceChildren();$("sessions").replaceChildren();$("archivedSessions").replaceChildren();$("archiveGroup").classList.add("hidden");$("archiveOld").classList.add("hidden");$("archiveEmpty").classList.add("hidden");$("userLabel").textContent="";$("loginPanel").classList.remove("hidden");$("workspace").classList.add("hidden");$("logout").classList.add("hidden");toast("");};
 $("newSession").onclick=async()=>{lock(true);toast("");try{await createSession();}catch(e){toast(e.message);}finally{lock(false);}};
-async function send(text){
+async function send(text,planningConfirmation=null){
  if(busy||!text.trim())return;if(!modelReady){toast("模型接口尚未就绪，请先更新密钥并重启服务。");return;}
  lock(true);toast("");const outgoing=text.trim();$("message").value="";message("user",outgoing);const answer=message("assistant","正在处理，请稍候……");
  let accumulated="",complete=false,failure="",started=false;
@@ -426,7 +426,7 @@ async function send(text){
   answer.dataset.raw=accumulated;
  }
  try{
- const r=await fetch("/api/chat/stream",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({thread_id:threadId,user_message:outgoing,planning_mode:$("planningMode").checked})});
+ const r=await fetch("/api/chat/stream",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({thread_id:threadId,user_message:outgoing,planning_mode:!!planningConfirmation||$("planningMode").checked,planning_confirmation:planningConfirmation})});
  if(!r.ok){const data=await r.json();throw new Error(data.detail||data.message||"请求失败");}
  const reader=r.body.getReader(),decoder=new TextDecoder("utf-8");let buffer="";
  function handle(block){
@@ -452,6 +452,12 @@ async function send(text){
     summary.textContent="自主规划与实际执行记录 · "+data.planning.status;
     pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";pre.textContent=JSON.stringify(data.planning,null,2);
     details.append(summary,pre);answer.append(details);
+    if(data.planning.confirmation){
+     const button=document.createElement("button"),boundThread=data.thread_id,confirmation={...data.planning.confirmation};
+     button.className="primary";button.textContent="核对后确认提交 · 草稿第 "+confirmation.draft_version+" 版";
+     button.onclick=()=>{if(threadId!==boundThread){toast("请回到该草稿对应的会话。");return;}send("确认提交当前草稿",confirmation);};
+     answer.append(button);
+    }
    }
    if(data.tool_execution&&data.tool_execution.trace){
     const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");

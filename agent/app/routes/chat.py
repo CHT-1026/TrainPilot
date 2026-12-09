@@ -313,7 +313,7 @@ async def get_chat_history(thread_id: str, user: UserContext = Depends(get_user_
 
 
 async def build_chat_initial_state(
-    graph, thread_id: str, user_message: str, user: UserContext, trace_id: str = "", *, planning_mode: bool = False
+    graph, thread_id: str, user_message: str, user: UserContext, trace_id: str = "", *, planning_mode: bool = False,planning_confirmation=None
 ):
     config = {"configurable": {"thread_id": thread_id}}
     existing = await graph.aget_state(config)
@@ -370,6 +370,7 @@ async def build_chat_initial_state(
         "dialog_state": dict(existing_values.get("dialog_state") or {}),
         "source_kind": "",
         "planning_mode": planning_mode,
+        "planning_confirmation":planning_confirmation,
         "planning_run_id": existing_values.get("planning_run_id", ""),
         "planning_summary": {},
     }
@@ -422,7 +423,8 @@ async def chat_stream(
             yield f"event: status\ndata: {json.dumps({'stage': 'understanding', 'phase': 'accepted', 'seq': seq})}\n\n"
 
             initial_state, config = await lease.run(build_chat_initial_state(
-                graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode
+                graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode or payload.planning_confirmation is not None,
+                planning_confirmation=payload.planning_confirmation.model_dump() if payload.planning_confirmation else None
             ))
             seq += 1
             yield f"event: status\ndata: {json.dumps({'stage': 'generating', 'phase': 'accepted', 'seq': seq})}\n\n"
@@ -585,7 +587,8 @@ async def chat_once(
         _touch_session(user.user_id, thread_id, user_message=payload.user_message)
         graph = await lease.run(get_chat_graph())
         initial_state, config = await lease.run(build_chat_initial_state(
-            graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode
+            graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode or payload.planning_confirmation is not None,
+            planning_confirmation=payload.planning_confirmation.model_dump() if payload.planning_confirmation else None
         ))
         final_state = await lease.run(graph.ainvoke(initial_state, config))
         await lease.check()

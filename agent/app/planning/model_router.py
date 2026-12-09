@@ -2,6 +2,7 @@
 from .natural import GOAL_SYSTEM
 from .planner import PlannerReply
 import time
+import hashlib
 
 
 class TaskRoutedPlanner:
@@ -48,4 +49,23 @@ class TaskRoutedPlanner:
     def propose(self, state, catalog, *, timeout):
         client=self.business if state.goal.kind=="leave_preparation" else self.general
         return self._call(client,"propose",state,catalog,timeout=timeout)
+
+
+class GoalRoutedPlanner:
+    """One student base with separate user-contract and fixed execution-plan adapters."""
+    def __init__(self,goal,planning):self.goal,self.planning=goal,planning
+
+    @property
+    def identity(self):
+        from .goal_protocol import GOAL_SYSTEM_V2
+        return {"mode":self.planning.identity["mode"],"endpoint_sha256":self.planning.identity.get("endpoint_sha256"),
+            "routing":"goal-contract-then-planning-v2","goal_protocol_sha256":hashlib.sha256(GOAL_SYSTEM_V2.encode()).hexdigest(),
+            "members":{"goal":self.goal.identity,"planning":self.planning.identity}}
+
+    def request_json(self,system,context,**kwargs):
+        if system!=GOAL_SYSTEM:raise ValueError("goal_router_only_interprets_user_contracts")
+        from .goal_protocol import GOAL_SYSTEM_V2
+        return self.goal.request_json(GOAL_SYSTEM_V2,context,**kwargs)
+
+    def propose(self,state,catalog,*,timeout):return self.planning.propose(state,catalog,timeout=timeout)
 

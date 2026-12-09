@@ -16,10 +16,23 @@ class PlannerReply:
 
 
 class PlannerFailure(RuntimeError):
-    def __init__(self, code, *, reported_tokens=0, retryable=True):
+    def __init__(self, code, *, reported_tokens=0, retryable=True, output_sha256="", diagnostic=""):
         super().__init__(code)
         self.code, self.reported_tokens = code, reported_tokens
         self.retryable = retryable
+        self.output_sha256, self.diagnostic = output_sha256, diagnostic
+
+
+def invalid_json_failure(content, reported_tokens=0):
+    """Fingerprint malformed output without retaining or echoing its contents."""
+    text = content if isinstance(content, str) else ""
+    diagnostic = "Expected one JSON object"
+    try:
+        json.loads(text)
+    except json.JSONDecodeError as error:
+        diagnostic = f"JSON syntax: {error.msg}; offset {error.pos}"
+    return PlannerFailure("PLANNER_INVALID_JSON", reported_tokens=reported_tokens,
+        output_sha256=hashlib.sha256(text.encode()).hexdigest(), diagnostic=diagnostic)
 
 
 SYSTEM = """你是TrainPilot的任务规划器，只提出结构化可执行计划，不自行执行工具。
@@ -79,6 +92,9 @@ class APIPlanner:
                 "max_tokens": completion_token_budget(self.model, max_tokens or self.max_tokens),
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": context}]}
         body.update(thinking_extra_body(self.model, value=self.thinking) or {})
+        guard=getattr(self,"before_request",None)
+        if guard:guard()  # Charge actual transport attempts, including failures and routed requests.
+        content = ""
         try:
             with httpx.Client(trust_env=False, timeout=min(timeout, 120)) as client:
                 response = client.post(self.base_url + "/chat/completions", json=body,
@@ -99,7 +115,7 @@ class APIPlanner:
             if not isinstance(proposal, dict):
                 raise ValueError("not_an_object")
         except (KeyError, IndexError, ValueError, TypeError):
-            raise PlannerFailure("PLANNER_INVALID_JSON", reported_tokens=used) from None
+            raise invalid_json_failure(content, used) from None
         return PlannerReply(proposal=proposal, reported_tokens=used)
 
 

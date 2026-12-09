@@ -1,7 +1,7 @@
 """Adapter routing selects learned clients and charges both natural-goal requests."""
 import unittest
 from types import SimpleNamespace
-from agent.app.planning.model_router import TaskRoutedPlanner
+from agent.app.planning.model_router import TaskRoutedPlanner,GoalRoutedPlanner
 from agent.app.planning.natural import GOAL_SYSTEM
 from agent.app.planning.planner import PlannerReply,PlannerFailure
 
@@ -17,6 +17,23 @@ class Client:
 
 
 class PlanningModelRouterTests(unittest.TestCase):
+    def test_goal_contract_and_plan_use_different_fixed_student_roles(self):
+        from agent.app.planning.goal_protocol import GOAL_SYSTEM_V2
+        goal=Client("goal","leave_preparation");planning=Client("planning","evidence_lookup")
+        def interpret(system,context,**kwargs):
+            self.assertEqual(system,GOAL_SYSTEM_V2);goal.calls.append("goal")
+            return PlannerReply({"action":"continue"},5)
+        goal.request_json=interpret;router=GoalRoutedPlanner(goal,planning)
+        self.assertEqual(router.request_json(GOAL_SYSTEM,{},timeout=1).reported_tokens,5)
+        self.assertEqual(router.propose(None,{},timeout=1).reported_tokens,11)
+        self.assertEqual(goal.calls,["goal"]);self.assertEqual(planning.calls,["plan"])
+        with self.assertRaises(ValueError):router.request_json("unrecognized",{},timeout=1)
+    def test_failed_goal_role_never_falls_back_to_the_planning_role(self):
+        goal=Client("goal","leave_preparation");planning=Client("planning","evidence_lookup")
+        def fail(*a,**k):raise PlannerFailure("PLANNER_INVALID_JSON",reported_tokens=9)
+        goal.request_json=fail;router=GoalRoutedPlanner(goal,planning)
+        with self.assertRaises(PlannerFailure) as cm:router.request_json(GOAL_SYSTEM,{},timeout=1)
+        self.assertEqual(cm.exception.reported_tokens,9);self.assertEqual(planning.calls,[])
     def test_new_leave_goal_is_reinterpreted_and_both_requests_are_charged(self):
         general=Client("general","leave_preparation");business=Client("business","leave_preparation")
         router=TaskRoutedPlanner(general,business)

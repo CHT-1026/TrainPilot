@@ -46,10 +46,21 @@ def make_conversation():
                                     settings.openai_api_key,thinking=settings.openai_enable_thinking)
             business.deployment={"model_kind":"local_student","adapter_sha256":info["planner_business_adapter_sha256"]}
             planner=TaskRoutedPlanner(planner,business)
+    if settings.planning_goal_model:
+        from agent.app.planning.model_router import GoalRoutedPlanner
+        goal=CompactPlanner(settings.openai_api_base,settings.planning_goal_model,settings.openai_api_key,thinking=settings.openai_enable_thinking)
+        if host in {"127.0.0.1","localhost","::1"}:
+            if settings.planning_goal_model!=info.get("goal_model") or not info.get("goal_adapter_sha256"):
+                raise ValueError("GOAL_ADAPTER_NOT_LOADED")
+            goal.deployment={"model_kind":"local_student","adapter_sha256":info["goal_adapter_sha256"]}
+        planner=GoalRoutedPlanner(goal,planner)
     root = Path(__file__).resolve().parents[4]
     engine = PlanningEngine(planner, RuntimeBackend(), FileCheckpoints(root / "runs/planning_chat"),
-        backend_label="authenticated_chat", private_endpoint_sha256=planner.identity["endpoint_sha256"])
-    return PlanningConversation(engine)
+        backend_label="authenticated_chat", private_endpoint_sha256=planner.identity["endpoint_sha256"],
+        enable_submission=settings.planning_allow_submission,stop_repeated_invalid=3)
+    from agent.app.planning.schema import Budget
+    return PlanningConversation(engine,budget=Budget(max_model_calls=16,max_planner_calls=16,max_replans=15,
+        max_tool_calls=16,max_reported_tokens=24000,max_active_seconds=900))
 
 
 def create_planning_nodes(*, conversation_factory=None):
@@ -65,8 +76,10 @@ def create_planning_nodes(*, conversation_factory=None):
                 writer = None
             if writer and hasattr(service, "engine"):
                 service.engine.on_event = lambda event: writer({"type": "planning", "event": event})
+            options={}
+            if state.get("planning_confirmation"):options={"confirmation":state["planning_confirmation"],"trace_id":state.get("trace_id","")}
             result = await asyncio.to_thread(service.turn, state["user_message"], actor_from_state(state),
-                                             state.get("planning_run_id") or None)
+                                             state.get("planning_run_id") or None,**options)
             return {**base, **result}
         except Exception as exc:
             logger.warning("Planning turn failed (%s)", type(exc).__name__)

@@ -141,7 +141,9 @@ class PlanningTests(unittest.TestCase):
 
     def test_date_conflict_waits_for_user_and_does_not_invent_other_dates(self):
         goal = copy.deepcopy(GOAL); goal["inputs"].update(start_date="2030-04-01", end_date="2030-04-02")
-        engine = self.engine([CONTROL, CONTROL]); state = self.create(engine, goal)
+        remainder=copy.deepcopy(CONTROL)
+        remainder["steps"]=[s for s in remainder["steps"] if s["tool"] in {"check_leave_conflicts","prepare_leave_draft"}]
+        engine = self.engine([CONTROL, remainder]); state = self.create(engine, goal)
         paused = engine.advance(state.run_id, self.actor)
         self.assertEqual(paused.status, "waiting_input")
         self.assertEqual(paused.feedback["code"], "DATE_CONFLICT")

@@ -21,9 +21,10 @@ class LocalModelAPIChecks(unittest.TestCase):
         def lora_infer(messages, max_tokens):
             return {"text": "适配器回复", "input_tokens": 5, "generated_tokens": 2, "stop_reason": "eos"}
 
+        self.metadata={"adapter_sha256": "test-v6", "adapter": "model/test/path", "secret": "do-not-expose"}
         self.server = HTTPServer(("127.0.0.1", 0), make_handler(
             infer, "trainpilot-sft", {"trainpilot-lora": lora_infer},
-            {"adapter_sha256": "test-v6", "adapter": "model/test/path", "secret": "do-not-expose"}))
+            self.metadata))
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.url = f"http://127.0.0.1:{self.server.server_port}"
@@ -74,6 +75,11 @@ class LocalModelAPIChecks(unittest.TestCase):
         with urlopen(self.url + "/local/model-info") as response:
             info = json.load(response)
         self.assertEqual(info, {"adapter_sha256": "test-v6", "adapter": "model/test/path", "decode": "greedy", "tool_calls": False})
+    def test_goal_adapter_identity_is_available_for_startup_pinning(self):
+        self.metadata.update(goal_adapter_sha256='goal-hash',internal_credential='never-return')
+        with urlopen(self.url+'/local/model-info') as response:info=json.load(response)
+        self.assertEqual(info['goal_adapter_sha256'],'goal-hash');self.assertEqual(info['goal_model'],'trainpilot-goal')
+        self.assertNotIn('internal_credential',info);self.assertNotIn('secret',info)
 
     def test_text_only_endpoint_rejects_tool_requests(self):
         request = Request(self.url + "/v1/chat/completions", data=json.dumps({

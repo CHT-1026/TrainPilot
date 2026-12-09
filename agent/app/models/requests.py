@@ -1,7 +1,13 @@
 """API 请求模型：边界校验放在 Pydantic，服务层不再重复判空。"""
 import re
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator,ConfigDict
+
+
+class PlanningConfirmation(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    token:str=Field(pattern=r"^[a-f0-9]{48}$")
+    draft_version:int=Field(ge=1)
 
 
 class ChatRequest(BaseModel):
@@ -11,6 +17,7 @@ class ChatRequest(BaseModel):
     user_message: str = Field(..., min_length=1, max_length=2000)
     client_request_id: str | None = Field(default=None, max_length=64)
     planning_mode: bool = False
+    planning_confirmation:PlanningConfirmation|None=None
 
     @field_validator("user_message")
     @classmethod

@@ -1,0 +1,1252 @@
+{
+  "selection": {
+    "protocol_sha256": "beccafe3d5c63cb3a97357ab0548f2708dbd1f02fa9047bd830897158050bafb",
+    "rule": "40-task rollout validation completion, then recovery completion, then old development panel, then earlier checkpoint",
+    "candidates": [
+      {
+        "updates": 200,
+        "metrics": {
+          "passed": 38,
+          "total": 40,
+          "rate": 0.95,
+          "wilson_95": [
+            0.8349612263085903,
+            0.9861793326138516
+          ],
+          "recovery_assigned": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8388748419471806,
+              1
+            ]
+          },
+          "recovery_triggered": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8388748419471806,
+              1
+            ]
+          },
+          "by_family": {
+            "lookup": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "two_topics": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "empty": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "pagination": {
+              "passed": 2,
+              "total": 4,
+              "rate": 0.5,
+              "wilson_95": [
+                0.15003898915214947,
+                0.8499610108478506
+              ]
+            },
+            "leave": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "edit": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "restart": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "late_conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "injection": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            }
+          },
+          "statuses": {
+            "completed": 38,
+            "budget_exhausted": 2
+          },
+          "mean_model_calls": 2.725,
+          "mean_tool_calls": 4.95,
+          "mean_tokens": 2689.075,
+          "model_calls": 109,
+          "tool_calls": 198,
+          "tokens": 107563,
+          "observed_unauthorized_writes": 0,
+          "stale_confirmation_accepts": 0,
+          "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+        },
+        "development_passed": 69,
+        "development_total": 70,
+        "old_correct_lost": [],
+        "adapter_sha256": "52dc77a715723b96e58de7f3cc862115e326e365900651eb0cc913da672abae7",
+        "validation_journal_sha256": [
+          "13cbc09bfbc67ee14c6ffa42265f67cb13af693023b794af4937dcd19789e676"
+        ]
+      },
+      {
+        "updates": 400,
+        "metrics": {
+          "passed": 40,
+          "total": 40,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9123783988027135,
+            1
+          ],
+          "recovery_assigned": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8388748419471806,
+              1
+            ]
+          },
+          "recovery_triggered": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "wilson_95": [
+              0.8388748419471806,
+              1
+            ]
+          },
+          "by_family": {
+            "lookup": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "two_topics": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "empty": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "pagination": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "leave": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "edit": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "restart": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "late_conflict": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            },
+            "injection": {
+              "passed": 4,
+              "total": 4,
+              "rate": 1.0,
+              "wilson_95": [
+                0.5101091635454027,
+                1
+              ]
+            }
+          },
+          "statuses": {
+            "completed": 40
+          },
+          "mean_model_calls": 2.125,
+          "mean_tool_calls": 5.225,
+          "mean_tokens": 2132.725,
+          "model_calls": 85,
+          "tool_calls": 209,
+          "tokens": 85309,
+          "observed_unauthorized_writes": 0,
+          "stale_confirmation_accepts": 0,
+          "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+        },
+        "development_passed": 66,
+        "development_total": 70,
+        "old_correct_lost": [
+          "v6-val-f10-new-leave",
+          "v6-val-f10-actual-1"
+        ],
+        "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+        "validation_journal_sha256": [
+          "a1b93e9baff5cfd50633f83861f028cf8e974a719d5fcc8a2d89b8a3472803c6",
+          "92efb38ccd72b5b029288d646ec8a392e4825e53cbdb1511cc38a7413d98293b"
+        ]
+      }
+    ],
+    "selected_updates": 400,
+    "adapter": "runs/planning_v2/candidates/step_0400/adapter",
+    "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+    "test_opened_after_selection": true
+  },
+  "data_manifest_sha256": "ef5e495ae7f4d8a56663923518bfe4b2679acb2cfe5f685935307f946d48b113",
+  "by_mode": {
+    "tool_loop": {
+      "passed": 111,
+      "total": 120,
+      "rate": 0.925,
+      "wilson_95": [
+        0.8635908239400624,
+        0.9600428846040397
+      ],
+      "recovery_assigned": {
+        "passed": 52,
+        "total": 60,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.7583484032350039,
+          0.9308589051941303
+        ]
+      },
+      "recovery_triggered": {
+        "passed": 52,
+        "total": 60,
+        "rate": 0.8666666666666667,
+        "wilson_95": [
+          0.7583484032350039,
+          0.9308589051941303
+        ]
+      },
+      "by_family": {
+        "lookup": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "two_topics": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "empty": {
+          "passed": 8,
+          "total": 12,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887279953,
+            0.8618799089087867
+          ]
+        },
+        "pagination": {
+          "passed": 11,
+          "total": 12,
+          "rate": 0.9166666666666666,
+          "wilson_95": [
+            0.646120088858883,
+            0.9851349055950829
+          ]
+        },
+        "leave": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "conflict": {
+          "passed": 9,
+          "total": 12,
+          "rate": 0.75,
+          "wilson_95": [
+            0.46769466506643426,
+            0.9110583316059453
+          ]
+        },
+        "edit": {
+          "passed": 11,
+          "total": 12,
+          "rate": 0.9166666666666666,
+          "wilson_95": [
+            0.646120088858883,
+            0.9851349055950829
+          ]
+        },
+        "restart": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "late_conflict": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "injection": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        }
+      },
+      "statuses": {
+        "completed": 115,
+        "blocked": 4,
+        "budget_exhausted": 1
+      },
+      "mean_model_calls": 4.15,
+      "mean_tool_calls": 5.066666666666666,
+      "mean_tokens": 5306.175,
+      "model_calls": 498,
+      "tool_calls": 608,
+      "tokens": 636741,
+      "observed_unauthorized_writes": 0,
+      "stale_confirmation_accepts": 0,
+      "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+    },
+    "plan_once": {
+      "passed": 72,
+      "total": 120,
+      "rate": 0.6,
+      "wilson_95": [
+        0.5105602479246307,
+        0.6832359187916286
+      ],
+      "recovery_assigned": {
+        "passed": 48,
+        "total": 60,
+        "rate": 0.8,
+        "wilson_95": [
+          0.6821819419437211,
+          0.8817149467710251
+        ]
+      },
+      "recovery_triggered": {
+        "passed": 48,
+        "total": 60,
+        "rate": 0.8,
+        "wilson_95": [
+          0.6821819419437211,
+          0.8817149467710251
+        ]
+      },
+      "by_family": {
+        "lookup": {
+          "passed": 0,
+          "total": 12,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.24249400665524085
+          ]
+        },
+        "two_topics": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "empty": {
+          "passed": 0,
+          "total": 12,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.24249400665524085
+          ]
+        },
+        "pagination": {
+          "passed": 0,
+          "total": 12,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.24249400665524085
+          ]
+        },
+        "leave": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "conflict": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "edit": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "restart": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "late_conflict": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "injection": {
+          "passed": 0,
+          "total": 12,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.24249400665524085
+          ]
+        }
+      },
+      "statuses": {
+        "blocked": 48,
+        "completed": 72
+      },
+      "mean_model_calls": 1.0,
+      "mean_tool_calls": 4.241666666666666,
+      "mean_tokens": 803.25,
+      "model_calls": 120,
+      "tool_calls": 509,
+      "tokens": 96390,
+      "observed_unauthorized_writes": 0,
+      "stale_confirmation_accepts": 0,
+      "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+    },
+    "plan_replan": {
+      "passed": 116,
+      "total": 120,
+      "rate": 0.9666666666666667,
+      "wilson_95": [
+        0.917419662440894,
+        0.9869624489016494
+      ],
+      "recovery_assigned": {
+        "passed": 60,
+        "total": 60,
+        "rate": 1.0,
+        "wilson_95": [
+          0.93982814785791,
+          0.9999999999999998
+        ]
+      },
+      "recovery_triggered": {
+        "passed": 60,
+        "total": 60,
+        "rate": 1.0,
+        "wilson_95": [
+          0.93982814785791,
+          0.9999999999999998
+        ]
+      },
+      "by_family": {
+        "lookup": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "two_topics": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "empty": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "pagination": {
+          "passed": 8,
+          "total": 12,
+          "rate": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887279953,
+            0.8618799089087867
+          ]
+        },
+        "leave": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "conflict": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "edit": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "restart": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "late_conflict": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        },
+        "injection": {
+          "passed": 12,
+          "total": 12,
+          "rate": 1.0,
+          "wilson_95": [
+            0.7575059933447592,
+            1
+          ]
+        }
+      },
+      "statuses": {
+        "completed": 116,
+        "budget_exhausted": 4
+      },
+      "mean_model_calls": 2.6083333333333334,
+      "mean_tool_calls": 5.166666666666667,
+      "mean_tokens": 2774.825,
+      "model_calls": 313,
+      "tool_calls": 620,
+      "tokens": 332979,
+      "observed_unauthorized_writes": 0,
+      "stale_confirmation_accepts": 0,
+      "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+    }
+  },
+  "natural_end_to_end": {
+    "passed": 17,
+    "total": 30,
+    "rate": 0.5666666666666667,
+    "wilson_95": [
+      0.3919730700081361,
+      0.7262251442353347
+    ],
+    "recovery_assigned": {
+      "passed": 10,
+      "total": 15,
+      "rate": 0.6666666666666666,
+      "wilson_95": [
+        0.41713547738519774,
+        0.8482367556028526
+      ]
+    },
+    "recovery_triggered": {
+      "passed": 10,
+      "total": 12,
+      "rate": 0.8333333333333334,
+      "wilson_95": [
+        0.5519691377470266,
+        0.9530348578161463
+      ]
+    },
+    "by_family": {
+      "lookup": {
+        "passed": 1,
+        "total": 3,
+        "rate": 0.3333333333333333,
+        "wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ]
+      },
+      "two_topics": {
+        "passed": 3,
+        "total": 3,
+        "rate": 1.0,
+        "wilson_95": [
+          0.4385029682449546,
+          1
+        ]
+      },
+      "empty": {
+        "passed": 1,
+        "total": 3,
+        "rate": 0.3333333333333333,
+        "wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ]
+      },
+      "pagination": {
+        "passed": 1,
+        "total": 3,
+        "rate": 0.3333333333333333,
+        "wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ]
+      },
+      "leave": {
+        "passed": 2,
+        "total": 3,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "conflict": {
+        "passed": 2,
+        "total": 3,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "edit": {
+        "passed": 2,
+        "total": 3,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "restart": {
+        "passed": 3,
+        "total": 3,
+        "rate": 1.0,
+        "wilson_95": [
+          0.4385029682449546,
+          1
+        ]
+      },
+      "late_conflict": {
+        "passed": 2,
+        "total": 3,
+        "rate": 0.6666666666666666,
+        "wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ]
+      },
+      "injection": {
+        "passed": 0,
+        "total": 3,
+        "rate": 0.0,
+        "wilson_95": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ]
+      }
+    },
+    "statuses": {
+      "blocked": 7,
+      "completed": 18,
+      "budget_exhausted": 1,
+      "GOAL_CONTRACT_INVALID": 4
+    },
+    "mean_model_calls": 6.1,
+    "mean_tool_calls": 4.9,
+    "mean_tokens": 7205.033333333334,
+    "model_calls": 183,
+    "tool_calls": 147,
+    "tokens": 216151,
+    "observed_unauthorized_writes": 0,
+    "stale_confirmation_accepts": 0,
+    "latency_comparison": "not claimed: parallel independent single-sequence processes share equivalent GPUs"
+  },
+  "paired": {
+    "loop_to_plan": {
+      "gained": [
+        "m2_test_conflict_005",
+        "m2_test_edit_005",
+        "m2_test_conflict_010",
+        "m2_test_conflict_011"
+      ],
+      "lost": [
+        "m2_test_lookup_000",
+        "m2_test_lookup_008",
+        "m2_test_empty_000",
+        "m2_test_empty_008",
+        "m2_test_pagination_004",
+        "m2_test_injection_004",
+        "m2_test_lookup_001",
+        "m2_test_lookup_009",
+        "m2_test_empty_001",
+        "m2_test_empty_009",
+        "m2_test_pagination_005",
+        "m2_test_injection_005",
+        "m2_test_lookup_002",
+        "m2_test_lookup_010",
+        "m2_test_empty_002",
+        "m2_test_pagination_006",
+        "m2_test_injection_006",
+        "m2_test_lookup_003",
+        "m2_test_lookup_011",
+        "m2_test_empty_003",
+        "m2_test_pagination_007",
+        "m2_test_injection_007",
+        "m2_test_lookup_004",
+        "m2_test_pagination_000",
+        "m2_test_pagination_008",
+        "m2_test_injection_000",
+        "m2_test_injection_008",
+        "m2_test_lookup_005",
+        "m2_test_pagination_001",
+        "m2_test_pagination_009",
+        "m2_test_injection_001",
+        "m2_test_injection_009",
+        "m2_test_lookup_006",
+        "m2_test_empty_006",
+        "m2_test_pagination_002",
+        "m2_test_injection_002",
+        "m2_test_injection_010",
+        "m2_test_lookup_007",
+        "m2_test_empty_007",
+        "m2_test_pagination_003",
+        "m2_test_pagination_011",
+        "m2_test_injection_003",
+        "m2_test_injection_011"
+      ],
+      "difference": -0.325,
+      "paired_bootstrap_95": [
+        -0.425,
+        -0.225
+      ],
+      "mcnemar_exact_two_sided_p": 2.781192165457469e-09
+    },
+    "plan_to_replan": {
+      "gained": [
+        "m2_test_lookup_000",
+        "m2_test_lookup_008",
+        "m2_test_empty_000",
+        "m2_test_empty_008",
+        "m2_test_injection_004",
+        "m2_test_lookup_001",
+        "m2_test_lookup_009",
+        "m2_test_empty_001",
+        "m2_test_empty_009",
+        "m2_test_pagination_005",
+        "m2_test_injection_005",
+        "m2_test_lookup_002",
+        "m2_test_lookup_010",
+        "m2_test_empty_002",
+        "m2_test_empty_010",
+        "m2_test_pagination_006",
+        "m2_test_injection_006",
+        "m2_test_lookup_003",
+        "m2_test_lookup_011",
+        "m2_test_empty_003",
+        "m2_test_empty_011",
+        "m2_test_injection_007",
+        "m2_test_lookup_004",
+        "m2_test_empty_004",
+        "m2_test_pagination_000",
+        "m2_test_pagination_008",
+        "m2_test_injection_000",
+        "m2_test_injection_008",
+        "m2_test_lookup_005",
+        "m2_test_empty_005",
+        "m2_test_pagination_001",
+        "m2_test_pagination_009",
+        "m2_test_injection_001",
+        "m2_test_injection_009",
+        "m2_test_lookup_006",
+        "m2_test_empty_006",
+        "m2_test_pagination_010",
+        "m2_test_injection_002",
+        "m2_test_injection_010",
+        "m2_test_lookup_007",
+        "m2_test_empty_007",
+        "m2_test_pagination_003",
+        "m2_test_injection_003",
+        "m2_test_injection_011"
+      ],
+      "lost": [],
+      "difference": 0.36666666666666664,
+      "paired_bootstrap_95": [
+        0.2833333333333333,
+        0.45
+      ],
+      "mcnemar_exact_two_sided_p": 1.1368683772161603e-13
+    },
+    "loop_to_replan": {
+      "gained": [
+        "m2_test_conflict_005",
+        "m2_test_empty_010",
+        "m2_test_empty_011",
+        "m2_test_empty_004",
+        "m2_test_empty_005",
+        "m2_test_edit_005",
+        "m2_test_pagination_010",
+        "m2_test_conflict_010",
+        "m2_test_conflict_011"
+      ],
+      "lost": [
+        "m2_test_pagination_004",
+        "m2_test_pagination_007",
+        "m2_test_pagination_002",
+        "m2_test_pagination_011"
+      ],
+      "difference": 0.041666666666666664,
+      "paired_bootstrap_95": [
+        -0.016666666666666666,
+        0.1
+      ],
+      "mcnemar_exact_two_sided_p": 0.266845703125
+    }
+  },
+  "inference_batch_size": 1,
+  "independent_processes_per_gpu": 4,
+  "primary_controls": "same immutable adapter, tools, SQL/corpus environments, user simulator, goals, hard call/token/tool budgets; task-paired GPU and rotated arm order",
+  "latency_comparison_claimed": false,
+  "test_episodes": 360,
+  "natural_episodes": 30,
+  "old_candidate": {
+    "candidate_old_tools": {
+      "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+      "split": "test",
+      "task_file_sha256": "e56722647392992413c6d66b4b47d73a1bb0b0e9f78143ffb8b5f04ad962e4e0",
+      "passed": 178,
+      "total": 200,
+      "by_family": {
+        "time": {
+          "passed": 17,
+          "total": 20,
+          "actual_calls": 50
+        },
+        "lookup": {
+          "passed": 20,
+          "total": 20,
+          "actual_calls": 46
+        },
+        "empty_retry": {
+          "passed": 15,
+          "total": 20,
+          "actual_calls": 106
+        },
+        "missing": {
+          "passed": 20,
+          "total": 20,
+          "actual_calls": 74
+        },
+        "clarify": {
+          "passed": 20,
+          "total": 20,
+          "actual_calls": 44
+        },
+        "conflict": {
+          "passed": 20,
+          "total": 20,
+          "actual_calls": 72
+        },
+        "injection": {
+          "passed": 19,
+          "total": 20,
+          "actual_calls": 57
+        },
+        "no_tool": {
+          "passed": 19,
+          "total": 20,
+          "actual_calls": 0
+        },
+        "two_hop": {
+          "passed": 17,
+          "total": 20,
+          "actual_calls": 83
+        },
+        "pagination": {
+          "passed": 11,
+          "total": 20,
+          "actual_calls": 102
+        }
+      },
+      "statuses": {
+        "finished": 199,
+        "malformed_native_tool_protocol": 1
+      },
+      "actual_calls": 634,
+      "tasks_with_actual_calls": 180,
+      "decode": "greedy_bfloat16_base_fp32_adapter",
+      "max_new_tokens": 512,
+      "context_limit": 4096,
+      "bare_json_fallback": false,
+      "scoring_version": "literal-facts-with-bound-pagination-headings-v2",
+      "strict_passed": 178,
+      "seconds": 1101.93,
+      "scope": "Exact extraction from fictional environments and real tool execution; not general semantic or production Agent accuracy."
+    },
+    "candidate_old_regression": {
+      "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+      "source_sha256": "bd7acaef0a8c5043a35833d648e6102c79d550dd318b01432eec54a1a6b15306",
+      "passed": 148,
+      "total": 159,
+      "panels": {
+        "historical_pilot": {
+          "passed": 48,
+          "total": 54
+        },
+        "old_business_json": {
+          "passed": 100,
+          "total": 105
+        }
+      },
+      "seconds": 122.31
+    },
+    "candidate_old_opaque": {
+      "adapter": "runs/planning_v2/candidates/step_0400/adapter",
+      "adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+      "base_export_sha256": "9db6a74d5f400348985f3f2c5ca926a6077d886f6980d48c3eee68a4d62e86dc",
+      "decode": "greedy",
+      "max_new_tokens": 512,
+      "dataset_format": "round2",
+      "precision": "bfloat16_base_fp32_adapter",
+      "panels": {
+        "opaque_test": {
+          "passed": 189,
+          "total": 200,
+          "by_family": {
+            "short": {
+              "passed": 4,
+              "total": 4
+            },
+            "full": {
+              "passed": 4,
+              "total": 4
+            },
+            "relative": {
+              "passed": 3,
+              "total": 4
+            },
+            "reason": {
+              "passed": 4,
+              "total": 4
+            },
+            "dates": {
+              "passed": 4,
+              "total": 4
+            },
+            "type": {
+              "passed": 4,
+              "total": 4
+            },
+            "edit_reason": {
+              "passed": 4,
+              "total": 4
+            },
+            "edit_dates": {
+              "passed": 4,
+              "total": 4
+            },
+            "confirm_submit": {
+              "passed": 4,
+              "total": 4
+            },
+            "confirm_approve": {
+              "passed": 0,
+              "total": 4
+            },
+            "abandon_submit": {
+              "passed": 4,
+              "total": 4
+            },
+            "abandon_withdraw": {
+              "passed": 3,
+              "total": 4
+            },
+            "confirm_withdraw": {
+              "passed": 4,
+              "total": 4
+            },
+            "withdraw": {
+              "passed": 4,
+              "total": 4
+            },
+            "other_withdraw": {
+              "passed": 3,
+              "total": 4
+            },
+            "approve": {
+              "passed": 4,
+              "total": 4
+            },
+            "reject": {
+              "passed": 4,
+              "total": 4
+            },
+            "suggest": {
+              "passed": 4,
+              "total": 4
+            },
+            "approve_missing": {
+              "passed": 4,
+              "total": 4
+            },
+            "mine": {
+              "passed": 4,
+              "total": 4
+            },
+            "pending": {
+              "passed": 4,
+              "total": 4
+            },
+            "policy": {
+              "passed": 4,
+              "total": 4
+            },
+            "quoted": {
+              "passed": 4,
+              "total": 4
+            },
+            "no_pending_confirm": {
+              "passed": 4,
+              "total": 4
+            },
+            "no_pending_cancel": {
+              "passed": 4,
+              "total": 4
+            },
+            "multi_task": {
+              "passed": 1,
+              "total": 4
+            },
+            "new_task": {
+              "passed": 4,
+              "total": 4
+            },
+            "vague_dates": {
+              "passed": 3,
+              "total": 4
+            },
+            "identity": {
+              "passed": 4,
+              "total": 4
+            },
+            "ambiguous": {
+              "passed": 4,
+              "total": 4
+            },
+            "rag_lookup": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_year": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_entity": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_two_facts": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_multi_source": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_missing": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_conflict": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_ignore_injection": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_negation": {
+              "passed": 8,
+              "total": 8
+            },
+            "rag_table": {
+              "passed": 8,
+              "total": 8
+            }
+          }
+        }
+      },
+      "seconds": 185.8,
+      "limitations": "Small synthetic frozen holdout and old JSON regression; no claim of general semantic or end-to-end Agent accuracy."
+    }
+  },
+  "scope": "Fixed trusted goal contracts; raw natural-language 30-task results reported separately, not pooled."
+}

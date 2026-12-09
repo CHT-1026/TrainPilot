@@ -25,6 +25,14 @@ def compact_context(state, catalog=None):
     observations = original["completed"]
     for row in observations:
         data = row["result"]
+        # The compact protocol is shared by offline training and production. Extra
+        # SQL/service pagination metadata is kept in the checkpoint and verifier,
+        # but is not part of this model-facing tool contract.
+        keys = {"search": ("hits",), "read": ("segments", "next_offset"),
+                "list": ("documents", "next_offset"),
+                "my_leave_applications": ("items", "total")}.get(row["tool"])
+        if keys and not data.get("omitted_from_prompt"):
+            data = {key: data[key] for key in keys if key in data}
         if row["tool"] == "read":
             data = {**data, "segments": [{**s, "text": s.get("text", "")[:1000]}
                                           for s in data.get("segments", [])]}
@@ -44,5 +52,5 @@ class CompactPlanner(APIPlanner):
                 "format": "compact-planning-v1"}
 
     def propose(self, state, catalog, *, timeout):
-        return self.request_json(PLAN_SYSTEM, compact_context(state, catalog), timeout=timeout, max_tokens=1280)
+        return self.request_json(PLAN_SYSTEM, compact_context(state, catalog), timeout=timeout, max_tokens=1024)
 

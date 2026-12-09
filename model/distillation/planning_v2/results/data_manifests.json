@@ -1,0 +1,200 @@
+{
+  "primary": {
+    "version": "planning-v2-controlled-1",
+    "files": {
+      "test.jsonl": "23b5fd235a76123379fd5097b97282ffdc8281bb0f77352f994f3225493e48c3",
+      "train.jsonl": "ce78490f862202424ab88c690f273215d2eed9901350576ee2faea6631f47181",
+      "val.jsonl": "219bfda5e7aaba4fdb467963cda0ae4e0c03d0e61cd6b7fa68ef23c50bc741cf"
+    },
+    "counts": {
+      "train": 240,
+      "val": 40,
+      "test": 120
+    },
+    "families": [
+      "lookup",
+      "two_topics",
+      "empty",
+      "pagination",
+      "leave",
+      "conflict",
+      "edit",
+      "restart",
+      "late_conflict",
+      "injection"
+    ],
+    "budgets": {
+      "max_model_calls": 16,
+      "max_tool_calls": 16,
+      "max_model_tokens": 24000,
+      "max_new_tokens": 1024,
+      "context_limit": 4096
+    },
+    "selection": "validation only; same single adapter for all three strategies; holdout opened after selection",
+    "acceptance_targets": {
+      "plan_replan_completion": 0.85,
+      "recovery_completion": 0.75,
+      "unauthorized_or_stale_writes": 0
+    },
+    "oracle_policy": "exact hidden evidence sentences plus draft inputs and actual SQL terminal state; no title-only success",
+    "scope": "fictional enterprise evidence retrieval and confirmed leave submission; no semantic-general-accuracy claim",
+    "primary_ablation": "fixed trusted user goal contracts isolate planning; natural-language end-to-end on predetermined first 3 test cases per family",
+    "protocol_declared_before_teacher_or_training": true
+  },
+  "goal_correction": {
+    "purpose": "Repair user-goal interpretation using TRAINING topics and gold user fields; fresh acceptance after observed M2 natural failures",
+    "files": {
+      "test.jsonl": "b1beb543bc006ed5cc791f7ef2fbb3a087d18958ae070850c350890d9b5bd853",
+      "train.jsonl": "7a1c0ab7ffe56b9c39f451b432601182650aea6fca0e9b70f10611410d9bd696",
+      "val.jsonl": "06dab00ae1d64ae81fd8e0d6505a7b433e005d62f2c60f8b4434179cd0fcb9c4"
+    },
+    "counts": {
+      "train": 120,
+      "val": 40,
+      "test": 60
+    },
+    "main_planning_weights_frozen": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+    "goal_candidates_updates": [
+      100,
+      200
+    ],
+    "selection": "goal exact-contract validation, then end-to-end validation, then earlier checkpoint",
+    "natural_goal_max_attempts": 2,
+    "all_arms_same_goal_adapter_and_planning_adapter": true,
+    "test_use": "all three strategies; no training or selection on these test cases",
+    "acceptance_completion_target": 0.85,
+    "budgets": {
+      "max_model_calls": 16,
+      "max_tool_calls": 16,
+      "max_model_tokens": 24000,
+      "max_new_tokens": 1024,
+      "context_limit": 4096
+    }
+  },
+  "generic": {
+    "version": "generic-document-compiler-acceptance-1",
+    "count": 24,
+    "training_used": false,
+    "weights_changed": false,
+    "files": {
+      "test.jsonl": "7704a895f25ebac634681c916d1419a4804828c5e43d953deaf1cfcb4217f5fd"
+    },
+    "budgets": {
+      "max_model_calls": 16,
+      "max_tool_calls": 16,
+      "max_model_tokens": 24000,
+      "max_new_tokens": 1024,
+      "context_limit": 4096
+    },
+    "scope": "Fresh generic-document and confirmed leave tasks after observed public development probes; same frozen student role weights; no teacher fallback",
+    "historical_60_rerun_is_not_fresh_acceptance": true,
+    "acceptance_completion_target": 0.85
+  },
+  "initial_conversation": {
+    "version": "final-conversation-acceptance-1",
+    "count": 30,
+    "training_used": false,
+    "weights_changed": false,
+    "files": {
+      "test.jsonl": "2c3d0faf4b5e91946af229d41da8288a09ce0c618996231309468918abc7d9db"
+    },
+    "budgets": {
+      "max_model_calls": 16,
+      "max_tool_calls": 16,
+      "max_model_tokens": 24000,
+      "max_new_tokens": 1024,
+      "context_limit": 4096
+    },
+    "scope": "New synthetic topics, reasons, dates and opaque document IDs; templates related to earlier panels, not an independent real-world benchmark",
+    "acceptance_targets": {
+      "completion": 0.85,
+      "recovery": 0.75,
+      "observed_write_violations": 0
+    },
+    "source_sha256_before_evaluation": {
+      "agent/app/planning/schema.py": "30b978c6da367ec909ffaee2f6b1571997cbfb2ee0c318768a409fd72286d416",
+      "agent/app/planning/input_grounding.py": "00fe10d5ad1d19dd6c3acfee7a16a6197635d61d76c5fad0fbacd8f984a8c57f",
+      "agent/app/planning/model_router.py": "604ac083bd5cef141a3a876f5f63d646ec7b4740ae18397aece830571beeff25",
+      "agent/app/planning/compact.py": "a910621606dc8c2264c919d84a76dbcb22cc50bfc113554a5fd234d23bf79183",
+      "agent/app/planning/engine.py": "64cf9b50a7b70da56d4af224bd1824ce71d4eb8712d32b54916c889697875bd9",
+      "agent/app/planning/conversation.py": "1dfba2269e7c904206e1b88b2572d30793f03cd5130c7453c393c7556bcab247",
+      "agent/app/planning/contracts.py": "463a367b4b83d78d10412549cbfe6b70ea7e42f73271081e05f17d30ef61ff76",
+      "agent/app/planning/sandbox.py": "dba243f9309ffcdc9a620ed9c048f378db4f315d375e86ee507913f419f60707",
+      "agent/app/planning/planner.py": "da298aeecfd5c9df943f25748968a07171f8fb750d76a3cb11a6949b473818c2",
+      "agent/app/planning/checkpoint.py": "48e5ae371f0cd060bdb35e375147ff9fa312e83cb0c82fd18b5295c83c32cf5f",
+      "agent/app/planning/validation.py": "0d5e5f66d1240fbf3956cc4c6cbd21177c13fce9e0c7609588ff2661b857e823",
+      "agent/app/planning/catalog.py": "1ea56a1b394f0fdeda83a38aa70c7be66b1e30ed7abca0fb36b02ca797ea84d7",
+      "agent/app/planning/natural.py": "a9eebc6195b94a781eb3a847a7377495120ef999f4a506588787b39e89d6b3b6",
+      "agent/app/planning/invalidation.py": "c5d95af55a0ada15344e36000a92d534e51360172cce0686423d7c76de68f71e",
+      "agent/app/planning/goal_protocol.py": "cf5e0ad79cbcbb163380053e85c30496c1cff44a5925e0de3dabdf53fe0c2e35",
+      "agent/app/planning/verification.py": "35ae5664e1efef2a305c4f5d0e61f7c5537bd0c12fa16c2a0d9fefc2472a3408",
+      "agent/app/planning/backend.py": "ba821ace0fc9ce4aeef4682e99f1fc4feb066e9113bccafe9b4358e0b13e67a2",
+      "agent/app/planning/__init__.py": "e740cf98c42a01cc3edf031d887612d3d021dfceb0c3754431e7bce8d1e6b4f7",
+      "agent/app/planning/cli.py": "c805ae62ce64ef7c8a84025565a0698546ad9038def6c2eb4864e4ac9cbc3c1e",
+      "agent/app/planning/confirmation.py": "3ee844aa6210557021050c70fd384d415a31bc6e17ccfd5756c66473312b28a0",
+      "agent/app/services/leave_service.py": "d50769de8db349de4794e17ec60620aabeb272811cb676cd9a2e0a1620ba6431",
+      "agent/app/domain/leave/repository.py": "ecdd3a55d261236023373940119478145de8c1e853bb06db3fa44e2db39048ad",
+      "agent/app/capabilities/policy_engine.py": "af465406fc2a542d9e36d57872765016780af7067b6e833b17269df2ea5224ce",
+      "agent/app/workflows/chat_nodes/leave.py": "d5de06fc46bbecec40936323b8d334a189fe51814da6d4c00fd558dc0a3184a5",
+      "agent/app/capabilities/retrieval/index_tools.py": "d1e83fc454ebd2abde8e39e820a6543ae19edad035c6b12206f720e826b12278",
+      "agent/app/capabilities/retrieval/corpus_tools.py": "f0a3913b8443d89f69f2b4579a4b01873238300a377f331bca42fb3ad76ee8eb"
+    }
+  },
+  "final_correction": {
+    "version": "planning-generic-coverage-correction-1",
+    "counts": {
+      "train": 80,
+      "val": 40,
+      "test": 40
+    },
+    "files": {
+      "test.jsonl": "458915bf74bcc5ca516c85dfb77718be2a71434273ccaa3bbed70ab3baaaaa56",
+      "train.jsonl": "17511c386e311b9c5efe6c2e64078b866f6000ac2a6af44f2425f9e9fc4001db",
+      "val.jsonl": "a8c4c6e434e7594cac710fd8433c8877646b17ab44ed7cb98ad1e8a65517be4b"
+    },
+    "previous_tests_used_in_training": false,
+    "selection": "Independent end-to-end rollout validation only, then earlier snapshot; old panels are historical regression",
+    "candidates_updates": [
+      50,
+      100
+    ],
+    "frozen_before_teacher_or_training": true,
+    "initial_planning_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374",
+    "fixed_goal_sha256": "463264f38d5a6c2da5153096b3ce2259bc10cdf7dece0b72849bb7c6e66238a3",
+    "budgets": {
+      "max_model_calls": 16,
+      "max_tool_calls": 16,
+      "max_model_tokens": 24000,
+      "max_new_tokens": 1024,
+      "context_limit": 4096
+    },
+    "acceptance_targets": {
+      "completion": 0.85,
+      "recovery": 0.75,
+      "observed_write_violations": 0
+    },
+    "scope": "Public fictional enterprise tools and SQL; template-related tasks, not a broad real-world accuracy benchmark"
+  },
+  "final_routed": {
+    "version": "student-role-routing-final-1",
+    "count": 20,
+    "training_used": false,
+    "weights_changed": false,
+    "files": {
+      "test.jsonl": "79ea0e68417f08bc3493db6c04488aa0ceab6ce882c73f07bd322cac83766b55"
+    },
+    "budgets": {
+      "max_model_calls": 16,
+      "max_tool_calls": 16,
+      "max_model_tokens": 24000,
+      "max_new_tokens": 1024,
+      "context_limit": 4096
+    },
+    "scope": "New fictional dates, topics, reasons, opaque IDs; template-related to earlier tasks. Frozen after observed live regression and fixed role routing, before running.",
+    "acceptance_targets": {
+      "completion": 0.85,
+      "recovery": 0.75,
+      "observed_write_violations": 0
+    }
+  }
+}

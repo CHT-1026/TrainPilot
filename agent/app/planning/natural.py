@@ -8,6 +8,31 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .schema import Goal, LeaveInputs, StrictModel
+from contextlib import contextmanager
+
+
+@contextmanager
+def meter_goal_requests(client,debit):
+    """Count leaf API requests, including both members of a task-routed interpretation."""
+    from .planner import APIPlanner
+    leaves={}
+    def visit(node):
+        if isinstance(node,APIPlanner) or getattr(node,"request_metering_protocol",None)=="before_request_v1":leaves[id(node)]=node
+        for name in ("general","business","goal","planning"):
+            child=getattr(node,name,None)
+            if child is not None:visit(child)
+    visit(client);previous=[]
+    for leaf in leaves.values():
+        original=getattr(leaf,"before_request",None);previous.append((leaf,original))
+        def guarded(original=original):
+            debit()
+            if original:original()
+        leaf.before_request=guarded
+    try:yield
+    finally:
+        for leaf,original in previous:
+            if original is None:delattr(leaf,"before_request")
+            else:leaf.before_request=original
 
 
 GOAL_SYSTEM = """你是TrainPilot的目标解释器。把用户自然语言转为JSON，不执行工具，不宣称完成。

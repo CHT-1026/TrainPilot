@@ -41,6 +41,36 @@ RESULTS = {
                             "draft_text": "string"},
 }
 
+# Registry-owned contracts are expanded into every executable step. Models cannot
+# weaken these checks or declare an invented result to be a successful tool call.
+OUTPUTS={name:list(shape) for name,shape in RESULTS.items()}
+DONE_WHEN={
+    "search":["nonempty_hits"],"list":["nonempty_documents"],
+    "read":["nonempty_segments","discovered_document","valid_source_locators"],
+    "my_leave_applications":["actor_owned_items","valid_pagination"],
+    "check_leave_conflicts":["current_input_dates","boolean_conflict_result"],
+    "prepare_leave_draft":["required_evidence_and_checks","current_input_fields","current_draft_version"],
+}
+
+
+def input_dependencies(step,kind):
+    from .validation import walk_references
+    fields={path for key,path in walk_references(step.arguments) if key=="$input"}
+    if step.tool in {"search","read","list"} and kind=="leave_preparation":fields.add("leave_type")
+    if step.tool=="check_leave_conflicts":fields.update(("start_date","end_date"))
+    if step.tool=="prepare_leave_draft":fields.update(("leave_type","start_date","end_date","reason"))
+    return sorted(fields)
+
+
+def compile_step_contract(step,kind):
+    if step.outputs and set(step.outputs)!=set(OUTPUTS[step.tool]):raise ValueError("invalid_output_contract")
+    if step.done_when and set(step.done_when)!=set(DONE_WHEN[step.tool]):raise ValueError("invalid_completion_contract")
+    expected=input_dependencies(step,kind)
+    if step.input_dependencies and set(step.input_dependencies)!=set(expected):raise ValueError("invalid_input_dependencies")
+    step.outputs=list(OUTPUTS[step.tool]);step.done_when=list(DONE_WHEN[step.tool])
+    step.input_dependencies=expected;step.contract_source="tool_registry_v2"
+    return step
+
 
 def available(kind):
     names = SCHEMAS if kind == "leave_preparation" else {n: SCHEMAS[n] for n in ("search", "read", "list")}
@@ -51,3 +81,9 @@ def validate_arguments(tool, arguments):
     Draft202012Validator(SCHEMAS[tool]).validate(arguments)
     if len(json.dumps(arguments, ensure_ascii=False)) > 6000:
         raise ValueError("arguments_too_large")
+
+
+def normalized_arguments(tool,arguments):
+    defaults={"search":{"top_k":3},"read":{"offset":0,"limit":2},"list":{"keyword":"","offset":0},
+              "my_leave_applications":{"limit":10,"offset":0}}
+    return {**defaults.get(tool,{}),**arguments}

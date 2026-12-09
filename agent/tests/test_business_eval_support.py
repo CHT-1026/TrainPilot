@@ -15,6 +15,7 @@ class SandboxChecks(unittest.TestCase):
         self.db = SQLiteSandbox(Path(self.temp.name) / "business.sqlite")
         self.actor = UserContext(user_id="eval_employee", name="隔离员工", role="employee",
                                  department="技术部", manager_id="eval_manager")
+        self.db.db.execute("INSERT INTO users VALUES (?,?)",(self.actor.user_id,self.actor.name))
         self.draft = {"leave_type":"事假","start_date":"2027-03-01","end_date":"2027-03-02","reason":"隔离自检"}
         self.enterContext(patch("agent.app.services.leave_service.connection", self.db.connection))
         self.enterContext(patch("agent.app.services.leave_service.transaction", self.db.transaction))

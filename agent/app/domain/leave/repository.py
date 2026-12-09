@@ -8,6 +8,13 @@ from agent.app.domain.leave.state_machine import STEP_DONE, STEP_MANAGER, STATUS
 from agent.app.domain.user.models import UserContext
 
 
+def lock_submit_actor(conn, employee_id: str) -> bool:
+    """Serialize one employee's submissions before checking idempotency and overlapping dates."""
+    with conn.cursor() as cursor:
+        cursor.execute("SELECT username FROM users WHERE username = %s FOR UPDATE", (employee_id,))
+        return cursor.fetchone() is not None
+
+
 def get_application(conn, app_id: str, *, for_update: bool = False) -> dict[str, Any] | None:
     sql = "SELECT * FROM leave_applications WHERE id = %s"
     if for_update:

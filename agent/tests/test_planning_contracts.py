@@ -5,6 +5,27 @@ from agent.app.planning.schema import Goal
 
 
 class PlanningContractTests(unittest.TestCase):
+    def test_explicit_identifier_cannot_be_dropped_from_acceptance(self):
+        original=Goal(kind='evidence_lookup',objective='找到设备制度编号A1029对应的办理时限原文',evidence_requirements=[['设备','办理时限']])
+        goal,audit=compile_user_goal(original,original.objective)
+        self.assertIn('编号A1029',goal.evidence_requirements[0]);self.assertEqual(audit['literal_identifiers'],['编号A1029'])
+    def test_explicit_separate_subjects_are_not_required_in_the_same_paragraph(self):
+        original=Goal(kind='evidence_lookup',objective='分别查阅公司简介和年假制度两份资料，把原文给我。',evidence_requirements=[['公司简介','年假制度']],min_documents=2)
+        goal,audit=compile_user_goal(original,original.objective)
+        self.assertEqual(goal.evidence_requirements,[['公司简介'],['年假']]);self.assertEqual(goal.min_documents,2)
+        self.assertEqual(audit['compiler'],'explicit-document-subjects-v2')
+    def test_generic_delivery_words_and_unrequested_duration_do_not_become_content_facts(self):
+        original=Goal(kind='evidence_lookup',objective='查年假制度原文',evidence_requirements=[['年假','请假规定','正文','办理时限']])
+        goal,audit=compile_user_goal(original,original.objective)
+        self.assertEqual(goal.evidence_requirements,[['年假']])
+    def test_quoted_terms_years_and_duration_requests_are_preserved(self):
+        original=Goal(kind='evidence_lookup',objective='查两份2024年年假资料中“正文”字样及办理时限',evidence_requirements=[['年假','2024','正文','办理时限']],min_documents=2)
+        goal,audit=compile_user_goal(original,original.objective)
+        self.assertIs(goal,original);self.assertIsNone(audit)
+    def test_minimum_two_documents_does_not_split_one_year_topic_requirement(self):
+        original=Goal(kind='evidence_lookup',objective='查两份2024年年假资料',evidence_requirements=[['2024','年假']],min_documents=2)
+        goal,audit=compile_user_goal(original,original.objective)
+        self.assertIs(goal,original)
     def test_explicit_type_can_fill_missing_slot_without_inventing_dates_or_reason(self):
         original=Goal(kind="leave_preparation",objective="准备年假草稿",evidence_requirements=[["制度和本人申请"]])
         goal,audit=compile_user_goal(original,"先准备年假草稿，日期和原因稍后告诉你")

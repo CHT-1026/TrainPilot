@@ -58,6 +58,7 @@ class ChatState(TypedDict, total=False):
     planning_mode: bool
     planning_run_id: str
     planning_summary: dict[str, Any]
+    planning_confirmation: dict[str, Any]|None
 
 
 INTENT_RECOGNITION_HISTORY_COUNT = 6

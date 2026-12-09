@@ -80,6 +80,38 @@ class RuntimeBackend:
         except Exception:
             return False
 
+    def business_fingerprint(self,actor):
+        import hashlib
+        with self.connect() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id,status,version FROM leave_applications WHERE employee_id = %s ORDER BY id",(actor.user_id,))
+                rows=cursor.fetchall()
+        return hashlib.sha256(json.dumps(rows,sort_keys=True,default=str).encode()).hexdigest()
+
+    def submit_confirmed(self,actor,draft,action_id,*,trace_id=""):
+        return self.service.submit(actor,draft,idempotency_key=action_id,trace_id=trace_id)
+
+    def submission_receipt(self,actor,action_id):
+        with self.connect() as conn:
+            cached=repository.get_idempotent(conn,action_id,user_id=actor.user_id,endpoint="leave.submit")
+            if not cached:
+                with conn.cursor() as cursor:
+                    cursor.execute("SELECT * FROM leave_applications WHERE employee_id = %s AND idempotency_key = %s",(actor.user_id,action_id))
+                    row=cursor.fetchone()
+                if row:
+                    from agent.app.domain.leave.presenter import serialize_application,format_receipt
+                    app=serialize_application(row)
+                    cached=ToolResult.success(data={"application":app},message=format_receipt(app)).to_dict()
+        return cached
+
+    def verify_submission(self,actor,receipt,expected,action_id):
+        if not receipt or not receipt.get("ok"):return False
+        app=(receipt.get("data") or {}).get("application") or {}
+        with self.connect() as conn:row=repository.get_application(conn,app.get("app_id",""))
+        if not row or row.get("employee_id")!=actor.user_id:return False
+        return (all(str(row.get(k,""))==str(v) for k,v in expected.items() if k in {"leave_type","start_date","end_date","reason"})
+                and row.get("status") in {"pending","approved"} and row.get("idempotency_key")==action_id)
+
 
 def validate_observation(tool, data, arguments, actor):
     if not isinstance(data, dict) or len(json.dumps(data, ensure_ascii=False)) > 24000:

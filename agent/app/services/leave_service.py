@@ -61,6 +61,16 @@ def _tool_boundary(action: str, reply: str):
 class LeaveApplicationService:
     """所有写操作都在事务内完成；权限只使用服务端 UserContext。"""
 
+    def __init__(self, *, connect=None, transact=None):
+        self._connect_override=connect
+        self._transaction_override=transact
+
+    def _connection(self):
+        return (self._connect_override or connection)()
+
+    def _transaction(self):
+        return (self._transaction_override or transaction)()
+
     @_tool_boundary("提交请假", "提交请假失败，请稍后重试")
     def submit(
         self,
@@ -79,7 +89,9 @@ class LeaveApplicationService:
                 data={"checks": [item.model_dump() for item in checks]},
             )
 
-        with transaction() as conn:
+        with self._transaction() as conn:
+            if not repo.lock_submit_actor(conn, actor.user_id):
+                return ToolResult.failure("ACTOR_NOT_FOUND", "当前登录用户已不存在，请重新登录")
             if idempotency_key:
                 cached = repo.get_idempotent(
                     conn, idempotency_key, user_id=actor.user_id, endpoint="leave.submit"
@@ -161,7 +173,7 @@ class LeaveApplicationService:
         if decision == DECISION_REJECTED and not comments.strip():
             return ToolResult.failure("INVALID_ARGS", "驳回时必须填写审批意见")
 
-        with connection() as conn:
+        with self._connection() as conn:
             row = repo.get_application(conn, app_id)
             if not row:
                 return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
@@ -200,7 +212,7 @@ class LeaveApplicationService:
         if decision == DECISION_REJECTED and not comments.strip():
             return ToolResult.failure("INVALID_ARGS", "驳回时必须填写审批意见")
 
-        with transaction() as conn:
+        with self._transaction() as conn:
             if idempotency_key:
                 cached = repo.get_idempotent(
                     conn, idempotency_key, user_id=actor.user_id, endpoint="leave.approve"
@@ -263,7 +275,7 @@ class LeaveApplicationService:
 
     @_tool_boundary("预览取消", "读取申请失败，请稍后重试")
     def preview_cancel(self, actor: UserContext, app_id: str) -> ToolResult:
-        with connection() as conn:
+        with self._connection() as conn:
             row = repo.get_application(conn, app_id)
             if not row:
                 return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
@@ -285,7 +297,7 @@ class LeaveApplicationService:
         idempotency_key: str | None = None,
         trace_id: str = "",
     ) -> ToolResult:
-        with transaction() as conn:
+        with self._transaction() as conn:
             if idempotency_key:
                 cached = repo.get_idempotent(
                     conn, idempotency_key, user_id=actor.user_id, endpoint="leave.cancel"
@@ -333,7 +345,7 @@ class LeaveApplicationService:
 
     @_tool_boundary("查询我的申请", "查询失败，请稍后重试")
     def mine(self, actor: UserContext, *, limit: int = 50, offset: int = 0) -> ToolResult:
-        with connection() as conn:
+        with self._connection() as conn:
             rows = repo.list_mine(conn, actor.user_id, limit=limit, offset=offset)
             total = repo.count_mine(conn, actor.user_id)
         data = {
@@ -348,7 +360,7 @@ class LeaveApplicationService:
     def pending(self, actor: UserContext, *, limit: int = 50, offset: int = 0) -> ToolResult:
         if not actor.is_approver:
             return ToolResult.failure("FORBIDDEN", "您没有审批权限")
-        with connection() as conn:
+        with self._connection() as conn:
             rows = repo.list_pending(conn, actor, limit=limit, offset=offset)
             total = repo.count_pending(conn, actor)
         data = {
@@ -361,7 +373,7 @@ class LeaveApplicationService:
 
     @_tool_boundary("查询审计", "查询审批记录失败，请稍后重试")
     def audit(self, actor: UserContext, app_id: str, *, limit: int = 100) -> ToolResult:
-        with connection() as conn:
+        with self._connection() as conn:
             row = repo.get_application(conn, app_id)
             if not row:
                 return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
@@ -395,7 +407,7 @@ class LeaveApplicationService:
     def suggest(self, actor: UserContext, app_id: str) -> ToolResult:
         if not app_id:
             return ToolResult.failure("INVALID_ARGS", "请提供要生成建议的申请编号")
-        with connection() as conn:
+        with self._connection() as conn:
             row = repo.get_application(conn, app_id)
             if not row:
                 return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")

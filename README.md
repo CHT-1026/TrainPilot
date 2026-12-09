@@ -4,10 +4,11 @@
 
 ## 当前本地演示
 
-2026-12-09 新增 [学生自主任务规划](agent/app/planning/CURRENT_PLANNING.md)：自然语言目标、依赖计划、真实工具执行、有限重规划、用户补充和草稿修改已接入原网页。
-规划由项目的 Qwen3-1.7B 学生生成，可在同一底座上使用通用／业务规划 adapter；普通对话保留原工具 v4 adapter。
-网页勾选“自主规划”后输入目标；当前规划范围为资料原文和本人请假草稿，尚不自主提交或审批。
-模型来源、训练方法与能力保持边界见 [规划学习记录](model/distillation/planning/README.md)，权重只留在本机和训练服务器。
+2026-12-09 更新 [学生自主任务规划 M2](agent/app/planning/CURRENT_PLANNING.md)：可执行依赖计划、结果驱动重规划、选择性失效、断点恢复、草稿修改和版本绑定确认已接入原网页。
+项目 Full SFT Qwen3-1.7B 底座上的目标／规划 adapter 负责提议，程序负责真实工具、权限、状态机、幂等事务及数据库终态核验；普通对话保留工具 v4。
+网页勾选“自主规划”后输入目标，支持资料原文与本人请假流程；核对草稿并点击当前版本“确认提交”才会写库。
+训练、同模型组合的三组对照、调用成本、旧能力退化和失败记录见 [M2 验收结果](model/distillation/planning_v2/RESULTS.md)、[实验方法](model/distillation/planning_v2/README.md)及
+[脱敏结果](model/distillation/planning_v2/results/summary.json)。权重只留在本机和训练服务器。
 
 ### API 对照配置
 
@@ -92,7 +93,7 @@ TRAINPILOT_GPU_UUID=已核对的GPU_UUID bash model/distillation/run_remote.sh
 研究路线与验收标准见 [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md)。
 第一阶段增加独立的 [M1 规划原型](agent/app/planning/README.md)，支持结构化依赖、真实只读工具、
 草稿生成、有限重规划和检查点恢复。可单独指定 API 规划模型，不切换当前网页演示。
-后续已加入自然语言和网页规划分支，并实际训练学生模型；M1 历史验证与后续学生验收分别记录。
+后续已加入自然语言和网页规划分支、训练学生模型，并完成 M2 的确认写入与受控对照；M1 历史验证与后续验收分别记录。
 阶段性代码验证、模型实测和最终任务验收分别报告；程序化证据检查不视为通用语义准确率。
 
 ## 项目结构如下
