@@ -93,7 +93,7 @@ class NaturalPlanningTests(unittest.IsolatedAsyncioTestCase):
                 return {"task_result": "已执行两个工具。", "planning_run_id": "a"*32,
                         "planning_summary": {"status": "completed"}, "grounded": True, "citations": []}
         with patch("agent.app.workflows.chat_nodes.planning.make_conversation", return_value=Service()):
-            graph = build_chat_graph(NoCalls(), MemorySaver())
+            graph = build_chat_graph(NoCalls(), MemorySaver(),semantic_enabled=False)
             state = await graph.ainvoke({"planning_mode": True, "user_message": "查制度", "messages": [],
                 "user": UserContext(user_id="eval_employee", name="员工", role="employee").model_dump()},
                 {"configurable": {"thread_id": "planning_test"}})

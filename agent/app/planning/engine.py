@@ -20,7 +20,7 @@ def source_hashes():
     shared = ["agent/app/services/leave_service.py", "agent/app/domain/leave/repository.py",
               "agent/app/capabilities/policy_engine.py", "agent/app/workflows/chat_nodes/leave.py",
               "agent/app/capabilities/retrieval/index_tools.py", "agent/app/capabilities/retrieval/corpus_tools.py"]
-    paths = [*folder.glob("*.py"), *folder.glob("fixtures/*"), *(project / n for n in shared)]
+    paths = [*folder.glob("*.py"), *folder.glob("fixtures/*"), *(project / "agent/app/semantics").glob("*.py"), *(project / n for n in shared)]
     return {p.relative_to(project).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
 
 

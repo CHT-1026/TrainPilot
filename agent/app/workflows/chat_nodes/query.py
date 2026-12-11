@@ -13,13 +13,15 @@ def create_query_nodes():
 
     def query_node(state: ChatState):
         result = leave_service.mine(actor_from_state(state), limit=20)
-        return {"task_result": result.message, "last_result": result.to_dict(), "pending_action": None}
+        return {"task_result": result.message, "last_result": result.to_dict(),
+                "pending_action": state.get("pending_action") if state.get("semantic_decision") else None}
 
     nodes["query"] = query_node
 
     def query_pending_node(state: ChatState):
         result = leave_service.pending(actor_from_state(state), limit=20)
-        return {"task_result": result.message, "last_result": result.to_dict(), "pending_action": None}
+        return {"task_result": result.message, "last_result": result.to_dict(),
+                "pending_action": state.get("pending_action") if state.get("semantic_decision") else None}
 
     nodes["query_pending"] = query_pending_node
     return nodes

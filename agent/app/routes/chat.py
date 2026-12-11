@@ -373,6 +373,11 @@ async def build_chat_initial_state(
         "planning_confirmation":planning_confirmation,
         "planning_run_id": existing_values.get("planning_run_id", ""),
         "planning_summary": {},
+        "semantic_decision": {},
+        "semantic_usage": {},
+        "semantic_goal_decision": None,
+        "semantic_route": "",
+        "semantic_query": "",
     }
     return initial_state, config
 
@@ -516,6 +521,7 @@ async def chat_stream(
                 "answer_method": final_state.get("answer_method", ""),
                 "tool_execution": final_state.get("knowledge_tool_trace", {}),
                 "planning": final_state.get("planning_summary", {}),
+                "understanding": final_state.get("semantic_decision", {}),
                 "grounded": final_state.get("grounded", False),
                 "state_version": final_state.get("state_version", 0),
                 "seq": seq + 1,
@@ -613,6 +619,7 @@ async def chat_once(
                 "answer_method": final_state.get("answer_method", ""),
                 "tool_execution": final_state.get("knowledge_tool_trace", {}),
                 "planning": final_state.get("planning_summary", {}),
+                "understanding": final_state.get("semantic_decision", {}),
                 "grounded": final_state.get("grounded", False),
                 "state_version": final_state.get("state_version", 0),
             },

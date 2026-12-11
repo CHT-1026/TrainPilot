@@ -53,7 +53,7 @@ class GraphBridgeChecks(unittest.IsolatedAsyncioTestCase):
         model = Mock()
         model.invoke.return_value = SimpleNamespace(content='{"intent":"query_status","extracted_info":{}}')
         builder = Mock(return_value="candidate-prompt")
-        graph = build_chat_graph(model, InMemorySaver(), recognition_prompt_builder=builder)
+        graph = build_chat_graph(model, InMemorySaver(), recognition_prompt_builder=builder,semantic_enabled=False)
         actor = UserContext(user_id="eval_actor", name="隔离测试用户", role="employee")
         receipt = ToolResult.success(data={"total": 0, "items": []}, message="测试库没有已提交申请。")
         events = []

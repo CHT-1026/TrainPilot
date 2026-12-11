@@ -4,10 +4,14 @@
 
 ## 当前本地演示
 
-2026-12-09 更新 [学生自主任务规划 M2](agent/app/planning/CURRENT_PLANNING.md)：可执行依赖计划、结果驱动重规划、选择性失效、断点恢复、草稿修改和版本绑定确认已接入原网页。
-项目 Full SFT Qwen3-1.7B 底座上的目标／规划 adapter 负责提议，程序负责真实工具、权限、状态机、幂等事务及数据库终态核验；普通对话保留工具 v4。
+2026-12-11 增加 [共享语义入口](agent/app/semantics/README.md)：普通对话与规划先结合近期对话、当前草稿及缺项，识别本轮动作、全部任务和字段。修复空请假请求后补充信息丢失、侧问清空草稿、检索任务掩盖请假义务的问题。
+学生仍基于项目 Full SFT Qwen3-1.7B，语义 adapter 独立训练；普通工具 v4、资料规划 v2.1 与业务规划 v2 分工保留。程序控制真实工具、权限、状态机、确认与数据库终态。
+扩量数据、教师改写、学生训练状态、连续对话与旧业务回归分别记录在 [语义学习实验](model/distillation/semantics/README.md)和[完整结果](model/distillation/semantics/RESULTS.md)。合成题分数不能代替实际多轮完成率。
+当前保留 [语义学生 V2](model/releases/student-semantic-v2-20261211/README.md)；第三轮候选因旧能力和资料侧问退化未被采用。新表达原始模型为 730/767，修复后同题回放的终态与中间步骤成绩分开报告。
+
+自主规划的 [当前使用方法](agent/app/planning/CURRENT_PLANNING.md)覆盖可执行依赖计划、结果驱动重规划、选择性失效、断点恢复、草稿修改和版本绑定确认。
 网页勾选“自主规划”后输入目标，支持资料原文与本人请假流程；核对草稿并点击当前版本“确认提交”才会写库。
-训练、同模型组合的三组对照、调用成本、旧能力退化和失败记录见 [M2 验收结果](model/distillation/planning_v2/RESULTS.md)、[实验方法](model/distillation/planning_v2/README.md)及
+此前 M2 的同模型组合三组对照、调用成本、旧能力退化和失败记录见 [M2 历史验收](model/distillation/planning_v2/RESULTS.md)、[实验方法](model/distillation/planning_v2/README.md)及
 [脱敏结果](model/distillation/planning_v2/results/summary.json)。权重只留在本机和训练服务器。
 
 ### API 对照配置

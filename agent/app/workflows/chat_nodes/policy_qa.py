@@ -25,13 +25,15 @@ def create_policy_nodes(llm):
         except RuntimeError:
             pass
 
-    def retrieve_node(state: ChatState):
+    def retrieve_node(state: ChatState, *, force_fixed=False):
         original = state.get("user_message", "")
         dialog_state = update_dialog_state(
             state.get("dialog_state"), original,
             state.get("extracted_info"), state.get("intent", ""),
         )
-        question, inherited_as_of = apply_context(original, state.get("messages", []), dialog_state)
+        semantic_query = state.get("semantic_query", "")
+        interpreted = semantic_query + "；本轮问题：" + original if semantic_query else original
+        question, inherited_as_of = apply_context(interpreted, state.get("messages", []), dialog_state)
         actor = actor_from_state(state)
         settings = get_settings()
         source = classify_source(original)
@@ -46,7 +48,7 @@ def create_policy_nodes(llm):
             examples, meta = visible_catalog(actor)
             return {**base, "retrieved_chunks": examples, "knowledge_namespace": "catalog",
                     "retrieval_meta": meta}
-        if settings.rag_tool_calls:
+        if settings.rag_tool_calls and not force_fixed:
             # No pre-retrieval: V6 must choose queries and document reads itself.
             return {**base, "retrieved_chunks": [], "knowledge_namespace": "tools",
                     "retrieval_meta": {"as_of": inherited_as_of}}
@@ -97,6 +99,17 @@ def create_policy_nodes(llm):
             grounded = bool(final and final["status"] == "answerable" and citations)
             method = "model_tool_loop"
             _emit_status("tools_completed", outcome["status"])
+            if not grounded:
+                try:
+                    fixed=await asyncio.to_thread(retrieve_node,state,force_fixed=True)
+                    fallback_text,fallback_chunks=retrieved_excerpt(fixed.get("retrieved_chunks") or [])
+                    if fallback_chunks:
+                        body=fallback_text.partition("\n")[2]
+                        text="自主工具问答未完成，已改用固定检索。以下是检索到的原文片段，供查阅；尚未形成可靠总结：\n"+body
+                        citations=to_citations(fallback_chunks);grounded=True;method="fixed_excerpt_after_tool_failure"
+                        outcome={**outcome,"fallback":{"method":method,"namespace":fixed.get("knowledge_namespace"),"chunks":len(fallback_chunks)}}
+                except Exception as exc:
+                    logger.warning("Fixed retrieval recovery failed type=%s",type(exc).__name__)
             return {"task_result": text, "response": text, "citations": citations,
                     "grounded": grounded, "answer_method": method, "knowledge_tool_trace": outcome}
         elif not chunks:

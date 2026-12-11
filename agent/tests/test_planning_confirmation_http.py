@@ -26,7 +26,7 @@ class ConfirmationHTTPTests(unittest.TestCase):
    service=PlanningConversation(engine,interpreter=Interpreter([{'action':'start','goal':goal},{'action':'update','changes':{'reason':'修改后的个人事务'}}]))
    class NoCalls:
     async def ainvoke(self,*a,**k):raise AssertionError('Confirmation must not invoke the model')
-   graph=build_chat_graph(NoCalls(),MemorySaver());app=FastAPI();app.include_router(chat.router)
+   graph=build_chat_graph(NoCalls(),MemorySaver(),semantic_enabled=False);app=FastAPI();app.include_router(chat.router)
    app.dependency_overrides[get_user_context]=lambda:USER
    with TestClient(app) as client,patch.object(chat,'get_redis_client',return_value=MemoryRedis()),patch.object(chat,'get_chat_graph',new=AsyncMock(return_value=graph)),patch.object(chat,'check_rate_limit',return_value=(True,59,0)),patch('agent.app.workflows.fact_memory.list_facts',return_value=[]),patch('agent.app.workflows.chat_nodes.planning.make_conversation',return_value=service):
     fields=goal['inputs'];message=f"准备{fields['start_date']}至{fields['end_date']}的{fields['leave_type']}草稿，原因是{fields['reason']}。"

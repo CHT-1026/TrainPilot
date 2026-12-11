@@ -59,6 +59,11 @@ class ChatState(TypedDict, total=False):
     planning_run_id: str
     planning_summary: dict[str, Any]
     planning_confirmation: dict[str, Any]|None
+    semantic_decision: dict[str, Any]
+    semantic_usage: dict[str, Any]
+    semantic_goal_decision: dict[str, Any]|None
+    semantic_route: str
+    semantic_query: str
 
 
 INTENT_RECOGNITION_HISTORY_COUNT = 6

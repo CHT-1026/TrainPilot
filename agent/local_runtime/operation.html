@@ -447,7 +447,14 @@ async function send(text,planningConfirmation=null){
    if(finalText===accumulated){answer.dataset.raw=finalText;}
    else if(finalText.startsWith(accumulated)){show(finalText.slice(accumulated.length),false);}
    else{show(finalText,true);}
-   if(data.planning&&data.planning.status){
+    if(data.understanding&&data.understanding.act){
+     const kinds={lookup:"查阅资料",leave:"准备请假",mine:"本人申请",pending:"待审批申请",approve:"审批预览",withdraw:"撤销预览",suggest:"审批建议",chat:"日常交流",unsupported:"未接入操作"};
+     const acts={revise:"修改当前草稿",answer:"补充当前草稿",resume:"继续当前计划",confirm:"确认当前操作",cancel:"取消当前草稿",clarify:"需要补充说明"};
+     const hint=document.createElement("div");hint.className="hint";
+     hint.textContent="已理解："+(acts[data.understanding.act]||(data.understanding.tasks||[]).map(t=>kinds[t.kind]||"其他任务").join("、"));
+     answer.append(hint);
+    }
+    if(data.planning&&data.planning.status){
     const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");
     summary.textContent="自主规划与实际执行记录 · "+data.planning.status;
     pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";pre.textContent=JSON.stringify(data.planning,null,2);

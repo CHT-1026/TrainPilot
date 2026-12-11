@@ -8,6 +8,17 @@ FIELD_TERMS={"日期","开始日期","结束日期","原因","请假原因","假
 DOCUMENT_CONTROL_TERMS={"制度","规定","原文","正文","资料","文档","相关正文","相关原文","请假规定","请假制度","管理规定"}
 
 
+def retain_semantic_documents(goal, provenance):
+    """Input edits do not revoke independent document requests from the same user turn."""
+    groups=[list(g) for g in goal.evidence_requirements]
+    for task in provenance.get("semantic_contract",{}).get("tasks",[]):
+        if task["kind"]=="lookup":
+            for group in task["topics"]:
+                if group not in groups:groups.append(list(group))
+    if len(groups)>4:raise ValueError("too_many_independent_document_requirements")
+    return Goal.model_validate({**goal.model_dump(),"evidence_requirements":groups})
+
+
 def compile_evidence_goal(goal,message):
     """Separate literal user subjects from delivery instructions; never create factual content."""
     payload=goal.model_dump();groups=[]

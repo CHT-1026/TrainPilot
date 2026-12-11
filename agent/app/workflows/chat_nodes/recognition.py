@@ -1,10 +1,13 @@
 """意图识别节点：只做理解，不做检索，不执行写操作。"""
+from __future__ import annotations
 import json
 import logging
 import re
 from datetime import datetime
 
-from langchain_openai import ChatOpenAI
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from langchain_openai import ChatOpenAI
 
 from agent.app.workflows.chat_state import ChatState
 from agent.app.workflows.intent_prompt import build_intent_prompt

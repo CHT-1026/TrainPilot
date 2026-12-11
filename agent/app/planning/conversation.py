@@ -46,6 +46,10 @@ def present(state):
         text = "计划尚未完成，已保留执行记录。" + {
             "budget_exhausted": "本次执行已达到预算上限，请缩小目标后重新开始。",
             "blocked": "当前步骤未通过校验，请调整目标。"}.get(state.status, "")
+        if state.feedback.get("code")=="INVALID_INPUT":
+            failed=next((e.get("observation",{}) for e in reversed(state.events)
+                         if e.get("kind")=="tool_result" and e.get("observation",{}).get("code")=="INVALID_INPUT"),{})
+            if failed.get("message"):text="草稿未通过业务校验，尚未提交。\n"+failed["message"]
     if rows:
         text += "\n\n已读取的资料原文：\n" + "\n\n".join(
             f"[{i}] {r['doc_id']} · {r['locator']}\n{r['text'][:1400]}" for i, r in enumerate(rows[:6], 1))
@@ -65,7 +69,7 @@ class PlanningConversation:
         self.interpreter = interpreter or NaturalGoalInterpreter(engine.planner,max_attempts=2)
         self.budget = budget or Budget()
 
-    def turn(self, message, actor, run_id=None, *, today=None,confirmation=None,trace_id=""):
+    def turn(self, message, actor, run_id=None, *, today=None,confirmation=None,trace_id="",interpretation=None):
         self.engine._check_data_scope()
         state = self.engine.store.load(run_id, actor.user_id) if run_id else None
         if confirmation:
@@ -94,12 +98,13 @@ class PlanningConversation:
                     else "已停止后续执行，数据库未查到已提交回执，不会重试此次提交。")
                 result["planning_run_id"]="";return result
             result=present(state);result["task_result"]="上次确认的提交结果尚待核验。请发送“核验提交结果”或“取消”，再开始新的任务。";return result
-        if state and state.submission.phase=="prepared" and message.strip() in {"确认","确认提交","提交"}:
+        from agent.app.semantics.routing import explicit_confirmation
+        if state and state.submission.phase=="prepared" and (message.strip()=="提交" or explicit_confirmation(message)):
             result=present(state);result["task_result"]="请核对当前草稿并点击下方“确认提交”，确认将绑定此草稿版本。";return result
-        if state and message.strip() in RESUME_COMMANDS:
+        if state and interpretation is None and message.strip() in RESUME_COMMANDS:
             # A continuation is an explicit operation on an owner-bound run, not a new semantic goal.
             return present(self.engine.advance(state.run_id,actor))
-        if state and state.goal.kind=="leave_preparation":
+        if state and interpretation is None and state.goal.kind=="leave_preparation":
             from .input_grounding import is_field_continuation,ground_leave_inputs,literal_slots
             literals,_=literal_slots(message,today=today,previous=state.goal.inputs.model_dump())
             if is_field_continuation(message) and literals:
@@ -115,6 +120,8 @@ class PlanningConversation:
                             old_policy=previous_contract.get('compiled_evidence_requirements',[[""]])[0]
                             state.goal.evidence_requirements=[g for g in state.goal.evidence_requirements if g!=old_policy] or [[state.goal.inputs.leave_type or '请假']]
                         state.goal,contract_audit=compile_user_goal(state.goal,message,literal_repairs=False)
+                        from .contracts import retain_semantic_documents
+                        state.goal=retain_semantic_documents(state.goal,state.provenance)
                         state.missing_inputs=state.goal.missing_inputs();state.status="waiting_input" if state.missing_inputs else "ready"
                         state.provenance['compiled_user_contract']=contract_audit
                         state.provenance.setdefault('input_grounding',[]).append(audit)
@@ -147,8 +154,20 @@ class PlanningConversation:
                 raise PlannerFailure("GLOBAL_MODEL_BUDGET",retryable=False)
             goal_requests+=1
         try:
-            with meter_goal_requests(getattr(self.interpreter,"client",None),debit):
-                decision, used = self.interpreter.interpret(message, state.goal if state else None, today=today)
+            if interpretation is not None:
+                from .natural import GoalDecision
+                decision=GoalDecision.model_validate(interpretation["decision"])
+                usage=interpretation["usage"]
+                requests=int(usage["requests"])
+                if requests not in {1,2}:raise ValueError("INVALID_SEMANTIC_REQUEST_COUNT")
+                for _ in range(requests):debit()
+                used=int(usage["reported_tokens"])
+                if used<0:raise ValueError("INVALID_SEMANTIC_TOKEN_COUNT")
+                if decision.action in {"update","continue"} and state is None:raise ValueError("NO_ACTIVE_GOAL")
+                if decision.goal:decision.goal.objective=message
+            else:
+                with meter_goal_requests(getattr(self.interpreter,"client",None),debit):
+                    decision, used = self.interpreter.interpret(message, state.goal if state else None, today=today)
         except Exception as exc:
             if state:
                 with self.engine.store.lock(state.run_id):
@@ -199,9 +218,23 @@ class PlanningConversation:
                     old_policy=previous.get("compiled_evidence_requirements",[[""]])[0]
                     state.goal.evidence_requirements=[g for g in state.goal.evidence_requirements if g!=old_policy] or [[state.goal.inputs.leave_type or "请假"]]
                 state.goal,contract_audit=compile_user_goal(state.goal,message,literal_repairs=False)
+                from .contracts import retain_semantic_documents
+                state.goal=retain_semantic_documents(state.goal,state.provenance)
                 state.missing_inputs=state.goal.missing_inputs()
                 state.status="waiting_input" if state.missing_inputs else "ready"
                 state.provenance["compiled_user_contract"]=contract_audit
+                if interpretation is not None and set(changes)=={"reason"}:
+                    from .verification import prepare_prerequisites
+                    if prepare_prerequisites(state):
+                        from .schema import Proposal,Step
+                        from .validation import validate_proposal
+                        dependencies=[key for key,row in state.completed.items() if row.step.tool in {"read","my_leave_applications","check_leave_conflicts"}]
+                        step=Step(id=f"refresh_draft_r{state.input_revision}",tool="prepare_leave_draft",
+                            arguments={key:{"$input":key} for key in ("leave_type","start_date","end_date","reason")},depends_on=dependencies)
+                        proposal=Proposal(steps=[step]);validate_proposal(proposal,state)
+                        state.pending=proposal.steps
+                        self.engine._event(state,"controller_reason_refresh",proposal=proposal.model_dump(),
+                            basis="Only reason changed; existing policy, own-record and date checks remain valid. No model proposal or submission.")
                 self.engine.store.save(state)
         # New goals get their own budget. Updates and continuations retain the existing counters.
         if decision.action == "start":
@@ -212,15 +245,23 @@ class PlanningConversation:
                 state.counters.goal_calls = 1
                 state.counters.model_calls=goal_requests
                 state.counters.goal_model_calls=goal_requests
-                state.provenance["natural_goal_policy"]={"max_attempts":getattr(self.interpreter,"max_attempts",1)}
-                state.provenance["goal_interpretations"]=[getattr(self.interpreter,"last_trace",[])]
+                state.provenance["natural_goal_policy"]={"max_attempts":2 if interpretation is not None else getattr(self.interpreter,"max_attempts",1)}
+                state.provenance["goal_interpretations"]=[interpretation["usage"].get("attempts",[]) if interpretation is not None else getattr(self.interpreter,"last_trace",[])]
+                if interpretation is not None:
+                    import hashlib
+                    from agent.app.semantics.protocol import SEMANTIC_SYSTEM
+                    state.provenance["semantic_contract"]={"tasks":interpretation["tasks"],
+                        "original_message_sha256":hashlib.sha256(message.encode()).hexdigest(),
+                        "protocol_sha256":hashlib.sha256(SEMANTIC_SYSTEM.encode()).hexdigest(),
+                        "interpretation_source":interpretation["usage"].get("source","model"),
+                        "attempts":interpretation["usage"].get("attempts",[])}
                 if contract_audit:state.provenance["compiled_user_contract"]=contract_audit
                 if grounding_audit:state.provenance.setdefault('input_grounding',[]).append(grounding_audit)
                 self.engine.store.save(state)
-        elif hasattr(self.interpreter,"last_trace"):
+        elif interpretation is not None or hasattr(self.interpreter,"last_trace"):
             with self.engine.store.lock(state.run_id):
                 state=self.engine.store.load(state.run_id,actor.user_id)
-                state.provenance.setdefault("goal_interpretations",[]).append(self.interpreter.last_trace)
+                state.provenance.setdefault("goal_interpretations",[]).append(interpretation["usage"].get("attempts",[]) if interpretation is not None else self.interpreter.last_trace)
                 self.engine.store.save(state)
         state = self.engine.advance(state.run_id, actor)
         return present(state)

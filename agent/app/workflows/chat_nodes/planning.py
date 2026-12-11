@@ -66,7 +66,9 @@ def make_conversation():
 def create_planning_nodes(*, conversation_factory=None):
     async def plan_task(state):
         base = {"intent": "planning", "current_task": "plan_task", "answer_method": "model_planning",
-                "pending_action": None, "last_result": None, "extracted_info": {}}
+                "pending_action": None, "last_result": None, "extracted_info": {},
+                "conversation_context":{**state.get("conversation_context",{}),"accumulated_extracted_info":{}},
+                "dialog_state":{**state.get("dialog_state",{}),"active_collection":""}}
         try:
             service = (conversation_factory or make_conversation)()
             from langgraph.config import get_stream_writer
@@ -78,18 +80,35 @@ def create_planning_nodes(*, conversation_factory=None):
                 service.engine.on_event = lambda event: writer({"type": "planning", "event": event})
             options={}
             if state.get("planning_confirmation"):options={"confirmation":state["planning_confirmation"],"trace_id":state.get("trace_id","")}
+            elif state.get("semantic_goal_decision"):
+                options={"interpretation":{"decision":state["semantic_goal_decision"],"usage":state["semantic_usage"],
+                                            "tasks":state["semantic_decision"]["tasks"]}}
             result = await asyncio.to_thread(service.turn, state["user_message"], actor_from_state(state),
                                              state.get("planning_run_id") or None,**options)
             return {**base, **result}
         except Exception as exc:
-            logger.warning("Planning turn failed (%s)", type(exc).__name__)
+            code = getattr(exc, "code", type(exc).__name__)
+            logger.warning("Planning turn failed code=%s type=%s", code, type(exc).__name__)
             if isinstance(exc, ValueError) and str(exc).startswith("checkpoint_"):
                 return {**base, "planning_run_id": "", "planning_summary": {"status": "restart_required"},
                         "task_result": "原计划对应的模型或程序已更新，执行记录已保留。请重新发送目标，系统会从当前数据重新规划。",
                         "citations": [], "grounded": False}
             return {**base, "task_result": "规划模型未能生成通过校验的任务计划，当前目标尚未完成。可以补充要求或重新开始。",
-                    "planning_summary": {"status": "failed", "error_code": type(exc).__name__},
+                    "planning_summary": {"status": "failed", "error_code": code},
                     "citations": [], "grounded": False}
 
-    return {"plan_task": plan_task}
+    async def plan_side_lookup(state):
+        decision=state.get("semantic_goal_decision") or {}
+        if decision.get("action")!="start" or (decision.get("goal") or {}).get("kind")!="evidence_lookup":
+            return {"current_task":"plan_side_lookup","intent":"clarify","task_result":"资料侧问未通过只读任务校验，原草稿已保留。"}
+        # A side question gets its own read-only checkpoint/budget. The main
+        # owner-bound run, pending draft and collection state keep their identity.
+        result=await plan_task({**state,"planning_run_id":"","planning_confirmation":None})
+        summary=result.get("planning_summary",{})
+        summary.update(scope="read_only_side_lookup",parent_run_id=state.get("planning_run_id") or "")
+        return {**result,"current_task":"plan_side_lookup","planning_run_id":state.get("planning_run_id") or "",
+                "pending_action":state.get("pending_action"),"conversation_context":state.get("conversation_context",{}),
+                "dialog_state":state.get("dialog_state",{})}
+
+    return {"plan_task": plan_task,"plan_side_lookup":plan_side_lookup}
 

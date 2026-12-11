@@ -44,3 +44,12 @@ class TokenRowServingTests(unittest.TestCase):
                     raise RuntimeError("simulated_generation_failure")
             torch.testing.assert_close(self.model(self.ids).logits,expected,rtol=0,atol=0)
 
+    def test_materialization_preserves_full_embedding_storage(self):
+        self.model.set_adapter("planning")
+        weight=self.model.get_base_model().model.embed_tokens.token_adapter.base_layer.weight
+        pointer=weight.data_ptr()
+        with materialized_token_rows(self.model,"planning"):
+            self.assertEqual(weight.data_ptr(),pointer)
+            self.assertEqual(self.model.get_base_model().model.embed_tokens.token_adapter.base_layer.weight.data_ptr(),pointer)
+        self.assertEqual(weight.data_ptr(),pointer)
+

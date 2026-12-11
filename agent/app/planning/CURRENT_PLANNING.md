@@ -1,6 +1,8 @@
 # 当前学生规划入口（M2）
 
-2026-12-09：学生生成可执行依赖图，程序依据真实工具结果验收、重规划、保存断点。
+2026-12-11：新增共享上下文语义入口；本轮语义训练、连续填写及失败记录见 [语义实验](../../../model/distillation/semantics/RESULTS.md)。
+普通对话与规划共同识别需求，近期消息、草稿字段及缺项进入同一个语义模型。学生生成可执行依赖图，程序依据真实工具结果验收、重规划、保存断点。
+当前为 `Student-Planning-v2.3-Dialogue`，保留固定语义 V2；第三轮候选未通过回归而撤下。[本轮版本与限制](../../../model/releases/student-semantic-v2-20261211/README.md)区分模型得分、程序恢复和完整任务结果。
 资料原文与本人请假流程已接入 HTTP／SSE 会话，草稿可以在用户确认后调用真实事务并读回数据库。
 方法和逐阶段结果见 [M2 实验记录](../../../model/distillation/planning_v2/README.md)；
 M1 历史原型保留在 [RESULTS_M1.md](RESULTS_M1.md)。
@@ -8,7 +10,7 @@ M1 历史原型保留在 [RESULTS_M1.md](RESULTS_M1.md)。
 ## 本机测试
 
 双击根目录 `启动项目.cmd`，打开 <http://127.0.0.1:8081>，登录后勾选“自主规划”，新建对话输入目标。
-普通对话仍使用工具 v4。可依次测试：
+普通对话的语义理解使用新 adapter，工具问答及其他生成保留工具 v4。**版本更新后请新建会话**，旧源码／模型绑定的计划记录保留。可依次测试：
 
 1. `请帮我查年假制度原文。`
 2. `分别查阅公司简介和年假制度两份资料，把原文给我。`
@@ -19,6 +21,7 @@ M1 历史原型保留在 [RESULTS_M1.md](RESULTS_M1.md)。
 
 日期仅供开发示例，真实申请应填写自己的日期。不要把示例提交到真实业务账户。
 界面分别展示模型计划、已执行步骤、真实工具成败、检查项和草稿。
+普通模式也可依次输入 `我要请假`、`年假`、明确日期和原因，检查逐轮补充是否保留。中途查询本人记录或资料后，可以回到原草稿；规划内资料侧问使用独立只读子计划。
 “继续”沿用当前本人任务，不将这个词解释成新目标；改字段后保留未受影响的产物。
 源码、权重或权限范围改变时旧检查点不能直接续跑，需新建对话，历史记录保留。
 
@@ -26,16 +29,17 @@ M1 历史原型保留在 [RESULTS_M1.md](RESULTS_M1.md)。
 
 - `PLANNING_ENABLED=true`：打开规划入口。
 - `PLANNING_MODEL=trainpilot-planner`：初版 400 步后再训练 100 步、由验证集选出的 rank 32 规划学生 v2.1。
-- `PLANNING_GOAL_MODEL=trainpilot-goal`：验证集选出的 100 步、rank 16 的目标契约学生。
+- `SEMANTIC_ENABLED=true`、`SEMANTIC_MODEL=trainpilot-goal`：新共享语义协议及 rank 16 学生。
+- `PLANNING_GOAL_MODEL=trainpilot-goal`：本轮沿用 alias，预先解释的语义目标直接送入控制器，不再用旧目标协议重复调用。
 - `PLANNING_ALLOW_SUBMISSION=true`：启用版本绑定确认；`false` 则只生成草稿。
 - `PLANNING_BUSINESS_MODEL=trainpilot-planner-business`：请假规划保留初版 400 步学生；新单 adapter 的真实复合业务失败另行记录。
 
 四种别名共享项目 Full SFT Qwen3-1.7B 底座（1,720,574,976 参数），普通业务保留工具 v4 adapter。
-目标只解释一次，再依据结构化 `goal.kind` 选择资料／请假规划 adapter，沿用同一任务状态与预算。
+目标只解释一次，再依据结构化 `goal.kind` 选择资料／请假规划 adapter，沿用同一任务状态与预算。语义模型的完整任务列表另作验收义务，不能把请假请求转换为仅检索后就报告完成。
 角色路由没有融合权重，也没有外部教师兜底。选择性 token 行仅在单次推理期间物化并恢复，不合并 LoRA。
 启动器检查各 adapter 哈希、4096 上下文、原生工具协议与生成预算。当前 profile 见
-[`student_planning_v2_1.json`](../../config/profiles/student_planning_v2_1.json)，哈希见
-[发布清单](../../../model/releases/student-planning-v2.1-20261209/manifest.json)。
+[`local_demo.json`](../../config/local_demo.json)，本轮语义版本与成绩见 [语义实验](../../../model/distillation/semantics/README.md)。
+旧 [`student_planning_v2_1.json`](../../config/profiles/student_planning_v2_1.json) 和 [M2 发布清单](../../../model/releases/student-planning-v2.1-20261209/manifest.json)保留为回滚基线；回滚旧 goal 权重时同时关闭 `SEMANTIC_ENABLED`。
 
 密钥、权重、真实语料和原始会话仅存在本机忽略目录及授权训练服务器。
 远程模型读取私有数据须绑定获准的 `PLANNING_PRIVATE_DATA_HOST`；本机学生不依赖网关完成规划。
@@ -68,6 +72,7 @@ SQLite 合成任务、真实 MySQL 隔离测试、本机真实资料草稿检查
 不同阶段、历史回归和新增题不合并为总体准确率。
 
 支持 `evidence_lookup` 与 `leave_preparation`。一般规划、任意业务和复杂政策解释尚未证明。
+普通自主问答失败时可显示固定检索原文，保留工具失败原因，并明确提示尚未形成可靠总结。该恢复不计作自主工具成功。
 字面关键词与引用检查不能证明否定语义、对象、年份和制度适用性；界面提供可定位原文供核对。
 规划 adapter 的部分旧能力退化，普通业务继续固定 v4，不能称为单 adapter 全面保持。
 

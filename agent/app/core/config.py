@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     planning_model: str = ""
     planning_business_model: str = ""
     planning_goal_model: str = ""
+    semantic_enabled: bool = False
+    semantic_model: str = ""
     planning_private_data_host: str = ""
 
     # MySQL

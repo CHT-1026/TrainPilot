@@ -10,7 +10,7 @@ def create_chat_nodes():
     nodes = {}
 
     def general_chat_node(state: ChatState):
-        return {"task_result": "", "pending_action": None}
+        return {"task_result": "", "pending_action": state.get("pending_action") if state.get("semantic_decision") else None}
 
     nodes["general_chat"] = general_chat_node
 

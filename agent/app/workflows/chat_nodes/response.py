@@ -81,13 +81,19 @@ def create_response_nodes(llm: ChatOpenAI):
             accumulated = {}
         else:
             accumulated = state.get("extracted_info") or context.get("accumulated_extracted_info") or {}
+        semantic=state.get("semantic_decision") or {}
+        kinds={t["kind"] for t in semantic.get("tasks",[])}
+        if kinds and kinds<={"lookup","mine","pending","chat","suggest"} and (state.get("dialog_state") or {}).get("active_collection")=="leave":
+            accumulated=context.get("accumulated_extracted_info") or {}
         updated_context = {**context, "accumulated_extracted_info": accumulated}
-
-        return {
+        result={
             "response": response_text,
             "messages": [ai_message],
             "conversation_context": updated_context,
         }
+        if semantic and intent in {"confirm_action","cancel_action"} and not state.get("pending_action"):
+            result["dialog_state"]={**state.get("dialog_state",{}),"active_collection":""}
+        return result
 
     nodes["response_generator"] = response_generator_node
     return nodes

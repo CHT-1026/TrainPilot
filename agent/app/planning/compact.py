@@ -39,7 +39,10 @@ def compact_context(state, catalog=None):
         if row["tool"] == "my_leave_applications":
             data = {**data, "items": data.get("items", [])[:4]}
         row["result"] = data
-    return {"goal": original["goal"], "completed": observations, "checks": original["checks"],
+    # Runtime-only semantic coverage checks stay in the verifier/checkpoint.
+    # Frozen planning adapters were trained on the original tool-check names.
+    model_checks={k:v for k,v in original["checks"].items() if not k.startswith("requested_task_")}
+    return {"goal": original["goal"], "completed": observations, "checks": model_checks,
             "feedback": original["feedback"], "remaining_tool_calls": original["remaining_tool_calls"]}
 
 

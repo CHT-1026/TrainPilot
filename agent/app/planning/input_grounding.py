@@ -30,6 +30,9 @@ def date_mentions(message, today=None, previous=None):
     for match in re.finditer(r"(?:(20\d{2})年)?(\d{1,2})月(\d{1,2})(?:日|号)?",message):
         year,month,day=match.groups();raw.append((match.start(),match.end(),int(year) if year else None,int(month),int(day)))
     resolved=[];inherited_year=None
+    for match in re.finditer(r"明后两天", message):
+        resolved.extend([(match.start(), match.end(), (anchor+timedelta(days=1)).isoformat()),
+                         (match.start(), match.end(), (anchor+timedelta(days=2)).isoformat())])
     if previous:
         try:inherited_year=date.fromisoformat(previous.get("start_date","")).year
         except ValueError:pass
@@ -63,15 +66,17 @@ def literal_slots(message, *, today=None, previous=None):
         first,second=mentions;between=message[first[1]:second[0]]
         if re.fullmatch(r"\s*(?:到|至|—|－|–|~|～|-)\s*",between):
             slots.setdefault('start_date',first[2]);slots.setdefault('end_date',second[2])
-    deferred=bool(re.search(r"(?:原因|理由).{0,12}(?:稍后|之后|以后|等会|待会|补充|没想好|再说)",message))
+    deferred=bool(re.search(r"(?:原因|理由|事由).{0,12}(?:稍后|之后|以后|等会|待会|补充|没想好|再说)",message))
     if deferred:slots['reason']=''
-    elif not re.search(r"(?:不要|别|不用).{0,3}(?:请假)?原因",message):
-        matches=list(re.finditer(r"(?:请假原因|原因)\s*(?:改成|改为|调整为|是|为|[:：])?\s*([^。；;\n]+)|(?:因为|由于)\s*([^。；;\n]+)",message))
+    elif not re.search(r"(?:不要|别|不用).{0,3}(?:请假)?(?:原因|理由|事由)",message):
+        matches=list(re.finditer(r"(?:请假原因|具体事由|请假事由|请假理由|原因|理由|事由)\s*(?:改成|改为|换成|换为|调整为|应该是|应为|应写|是|为|[:：])?\s*([^。；;\n]+)|(?:主要为了|为了|因为|由于)\s*([^。；;\n]+)",message))
         if len(matches)==1:
             candidate=next(x for x in matches[0].groups() if x).strip();pieces=re.split(r"[，,]",candidate,maxsplit=1)
-            if len(pieces)==1 or re.match(r"\s*(?:还是|假别|类型|开始|结束|其他不变|不要提交|先别提交|提交前|先查|请先)",pieces[1]):
+            if len(pieces)==1 or re.match(r"\s*(?:还是|假别|类型|开始|结束|(?:其他|其余)(?:信息|字段|内容)?(?:都|先)?(?:不变|照旧|保留|不用(?:改|修改))|不要提交|先别提交|提交前|先查|请先)",pieces[1]):
                 reason=pieces[0].strip()
-                if 2<=len(reason)<=512 and reason not in {'什么','是什么','啥','为什么'} and not re.search(r'[？?]',reason):slots['reason']=reason
+                reason=re.sub(r'^(?:主要为了|为了|因为|由于)\s*','',reason)
+                retain_only=bool(re.fullmatch(r'(?:和|与|及|、)?(?:日期|时间)?(?:都|也)?(?:照旧|不变|保持不变|先保持|先保留|保留|不用修改|无需修改|不需要修改|暂时不改)',reason))
+                if 2<=len(reason)<=512 and reason not in {'什么','是什么','啥','为什么'} and not retain_only and not re.search(r'[？?]',reason):slots['reason']=reason
     # An explicitly invalid edit invalidates the old draft rather than silently keeping its old date.
     for key,label in [('start_date','(?:开始|起始)'),('end_date','(?:结束|终止)')]:
         requested=re.search(label+r'(?:日期)?(?:改成|改为|调整为|是|为|[:：])?\s*([0-9][0-9年月日号/.-]{4,24})',message)

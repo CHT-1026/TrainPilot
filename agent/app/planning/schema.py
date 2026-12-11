@@ -30,6 +30,8 @@ class Goal(StrictModel):
     @model_validator(mode="after")
     def bounded_requirements(self):
         from datetime import date
+        if self.kind == "evidence_lookup" and any(self.inputs.model_dump().values()):
+            raise ValueError("LOOKUP_CANNOT_CONTAIN_LEAVE_FIELDS")
         if any(not group or len(group) > 4 or any(not t.strip() or len(t) > 80 for t in group)
                for group in self.evidence_requirements):
             raise ValueError("Each evidence requirement needs 1–4 nonempty terms of at most 80 characters")

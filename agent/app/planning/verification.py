@@ -48,8 +48,22 @@ def assess(state):
                 and pending.get("draft_version") == state.input_revision + 1
                 and all(draft.get(k) == v for k, v in inputs.items())
                 and not blocking_failures(policy_checks) and draft.get("working_days") == expected_days)
+    # Check each compiled semantic obligation as well as the execution goal.
+    # This catches dropped tasks at conversion/controller boundaries. It cannot
+    # prove that the semantic model understood every implicit human request.
+    for index, task in enumerate(state.provenance.get("semantic_contract", {}).get("tasks", [])):
+        if task["kind"] == "leave":
+            ok = state.goal.kind == "leave_preparation" and checks.get("draft_fields_verified", False)
+        elif task["kind"] == "mine":
+            ok = any(r.step.tool == "my_leave_applications" for r in state.completed.values())
+        elif task["kind"] == "lookup":
+            ok = all(any(all(normalize(term) in normalize(s["text"]) for term in terms) for s in rows)
+                     for terms in task["topics"])
+        else:
+            ok = False
+        checks[f"requested_task_{index}_{task['kind']}"] = ok
     return checks
 
 
 def prepare_prerequisites(state):
-    return all(value for name, value in assess(state).items() if name != "draft_fields_verified")
+    return all(value for name, value in assess(state).items() if name != "draft_fields_verified" and not name.endswith("_leave"))

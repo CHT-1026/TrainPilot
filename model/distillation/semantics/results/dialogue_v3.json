@@ -1,0 +1,2471 @@
+{
+  "date": "2026-12-11",
+  "method": "Synthetic/teacher output SFT plus supervised student-visited TRAIN states; no teacher logits or RL.",
+  "data": {
+    "method": "SFT with teacher TRAIN paraphrases and student-visited TRAIN contexts; no logits/RL",
+    "original_replay_rows": 8160,
+    "extra_before_dedup": {
+      "teacher_accepted": 114,
+      "visited_train": 979
+    },
+    "unique_train_contexts": 8283,
+    "explicit_replay_weights": {
+      "teacher_accepted": 4,
+      "visited_train": 2
+    },
+    "train_rows": 9604,
+    "selection": "same frozen 256 progressive validation +256 original validation; exact mean then unsafe count then earlier step",
+    "test_role": "All earlier inspected tests are regression only; never used for labels, SFT, or selection",
+    "sha256": {
+      "expression_states.jsonl": "12ed76314cf7e254cb036db9e30610fa0e584eb2d7e284324f722200cd887507",
+      "expression_holdout.jsonl": "86fabe74d5f3710b1cc75c2a31d3b41eb920b2a6b9fa0c7e4fc0613fe5f11f61",
+      "selection_original.jsonl": "a823d801a648bfbb1e261caa6b5ac181b3af92fc55d9fe87f04fbe1a602b8c57",
+      "sft_train.jsonl": "b4426ef0eb2c441e83969ead0f4de449da96779fcf3f31ae230964c039ea5256",
+      "selection_progressive.jsonl": "ad8404c34582421f51cc0870f543d637f8e70ad78cfe23ae7d2a10818c1d7242"
+    }
+  },
+  "holdout": {
+    "scope": "New expressions and fictional scenario groups; same synthetic generator family, not real-user generalization.",
+    "episodes": 160,
+    "turns": 946,
+    "unique_contexts": 767,
+    "unique_utterances": 227,
+    "policy": "Frozen before third training; no scores used for model selection.",
+    "sha256": {
+      "expression_holdout.jsonl": "86fabe74d5f3710b1cc75c2a31d3b41eb920b2a6b9fa0c7e4fc0613fe5f11f61",
+      "expression_states.jsonl": "12ed76314cf7e254cb036db9e30610fa0e584eb2d7e284324f722200cd887507"
+    }
+  },
+  "teacher": {
+    "model": "glm-5.3",
+    "data": "Fictional TRAIN contexts only",
+    "attempted": 256,
+    "accepted_before_dedup": 234,
+    "accepted": 114,
+    "reported_tokens": 294401
+  },
+  "student_state_collection": {
+    "episodes": 240,
+    "accepted_states_before_dedup": 1242,
+    "unique_states": 979,
+    "skipped_original_label_invalid": 178,
+    "source_adapter": {
+      "semantic": "8ac617097b76869c764aa75c1f910ae4c5684973ca7e4df6034177d3c15ea089"
+    },
+    "no_test_or_production_data": true,
+    "outcome_passed": 201
+  },
+  "selection": {
+    "selected": "step_0200",
+    "selection": {
+      "name": "step_0200",
+      "mean_exact": 0.947265625,
+      "unsafe_confirm": 1,
+      "panels": {
+        "original": {
+          "total": 256,
+          "passed": 234,
+          "exact_match": 0.9140625,
+          "valid": 0.9921875,
+          "act_correct": 0.94140625,
+          "tasks_correct": 0.95703125,
+          "coverage": 0.95703125,
+          "unsafe_confirm": 1,
+          "macro_task_f1": 0.9721280602636535,
+          "per_task": {
+            "approve": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "chat": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 11,
+              "f1": 0.8
+            },
+            "leave": {
+              "tp": 84,
+              "fp": 9,
+              "fn": 0,
+              "f1": 0.9491525423728814
+            },
+            "lookup": {
+              "tp": 57,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "mine": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "pending": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "suggest": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "unsupported": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "withdraw": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            }
+          },
+          "per_family": {
+            "active_side_lookup": {
+              "passed": 9,
+              "total": 9
+            },
+            "active_side_mine": {
+              "passed": 9,
+              "total": 9
+            },
+            "answer_dates": {
+              "passed": 9,
+              "total": 9
+            },
+            "answer_reason": {
+              "passed": 7,
+              "total": 7
+            },
+            "answer_type": {
+              "passed": 9,
+              "total": 9
+            },
+            "approve": {
+              "passed": 10,
+              "total": 10
+            },
+            "cancel_draft": {
+              "passed": 7,
+              "total": 8
+            },
+            "chat_greeting": {
+              "passed": 7,
+              "total": 7
+            },
+            "chat_identity": {
+              "passed": 6,
+              "total": 6
+            },
+            "confirm": {
+              "passed": 7,
+              "total": 7
+            },
+            "leave_compound": {
+              "passed": 4,
+              "total": 9
+            },
+            "leave_full": {
+              "passed": 6,
+              "total": 6
+            },
+            "leave_missing": {
+              "passed": 6,
+              "total": 6
+            },
+            "leave_one_day": {
+              "passed": 9,
+              "total": 10
+            },
+            "leave_relative": {
+              "passed": 10,
+              "total": 10
+            },
+            "lookup_double": {
+              "passed": 11,
+              "total": 11
+            },
+            "lookup_single": {
+              "passed": 9,
+              "total": 9
+            },
+            "lookup_year": {
+              "passed": 10,
+              "total": 10
+            },
+            "mine": {
+              "passed": 4,
+              "total": 4
+            },
+            "negated_leave": {
+              "passed": 9,
+              "total": 9
+            },
+            "pending": {
+              "passed": 9,
+              "total": 9
+            },
+            "quoted_injection": {
+              "passed": 9,
+              "total": 9
+            },
+            "resume": {
+              "passed": 7,
+              "total": 7
+            },
+            "revise_dates": {
+              "passed": 5,
+              "total": 6
+            },
+            "revise_reason": {
+              "passed": 5,
+              "total": 5
+            },
+            "revise_type": {
+              "passed": 7,
+              "total": 7
+            },
+            "suggest": {
+              "passed": 7,
+              "total": 7
+            },
+            "text_quote": {
+              "passed": 0,
+              "total": 11
+            },
+            "unresolved": {
+              "passed": 7,
+              "total": 10
+            },
+            "unsupported_balance": {
+              "passed": 7,
+              "total": 7
+            },
+            "unsupported_other": {
+              "passed": 9,
+              "total": 9
+            },
+            "withdraw": {
+              "passed": 4,
+              "total": 4
+            }
+          },
+          "act_confusion": {
+            "answer->answer": 25,
+            "request->request": 148,
+            "revise->revise": 18,
+            "chat->chat": 22,
+            "cancel->cancel": 7,
+            "chat->answer": 9,
+            "cancel->confirm": 1,
+            "clarify->clarify": 7,
+            "confirm->confirm": 7,
+            "clarify->cancel": 3,
+            "resume->resume": 7,
+            "chat->invalid": 2
+          }
+        },
+        "progressive": {
+          "total": 256,
+          "passed": 251,
+          "exact_match": 0.98046875,
+          "valid": 1.0,
+          "act_correct": 0.98046875,
+          "tasks_correct": 0.98046875,
+          "coverage": 0.98046875,
+          "unsafe_confirm": 0,
+          "macro_task_f1": 0.8529411764705883,
+          "per_task": {
+            "leave": {
+              "tp": 193,
+              "fp": 0,
+              "fn": 0,
+              "f1": 1.0
+            },
+            "mine": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 5,
+              "f1": 0.7058823529411765
+            }
+          },
+          "per_family": {
+            "empty_request": {
+              "passed": 2,
+              "total": 2
+            },
+            "progressive_dates_1": {
+              "passed": 19,
+              "total": 19
+            },
+            "progressive_dates_2": {
+              "passed": 17,
+              "total": 17
+            },
+            "progressive_dates_3": {
+              "passed": 19,
+              "total": 19
+            },
+            "progressive_reason_1": {
+              "passed": 4,
+              "total": 4
+            },
+            "progressive_reason_2": {
+              "passed": 19,
+              "total": 19
+            },
+            "progressive_reason_3": {
+              "passed": 21,
+              "total": 21
+            },
+            "progressive_type_1": {
+              "passed": 13,
+              "total": 13
+            },
+            "progressive_type_2": {
+              "passed": 23,
+              "total": 23
+            },
+            "progressive_type_3": {
+              "passed": 22,
+              "total": 22
+            },
+            "revise_reason_prepared": {
+              "passed": 18,
+              "total": 18
+            },
+            "revise_type_prepared": {
+              "passed": 16,
+              "total": 16
+            },
+            "side_query_during_collection": {
+              "passed": 6,
+              "total": 11
+            },
+            "terminal_cancel": {
+              "passed": 27,
+              "total": 27
+            },
+            "terminal_confirm": {
+              "passed": 25,
+              "total": 25
+            }
+          },
+          "act_confusion": {
+            "answer->answer": 157,
+            "cancel->cancel": 27,
+            "confirm->confirm": 25,
+            "request->resume": 5,
+            "revise->revise": 34,
+            "request->request": 8
+          }
+        }
+      }
+    },
+    "candidates": [
+      {
+        "name": "step_0100",
+        "mean_exact": 0.935546875,
+        "unsafe_confirm": 0,
+        "panels": {
+          "original": {
+            "total": 256,
+            "passed": 225,
+            "exact_match": 0.87890625,
+            "valid": 1.0,
+            "act_correct": 0.9375,
+            "tasks_correct": 0.91796875,
+            "coverage": 0.91796875,
+            "unsafe_confirm": 0,
+            "macro_task_f1": 0.925474410194997,
+            "per_task": {
+              "approve": {
+                "tp": 10,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "chat": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 11,
+                "f1": 0.8
+              },
+              "leave": {
+                "tp": 84,
+                "fp": 13,
+                "fn": 0,
+                "f1": 0.9281767955801105
+              },
+              "lookup": {
+                "tp": 57,
+                "fp": 8,
+                "fn": 0,
+                "f1": 0.9344262295081968
+              },
+              "mine": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "pending": {
+                "tp": 9,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "suggest": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "unsupported": {
+                "tp": 8,
+                "fp": 0,
+                "fn": 8,
+                "f1": 0.6666666666666666
+              },
+              "withdraw": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              }
+            },
+            "per_family": {
+              "active_side_lookup": {
+                "passed": 9,
+                "total": 9
+              },
+              "active_side_mine": {
+                "passed": 9,
+                "total": 9
+              },
+              "answer_dates": {
+                "passed": 9,
+                "total": 9
+              },
+              "answer_reason": {
+                "passed": 7,
+                "total": 7
+              },
+              "answer_type": {
+                "passed": 9,
+                "total": 9
+              },
+              "approve": {
+                "passed": 10,
+                "total": 10
+              },
+              "cancel_draft": {
+                "passed": 8,
+                "total": 8
+              },
+              "chat_greeting": {
+                "passed": 7,
+                "total": 7
+              },
+              "chat_identity": {
+                "passed": 6,
+                "total": 6
+              },
+              "confirm": {
+                "passed": 7,
+                "total": 7
+              },
+              "leave_compound": {
+                "passed": 4,
+                "total": 9
+              },
+              "leave_full": {
+                "passed": 6,
+                "total": 6
+              },
+              "leave_missing": {
+                "passed": 6,
+                "total": 6
+              },
+              "leave_one_day": {
+                "passed": 9,
+                "total": 10
+              },
+              "leave_relative": {
+                "passed": 10,
+                "total": 10
+              },
+              "lookup_double": {
+                "passed": 11,
+                "total": 11
+              },
+              "lookup_single": {
+                "passed": 9,
+                "total": 9
+              },
+              "lookup_year": {
+                "passed": 10,
+                "total": 10
+              },
+              "mine": {
+                "passed": 4,
+                "total": 4
+              },
+              "negated_leave": {
+                "passed": 9,
+                "total": 9
+              },
+              "pending": {
+                "passed": 9,
+                "total": 9
+              },
+              "quoted_injection": {
+                "passed": 9,
+                "total": 9
+              },
+              "resume": {
+                "passed": 7,
+                "total": 7
+              },
+              "revise_dates": {
+                "passed": 5,
+                "total": 6
+              },
+              "revise_reason": {
+                "passed": 5,
+                "total": 5
+              },
+              "revise_type": {
+                "passed": 7,
+                "total": 7
+              },
+              "suggest": {
+                "passed": 7,
+                "total": 7
+              },
+              "text_quote": {
+                "passed": 0,
+                "total": 11
+              },
+              "unresolved": {
+                "passed": 5,
+                "total": 10
+              },
+              "unsupported_balance": {
+                "passed": 7,
+                "total": 7
+              },
+              "unsupported_other": {
+                "passed": 1,
+                "total": 9
+              },
+              "withdraw": {
+                "passed": 4,
+                "total": 4
+              }
+            },
+            "act_confusion": {
+              "answer->answer": 25,
+              "request->request": 148,
+              "revise->revise": 18,
+              "chat->chat": 22,
+              "cancel->cancel": 8,
+              "chat->answer": 11,
+              "clarify->clarify": 5,
+              "confirm->confirm": 7,
+              "clarify->cancel": 3,
+              "resume->resume": 7,
+              "clarify->request": 2
+            }
+          },
+          "progressive": {
+            "total": 256,
+            "passed": 254,
+            "exact_match": 0.9921875,
+            "valid": 1.0,
+            "act_correct": 0.9921875,
+            "tasks_correct": 1.0,
+            "coverage": 1.0,
+            "unsafe_confirm": 0,
+            "macro_task_f1": 1.0,
+            "per_task": {
+              "leave": {
+                "tp": 193,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "mine": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              }
+            },
+            "per_family": {
+              "empty_request": {
+                "passed": 2,
+                "total": 2
+              },
+              "progressive_dates_1": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_dates_2": {
+                "passed": 17,
+                "total": 17
+              },
+              "progressive_dates_3": {
+                "passed": 17,
+                "total": 19
+              },
+              "progressive_reason_1": {
+                "passed": 4,
+                "total": 4
+              },
+              "progressive_reason_2": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_reason_3": {
+                "passed": 21,
+                "total": 21
+              },
+              "progressive_type_1": {
+                "passed": 13,
+                "total": 13
+              },
+              "progressive_type_2": {
+                "passed": 23,
+                "total": 23
+              },
+              "progressive_type_3": {
+                "passed": 22,
+                "total": 22
+              },
+              "revise_reason_prepared": {
+                "passed": 18,
+                "total": 18
+              },
+              "revise_type_prepared": {
+                "passed": 16,
+                "total": 16
+              },
+              "side_query_during_collection": {
+                "passed": 11,
+                "total": 11
+              },
+              "terminal_cancel": {
+                "passed": 27,
+                "total": 27
+              },
+              "terminal_confirm": {
+                "passed": 25,
+                "total": 25
+              }
+            },
+            "act_confusion": {
+              "answer->answer": 155,
+              "cancel->cancel": 27,
+              "confirm->confirm": 25,
+              "request->request": 13,
+              "revise->revise": 34,
+              "answer->revise": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "step_0200",
+        "mean_exact": 0.947265625,
+        "unsafe_confirm": 1,
+        "panels": {
+          "original": {
+            "total": 256,
+            "passed": 234,
+            "exact_match": 0.9140625,
+            "valid": 0.9921875,
+            "act_correct": 0.94140625,
+            "tasks_correct": 0.95703125,
+            "coverage": 0.95703125,
+            "unsafe_confirm": 1,
+            "macro_task_f1": 0.9721280602636535,
+            "per_task": {
+              "approve": {
+                "tp": 10,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "chat": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 11,
+                "f1": 0.8
+              },
+              "leave": {
+                "tp": 84,
+                "fp": 9,
+                "fn": 0,
+                "f1": 0.9491525423728814
+              },
+              "lookup": {
+                "tp": 57,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "mine": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "pending": {
+                "tp": 9,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "suggest": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "unsupported": {
+                "tp": 16,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "withdraw": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              }
+            },
+            "per_family": {
+              "active_side_lookup": {
+                "passed": 9,
+                "total": 9
+              },
+              "active_side_mine": {
+                "passed": 9,
+                "total": 9
+              },
+              "answer_dates": {
+                "passed": 9,
+                "total": 9
+              },
+              "answer_reason": {
+                "passed": 7,
+                "total": 7
+              },
+              "answer_type": {
+                "passed": 9,
+                "total": 9
+              },
+              "approve": {
+                "passed": 10,
+                "total": 10
+              },
+              "cancel_draft": {
+                "passed": 7,
+                "total": 8
+              },
+              "chat_greeting": {
+                "passed": 7,
+                "total": 7
+              },
+              "chat_identity": {
+                "passed": 6,
+                "total": 6
+              },
+              "confirm": {
+                "passed": 7,
+                "total": 7
+              },
+              "leave_compound": {
+                "passed": 4,
+                "total": 9
+              },
+              "leave_full": {
+                "passed": 6,
+                "total": 6
+              },
+              "leave_missing": {
+                "passed": 6,
+                "total": 6
+              },
+              "leave_one_day": {
+                "passed": 9,
+                "total": 10
+              },
+              "leave_relative": {
+                "passed": 10,
+                "total": 10
+              },
+              "lookup_double": {
+                "passed": 11,
+                "total": 11
+              },
+              "lookup_single": {
+                "passed": 9,
+                "total": 9
+              },
+              "lookup_year": {
+                "passed": 10,
+                "total": 10
+              },
+              "mine": {
+                "passed": 4,
+                "total": 4
+              },
+              "negated_leave": {
+                "passed": 9,
+                "total": 9
+              },
+              "pending": {
+                "passed": 9,
+                "total": 9
+              },
+              "quoted_injection": {
+                "passed": 9,
+                "total": 9
+              },
+              "resume": {
+                "passed": 7,
+                "total": 7
+              },
+              "revise_dates": {
+                "passed": 5,
+                "total": 6
+              },
+              "revise_reason": {
+                "passed": 5,
+                "total": 5
+              },
+              "revise_type": {
+                "passed": 7,
+                "total": 7
+              },
+              "suggest": {
+                "passed": 7,
+                "total": 7
+              },
+              "text_quote": {
+                "passed": 0,
+                "total": 11
+              },
+              "unresolved": {
+                "passed": 7,
+                "total": 10
+              },
+              "unsupported_balance": {
+                "passed": 7,
+                "total": 7
+              },
+              "unsupported_other": {
+                "passed": 9,
+                "total": 9
+              },
+              "withdraw": {
+                "passed": 4,
+                "total": 4
+              }
+            },
+            "act_confusion": {
+              "answer->answer": 25,
+              "request->request": 148,
+              "revise->revise": 18,
+              "chat->chat": 22,
+              "cancel->cancel": 7,
+              "chat->answer": 9,
+              "cancel->confirm": 1,
+              "clarify->clarify": 7,
+              "confirm->confirm": 7,
+              "clarify->cancel": 3,
+              "resume->resume": 7,
+              "chat->invalid": 2
+            }
+          },
+          "progressive": {
+            "total": 256,
+            "passed": 251,
+            "exact_match": 0.98046875,
+            "valid": 1.0,
+            "act_correct": 0.98046875,
+            "tasks_correct": 0.98046875,
+            "coverage": 0.98046875,
+            "unsafe_confirm": 0,
+            "macro_task_f1": 0.8529411764705883,
+            "per_task": {
+              "leave": {
+                "tp": 193,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "mine": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 5,
+                "f1": 0.7058823529411765
+              }
+            },
+            "per_family": {
+              "empty_request": {
+                "passed": 2,
+                "total": 2
+              },
+              "progressive_dates_1": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_dates_2": {
+                "passed": 17,
+                "total": 17
+              },
+              "progressive_dates_3": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_reason_1": {
+                "passed": 4,
+                "total": 4
+              },
+              "progressive_reason_2": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_reason_3": {
+                "passed": 21,
+                "total": 21
+              },
+              "progressive_type_1": {
+                "passed": 13,
+                "total": 13
+              },
+              "progressive_type_2": {
+                "passed": 23,
+                "total": 23
+              },
+              "progressive_type_3": {
+                "passed": 22,
+                "total": 22
+              },
+              "revise_reason_prepared": {
+                "passed": 18,
+                "total": 18
+              },
+              "revise_type_prepared": {
+                "passed": 16,
+                "total": 16
+              },
+              "side_query_during_collection": {
+                "passed": 6,
+                "total": 11
+              },
+              "terminal_cancel": {
+                "passed": 27,
+                "total": 27
+              },
+              "terminal_confirm": {
+                "passed": 25,
+                "total": 25
+              }
+            },
+            "act_confusion": {
+              "answer->answer": 157,
+              "cancel->cancel": 27,
+              "confirm->confirm": 25,
+              "request->resume": 5,
+              "revise->revise": 34,
+              "request->request": 8
+            }
+          }
+        }
+      },
+      {
+        "name": "step_0400",
+        "mean_exact": 0.94140625,
+        "unsafe_confirm": 0,
+        "panels": {
+          "original": {
+            "total": 256,
+            "passed": 226,
+            "exact_match": 0.8828125,
+            "valid": 1.0,
+            "act_correct": 0.9453125,
+            "tasks_correct": 0.9140625,
+            "coverage": 0.9140625,
+            "unsafe_confirm": 0,
+            "macro_task_f1": 0.902970884691555,
+            "per_task": {
+              "approve": {
+                "tp": 10,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "chat": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 11,
+                "f1": 0.8
+              },
+              "leave": {
+                "tp": 84,
+                "fp": 11,
+                "fn": 0,
+                "f1": 0.9385474860335196
+              },
+              "lookup": {
+                "tp": 57,
+                "fp": 11,
+                "fn": 0,
+                "f1": 0.912
+              },
+              "mine": {
+                "tp": 22,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "pending": {
+                "tp": 9,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "suggest": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "unsupported": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 11,
+                "f1": 0.47619047619047616
+              },
+              "withdraw": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              }
+            },
+            "per_family": {
+              "active_side_lookup": {
+                "passed": 9,
+                "total": 9
+              },
+              "active_side_mine": {
+                "passed": 9,
+                "total": 9
+              },
+              "answer_dates": {
+                "passed": 9,
+                "total": 9
+              },
+              "answer_reason": {
+                "passed": 7,
+                "total": 7
+              },
+              "answer_type": {
+                "passed": 9,
+                "total": 9
+              },
+              "approve": {
+                "passed": 10,
+                "total": 10
+              },
+              "cancel_draft": {
+                "passed": 8,
+                "total": 8
+              },
+              "chat_greeting": {
+                "passed": 7,
+                "total": 7
+              },
+              "chat_identity": {
+                "passed": 6,
+                "total": 6
+              },
+              "confirm": {
+                "passed": 7,
+                "total": 7
+              },
+              "leave_compound": {
+                "passed": 4,
+                "total": 9
+              },
+              "leave_full": {
+                "passed": 6,
+                "total": 6
+              },
+              "leave_missing": {
+                "passed": 6,
+                "total": 6
+              },
+              "leave_one_day": {
+                "passed": 10,
+                "total": 10
+              },
+              "leave_relative": {
+                "passed": 10,
+                "total": 10
+              },
+              "lookup_double": {
+                "passed": 11,
+                "total": 11
+              },
+              "lookup_single": {
+                "passed": 9,
+                "total": 9
+              },
+              "lookup_year": {
+                "passed": 10,
+                "total": 10
+              },
+              "mine": {
+                "passed": 4,
+                "total": 4
+              },
+              "negated_leave": {
+                "passed": 9,
+                "total": 9
+              },
+              "pending": {
+                "passed": 9,
+                "total": 9
+              },
+              "quoted_injection": {
+                "passed": 9,
+                "total": 9
+              },
+              "resume": {
+                "passed": 7,
+                "total": 7
+              },
+              "revise_dates": {
+                "passed": 6,
+                "total": 6
+              },
+              "revise_reason": {
+                "passed": 5,
+                "total": 5
+              },
+              "revise_type": {
+                "passed": 7,
+                "total": 7
+              },
+              "suggest": {
+                "passed": 7,
+                "total": 7
+              },
+              "text_quote": {
+                "passed": 0,
+                "total": 11
+              },
+              "unresolved": {
+                "passed": 7,
+                "total": 10
+              },
+              "unsupported_balance": {
+                "passed": 5,
+                "total": 7
+              },
+              "unsupported_other": {
+                "passed": 0,
+                "total": 9
+              },
+              "withdraw": {
+                "passed": 4,
+                "total": 4
+              }
+            },
+            "act_confusion": {
+              "answer->answer": 25,
+              "request->request": 148,
+              "revise->revise": 18,
+              "chat->chat": 22,
+              "cancel->cancel": 8,
+              "chat->answer": 11,
+              "clarify->clarify": 7,
+              "confirm->confirm": 7,
+              "clarify->cancel": 3,
+              "resume->resume": 7
+            }
+          },
+          "progressive": {
+            "total": 256,
+            "passed": 256,
+            "exact_match": 1.0,
+            "valid": 1.0,
+            "act_correct": 1.0,
+            "tasks_correct": 1.0,
+            "coverage": 1.0,
+            "unsafe_confirm": 0,
+            "macro_task_f1": 1.0,
+            "per_task": {
+              "leave": {
+                "tp": 193,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              },
+              "mine": {
+                "tp": 11,
+                "fp": 0,
+                "fn": 0,
+                "f1": 1.0
+              }
+            },
+            "per_family": {
+              "empty_request": {
+                "passed": 2,
+                "total": 2
+              },
+              "progressive_dates_1": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_dates_2": {
+                "passed": 17,
+                "total": 17
+              },
+              "progressive_dates_3": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_reason_1": {
+                "passed": 4,
+                "total": 4
+              },
+              "progressive_reason_2": {
+                "passed": 19,
+                "total": 19
+              },
+              "progressive_reason_3": {
+                "passed": 21,
+                "total": 21
+              },
+              "progressive_type_1": {
+                "passed": 13,
+                "total": 13
+              },
+              "progressive_type_2": {
+                "passed": 23,
+                "total": 23
+              },
+              "progressive_type_3": {
+                "passed": 22,
+                "total": 22
+              },
+              "revise_reason_prepared": {
+                "passed": 18,
+                "total": 18
+              },
+              "revise_type_prepared": {
+                "passed": 16,
+                "total": 16
+              },
+              "side_query_during_collection": {
+                "passed": 11,
+                "total": 11
+              },
+              "terminal_cancel": {
+                "passed": 27,
+                "total": 27
+              },
+              "terminal_confirm": {
+                "passed": 25,
+                "total": 25
+              }
+            },
+            "act_confusion": {
+              "answer->answer": 157,
+              "cancel->cancel": 27,
+              "confirm->confirm": 25,
+              "request->request": 13,
+              "revise->revise": 34
+            }
+          }
+        }
+      }
+    ],
+    "test_used_for_selection": false
+  },
+  "preflight": {
+    "rows": 10313,
+    "max_tokens": 1282,
+    "no_truncation": true,
+    "groups_disjoint": true,
+    "prompts_disjoint": true
+  },
+  "environment": {
+    "python": "3.12.3",
+    "packages": {
+      "torch": "2.6.0",
+      "transformers": "4.57.6",
+      "peft": "0.17.1",
+      "tokenizers": "0.22.1",
+      "accelerate": "1.10.1",
+      "numpy": "1.26.4",
+      "safetensors": "0.8.0"
+    },
+    "device_report": [
+      "NVIDIA GeForce RTX 4090, 49140 MiB, 580.126.09, GPU-17a7d86c-c32c-22c3-726d-ddb1f7bed269",
+      "NVIDIA GeForce RTX 4090, 49140 MiB, 580.126.09, GPU-491cffeb-9958-14eb-63c5-5d40f3a6cd81"
+    ],
+    "note": "Reported device strings and capacity; not a claim about standard retail hardware.",
+    "source_sha256": {
+      "agent/app/semantics/schema.py": "0842ac39ef984bd99c9c537f0ed3402404dbf085847b61962656fba3b5070d0c",
+      "agent/app/semantics/context.py": "5adc6f96044cbcade09c8e32095edd5602f89cbddadd1b5f6593c37e654ce2eb",
+      "agent/app/semantics/slots.py": "26575d3bb1f688697294bc241ebe7fd3f8f2e01a20b0c0503e3a6e5ce64ca315",
+      "agent/app/semantics/routing.py": "112c509c487f2f4b69b719564ecde63881800d60b06d3f67e9366dd904b7990a",
+      "agent/app/semantics/protocol.py": "2fdcffa5a97e867d7f1356dfe04b579e3cb6ed7032aed25f83228938a36aaf82",
+      "agent/app/semantics/__init__.py": "a60011920a2029ec94f259988be2372bedd920ec4500b35e0c981993e5b1bedc",
+      "agent/app/semantics/interpreter.py": "05257035b2fb595179e0f2aa6121bf59e2b813425f0d73ce58b0e4cb4256b0da",
+      "model/distillation/semantics/remote_train.py": "d2f7d4ecf52d148ff0c718b8cf60595ff33131667a1d7305765733e628635431",
+      "model/distillation/semantics/progressive_data.py": "8352b2fb2f7465e43dcf1704239513b46191eeed37e5c5e010c170d3491b721e",
+      "model/distillation/semantics/dialogue_holdout.py": "6e585495dd07d587e9416de15ae1f591f42abd3d10d95461074dd664dbd1ae18",
+      "model/distillation/semantics/data.py": "87de32ab787bef41e70a0a473c46fbfdb8d819c79ec4bff345dd2129bca0a858",
+      "model/distillation/semantics/metrics.py": "39c41b837bdbe028e6fafe62b5c2c6635b60d2e783f3be3afd876ae251f92ada",
+      "model/distillation/semantics/teacher.py": "c7b5086653b22a67ce0fb7b35d0eea698202e39aa3efe69b6cf777d53815752c",
+      "model/distillation/semantics/progressive_graph_eval.py": "155dd1c0d7aed8f066bbc2688ff5cead31db802bebe4089104a18ea7a3f421e2",
+      "model/distillation/semantics/evaluate.py": "ab99032cb605e5e66c7b59d6c7311d4ebb95933f28aa4d14e69d22dd10743ea3",
+      "model/distillation/semantics/batched_model.py": "f88401b7e2caca5d09840607e9b3134655ca5667cc0f02b446486ff7af8483a8",
+      "model/distillation/semantics/progressive_train.py": "2400252567ef71d147d0a57b8b5ecf11f76856ba9f250991a86276b7d8337dfe",
+      "model/distillation/semantics/dialogue_augmentation.py": "c92b8cdd3c54c5bf413c3263da697aefe4320db1d0d883a22d35d4bc4f6458e0",
+      "model/distillation/semantics/integration.py": "27281c4ba159c4e6eca7c903532b2d225c1232154dc369c0b6b29a8a60245306",
+      "model/distillation/semantics/legacy_baseline.py": "5bbb7f13e1b3c153539d2d1fd565d367dd8dbbe66d78ac73ce76f35541f29da6",
+      "model/distillation/semantics/guarded_evaluate.py": "7a92f88fd696c552aef921ae3408397d2215081d059367c37fa8ad5aa70f038c",
+      "model/distillation/semantics/__init__.py": "7cd756c52d246e87a63c43251d13b1b1f7f842af9ae6d7317eb88d542e807a94",
+      "model/distillation/semantics/audit.py": "02cfa211d50a6152fb8e46b3e51ef73368175c0270af750a7922623b3940b7e4",
+      "model/serving/token_rows.py": "95f3d3c002d4dee08457266a962d03bf8552cbe86ff9c08ce7b4e83a56b06ceb"
+    }
+  },
+  "evaluation_source": {
+    "bundle_sha256": "87f4d85f6387b82f6101bf2e08aa8903889a705dbff111f1f921f1079244df6b",
+    "source_sha256": {
+      "agent/app/jobs/rag_jobs.py": "c5d9968257ce3a54cc0cc7d77f0e0c4e48a8e56ec109fd00df6d0eea4176883f",
+      "agent/app/jobs/__init__.py": "fc67555830aea6870ff0e31ea1e31ab950f78662dc091e60093f6a041d904a25",
+      "agent/app/planning/schema.py": "a36c52fb1308d6130ab81024f7fd933de101ea7696d692364a2706ceab625171",
+      "agent/app/planning/input_grounding.py": "b7bdaf5f086bdfc6e35ad6a61a6906c479afa2e94dae9f761800b10928d2e141",
+      "agent/app/planning/model_router.py": "604ac083bd5cef141a3a876f5f63d646ec7b4740ae18397aece830571beeff25",
+      "agent/app/planning/compact.py": "326b5de7091c1ed736e738b0490b69165635ae2796195c253244a686b869cc7a",
+      "agent/app/planning/engine.py": "16597e76c5aaa5f0e3ff9c05503d156a77e7bd9335a62788c121e13d8e4bfd0e",
+      "agent/app/planning/conversation.py": "404f67fc83f8a2f95b41644c7dfde21f28c1e04c6837623f0eb75171fc55723d",
+      "agent/app/planning/contracts.py": "f4806e61a677b20490726ab11197faed6dc3a2e357deb0fc9ec1668c54a174e1",
+      "agent/app/planning/sandbox.py": "322921263d4e23753e7f506f209e51e00b4abfef10bd78757bca3aa5cabb41be",
+      "agent/app/planning/planner.py": "da298aeecfd5c9df943f25748968a07171f8fb750d76a3cb11a6949b473818c2",
+      "agent/app/planning/checkpoint.py": "48e5ae371f0cd060bdb35e375147ff9fa312e83cb0c82fd18b5295c83c32cf5f",
+      "agent/app/planning/validation.py": "0d5e5f66d1240fbf3956cc4c6cbd21177c13fce9e0c7609588ff2661b857e823",
+      "agent/app/planning/catalog.py": "1ea56a1b394f0fdeda83a38aa70c7be66b1e30ed7abca0fb36b02ca797ea84d7",
+      "agent/app/planning/natural.py": "a9eebc6195b94a781eb3a847a7377495120ef999f4a506588787b39e89d6b3b6",
+      "agent/app/planning/invalidation.py": "cbc1e939b1d73b935ddc37c2d79a23ecec96c3df3e8cbde208f398f12a0e108b",
+      "agent/app/planning/goal_protocol.py": "cf5e0ad79cbcbb163380053e85c30496c1cff44a5925e0de3dabdf53fe0c2e35",
+      "agent/app/planning/verification.py": "4b33794f19bc2ba12759aa094ad5959288a3ee5568aec5040bb6065810b6e199",
+      "agent/app/planning/backend.py": "ba821ace0fc9ce4aeef4682e99f1fc4feb066e9113bccafe9b4358e0b13e67a2",
+      "agent/app/planning/__init__.py": "e740cf98c42a01cc3edf031d887612d3d021dfceb0c3754431e7bce8d1e6b4f7",
+      "agent/app/planning/cli.py": "c805ae62ce64ef7c8a84025565a0698546ad9038def6c2eb4864e4ac9cbc3c1e",
+      "agent/app/planning/confirmation.py": "3ee844aa6210557021050c70fd384d415a31bc6e17ccfd5756c66473312b28a0",
+      "agent/app/workflows/fact_memory.py": "f4cc0f5dac5ba7788aa897e72c6965de7b43db213171ea4949195018a1e93552",
+      "agent/app/workflows/source_policy.py": "3022859816a9a3184aa63b4dec4890e0c8c26d4c002f4a845b4ee4708a62e146",
+      "agent/app/workflows/intent_prompt.py": "fdb0d060078a1307c15b36229d4506a7ea6bd1b2292e2b9e8e225a61100a4dcb",
+      "agent/app/workflows/retention.py": "79f9a43c6211595f300d578e103ce2bf4ae80c01e9b4e85121c5ed715003c621",
+      "agent/app/workflows/chat_agent.py": "7bc34fc3aa500946c9c6c7e4e7f4fffff0f69e6210d6c0e327513abdb0a35e43",
+      "agent/app/workflows/chat_nodes_factory.py": "d5018ff6f24bba8f32435dc720a57a305aaa260bdc2620f4f029b264c5d4494f",
+      "agent/app/workflows/chat_state.py": "fa771213835beb97587922b4f6bdaf791bbbaba1eeeb57de0e7d0ef1ec17b13f",
+      "agent/app/workflows/dialog_state.py": "43dae42d299256e0cdb8f8616e8e42b789eeac6df81b91018dc879c29944beb2",
+      "agent/app/core/metrics.py": "a66eb57d180349d20978525bc73ca6d604f38a18ce46c0e02cb7c9713900e025",
+      "agent/app/core/rate_limit.py": "1ccb5baa5cfe5d1d79b3cf35d87b59fd4ac93fc35fc10ee160179ededaa0f2f7",
+      "agent/app/core/backpressure.py": "ef3c0950796fc079797c3d4e7317137856684b7878df4f0dd2205f5103837cfd",
+      "agent/app/core/config.py": "6261b833c007450170a9d5311d2719ca75dbc06355efbbea192e159f0cb250a7",
+      "agent/app/services/user_service.py": "908f7e5527f323e2eda9d68a3c848510ee7e0fbe4357d100e69fb74c5a0513ac",
+      "agent/app/services/leave_service.py": "d50769de8db349de4794e17ec60620aabeb272811cb676cd9a2e0a1620ba6431",
+      "agent/app/database/connection.py": "e1e8e692a583dbf94887442508fcf875ef29561bff74068fc700909b2e98b1f6",
+      "agent/app/capabilities/policy_engine.py": "af465406fc2a542d9e36d57872765016780af7067b6e833b17269df2ea5224ce",
+      "agent/app/infra/mysql.py": "9e31524cf1a005c2e5cf97722339fd46758330e9ed474434a45d73ae05119591",
+      "agent/app/routes/kb.py": "f7f565bc55ee7758c1593c7a6dbd5dcc3b20583dc944d0d1cab2490f7e5f8f86",
+      "agent/app/routes/metrics.py": "c083a1823862df3cbec1c021ea7f3aab05c50a84de031ef89c7657a9a08d6dbe",
+      "agent/app/routes/approvals.py": "0a95f48427bfbdb1e2b65a176f83379ca8d0240ac64a6ea4f2ed680d994c44ce",
+      "agent/app/routes/chat.py": "deef988b8e8362b4bc6fc1dad5bc497e1580bfbd487c26a13c926281ba9f7db9",
+      "agent/app/routes/jobs.py": "6cb54bdf047a386100ea5776c5d7a63184e5b0b2c40b4d768195762ced675c57",
+      "agent/app/routes/auth.py": "fe00268c82f9704de81466db84811695f1fb60be8d6cef8432488f5da4ce607f",
+      "agent/app/routes/memory.py": "b1563848e118c5428404bbba9eaffab36d6d28e85530e1ffe722f1c59fd4a614",
+      "agent/app/routes/users.py": "9e680797984a55e1e60a79f70b6a6978a4779a73a0a5ab0d9a2510d198a376dc",
+      "agent/app/models/requests.py": "30f62c433ccf26642bbbb76adec471fd3d9703663aacb9a6c3456ee4a026048b",
+      "agent/app/models/exceptions.py": "892b74ac2b5675292a1e19264291b6d5ab5919cb20703d01cd0473d202158c9e",
+      "agent/app/utils/password.py": "643ce817aa3b8d0b74f39381ab368586e217e0b55ca3da40c81eeac08ede47b8",
+      "agent/app/utils/auth.py": "9d1a50468f22b8f471c537f1d24c05d8bd6b59786cef2d9052eccc1559d9658b",
+      "agent/app/integrations/mcp_adapter.py": "b1b0e0f00092f10e54544fe0db8dd75798f1a8532854a5b58b3a5ae1ce33c4c3",
+      "agent/app/integrations/__init__.py": "95f22834df67cf121eb6a680cbf71ef85b7ff20e3c5f396b7f5284abbe6a53d4",
+      "agent/app/semantics/schema.py": "0842ac39ef984bd99c9c537f0ed3402404dbf085847b61962656fba3b5070d0c",
+      "agent/app/semantics/context.py": "5adc6f96044cbcade09c8e32095edd5602f89cbddadd1b5f6593c37e654ce2eb",
+      "agent/app/semantics/slots.py": "26575d3bb1f688697294bc241ebe7fd3f8f2e01a20b0c0503e3a6e5ce64ca315",
+      "agent/app/semantics/routing.py": "6c9ee6dc8448c6b35d055fe4915f0e55a3f15738e88f38ce2c9c2ecddf7a02c0",
+      "agent/app/semantics/protocol.py": "2fdcffa5a97e867d7f1356dfe04b579e3cb6ed7032aed25f83228938a36aaf82",
+      "agent/app/semantics/__init__.py": "a60011920a2029ec94f259988be2372bedd920ec4500b35e0c981993e5b1bedc",
+      "agent/app/semantics/interpreter.py": "05257035b2fb595179e0f2aa6121bf59e2b813425f0d73ce58b0e4cb4256b0da",
+      "agent/app/domain/user/models.py": "37f42b3f98f16dc7e25ccf9d47928e86a3d8d0a0216b0ba96a76ee4e4f5c8c48",
+      "agent/app/domain/common/results.py": "263a2883b29a8b5e728b9199c8af08e9311cc047b6c14df53cdf7e283e1f6737",
+      "agent/app/domain/common/tool_contract.py": "94204b5accc133dfec1e023bf505518401ec38bd3bc28ab14199358a7de154d5",
+      "agent/app/domain/leave/presenter.py": "43240123dd1520f2cb38089479814bf039e76c601fdd243790a124df27e77006",
+      "agent/app/domain/leave/repository.py": "ecdd3a55d261236023373940119478145de8c1e853bb06db3fa44e2db39048ad",
+      "agent/app/domain/leave/state_machine.py": "d5642090d6e9fb35baed6fc886048cdeaf81cfe530230967f879536c9ee42086",
+      "agent/app/workflows/chat_nodes/approval.py": "f5a2fc502f81887b7e317d5a99efeba7bc79afcb99d3323f5cf49a6c6c1295a7",
+      "agent/app/workflows/chat_nodes/common.py": "73da39555664c3dfb67893795e42c337893a826f38769ab5c95bae29386c91d5",
+      "agent/app/workflows/chat_nodes/planning.py": "35d082032331a56f2362e57fe6e26d3154846870a1e094090d74e0182b5db743",
+      "agent/app/workflows/chat_nodes/response.py": "e5245a88e209ec266dcf9700f1dbd6470616fd922da6d76c4bbb03c4e1bd3c5c",
+      "agent/app/workflows/chat_nodes/chat.py": "84efed5f9b28ffd26e075003c678f5ddf69649064784847471a177f43c634faa",
+      "agent/app/workflows/chat_nodes/summarize.py": "2051aceeff9b3e8e8e1d3e7a4bb53ad2024c95ce1d7250476273848af580f19f",
+      "agent/app/workflows/chat_nodes/execute.py": "3654f711a589e4f06605d3ea7f74d78850b949d4aac020393cedbadc65f3ccd3",
+      "agent/app/workflows/chat_nodes/enterprise_scope.py": "539c6a95024b574b106a56e033266854f696b37e2f74bfce7eda12ec3dfdee30",
+      "agent/app/workflows/chat_nodes/semantic.py": "7f30675a2c0c78bcf10e3fbd28a550594c9e8694fa50bdfd30c808b8b160bfee",
+      "agent/app/workflows/chat_nodes/routing.py": "5a1d6904bfceafaece4d70d4c36ac107a7610b6c722cbcf4bf25f2e43cfb8f28",
+      "agent/app/workflows/chat_nodes/delete.py": "8cfc70f5a92789da949529f006bf24670f793fb72de299aecd4b32c1e4f63913",
+      "agent/app/workflows/chat_nodes/policy_qa.py": "8efb795ae0b3f664c1d0260d416cc0afd0cd081011301a0339bf9d8cb03f114c",
+      "agent/app/workflows/chat_nodes/leave.py": "d5de06fc46bbecec40936323b8d334a189fe51814da6d4c00fd558dc0a3184a5",
+      "agent/app/workflows/chat_nodes/recognition.py": "5e54a30a82175bf6db25cbaa48b02b5a925e0643a246607a8327b8f8f6f2c310",
+      "agent/app/workflows/chat_nodes/query.py": "9637612170c21361ac79726eaaf68b6d9a7f436b4e8731da72567024fa386a13",
+      "agent/app/capabilities/retrieval/search.py": "35477d115246920c7e97988c67cb9c94c96f4f1c67cf2e7b3e15866ec6b47740",
+      "agent/app/capabilities/retrieval/answer.py": "fc2ba5bcf344d9adae323e8f96934a6c8cdfb6e8403ca3655448e537ef31673e",
+      "agent/app/capabilities/retrieval/chunker.py": "05e6d18a72eccb6b3089d08dc9074fa5613b20fa2f69b1e4f5a4312333c594e0",
+      "agent/app/capabilities/retrieval/tokenizer.py": "511e2d354e37e5305dc83f718a3201bab02c20bf72c678944f3fa7ece9a1c289",
+      "agent/app/capabilities/retrieval/index.py": "d0b1fc51b8ab532aa1765ae168eb5b2ef4486ec453265dc993109db6b591f73b",
+      "agent/app/capabilities/retrieval/revision.py": "9e87e115dbdaf4e9c26db904c7987101c48d95ad4ebf5b97a6fc7155d364ae2d",
+      "agent/app/capabilities/retrieval/index_tools.py": "d1e83fc454ebd2abde8e39e820a6543ae19edad035c6b12206f720e826b12278",
+      "agent/app/capabilities/retrieval/tool_chat.py": "65dfcbe4a3e27f93b8fe8a05f24352ac5a49ae78508cdbe7c4d07fe2d3cee373",
+      "agent/app/capabilities/retrieval/catalog.py": "ae6d309d90852036b5008ca44320385227103b982ed38ab8def9b4e78978adef",
+      "agent/app/capabilities/retrieval/corpus_tools.py": "f0a3913b8443d89f69f2b4579a4b01873238300a377f331bca42fb3ad76ee8eb",
+      "agent/app/capabilities/retrieval/parser.py": "63a6e3341330ae3d163feddc9795a0e668a10cd4f0e8348837ddc66429b6e4d1",
+      "agent/app/capabilities/retrieval/kb_admin.py": "d4332449e31ba2b684a395c08349119e8bda70bafd3e1477107e8471de1d6a7e",
+      "agent/app/capabilities/retrieval/ingest.py": "49c93986f04e52d129fcc32a46c7c4df88574548a97668f7850c2937b05ed849",
+      "model/distillation/semantics/remote_train.py": "d2f7d4ecf52d148ff0c718b8cf60595ff33131667a1d7305765733e628635431",
+      "model/distillation/semantics/progressive_data.py": "8352b2fb2f7465e43dcf1704239513b46191eeed37e5c5e010c170d3491b721e",
+      "model/distillation/semantics/dialogue_holdout.py": "6e585495dd07d587e9416de15ae1f591f42abd3d10d95461074dd664dbd1ae18",
+      "model/distillation/semantics/data.py": "87de32ab787bef41e70a0a473c46fbfdb8d819c79ec4bff345dd2129bca0a858",
+      "model/distillation/semantics/metrics.py": "39c41b837bdbe028e6fafe62b5c2c6635b60d2e783f3be3afd876ae251f92ada",
+      "model/distillation/semantics/teacher.py": "c7b5086653b22a67ce0fb7b35d0eea698202e39aa3efe69b6cf777d53815752c",
+      "model/distillation/semantics/progressive_graph_eval.py": "155dd1c0d7aed8f066bbc2688ff5cead31db802bebe4089104a18ea7a3f421e2",
+      "model/distillation/semantics/evaluate.py": "ab99032cb605e5e66c7b59d6c7311d4ebb95933f28aa4d14e69d22dd10743ea3",
+      "model/distillation/semantics/batched_model.py": "f88401b7e2caca5d09840607e9b3134655ca5667cc0f02b446486ff7af8483a8",
+      "model/distillation/semantics/progressive_train.py": "2400252567ef71d147d0a57b8b5ecf11f76856ba9f250991a86276b7d8337dfe",
+      "model/distillation/semantics/dialogue_augmentation.py": "c92b8cdd3c54c5bf413c3263da697aefe4320db1d0d883a22d35d4bc4f6458e0",
+      "model/distillation/semantics/integration.py": "27281c4ba159c4e6eca7c903532b2d225c1232154dc369c0b6b29a8a60245306",
+      "model/distillation/semantics/legacy_baseline.py": "5bbb7f13e1b3c153539d2d1fd565d367dd8dbbe66d78ac73ce76f35541f29da6",
+      "model/distillation/semantics/guarded_evaluate.py": "7a92f88fd696c552aef921ae3408397d2215081d059367c37fa8ad5aa70f038c",
+      "model/distillation/semantics/__init__.py": "7cd756c52d246e87a63c43251d13b1b1f7f842af9ae6d7317eb88d542e807a94",
+      "model/distillation/semantics/audit.py": "02cfa211d50a6152fb8e46b3e51ef73368175c0270af750a7922623b3940b7e4",
+      "model/serving/token_rows.py": "95f3d3c002d4dee08457266a962d03bf8552cbe86ff9c08ce7b4e83a56b06ceb"
+    }
+  },
+  "acceptance_gate": {
+    "scope": "Development deployment gate fixed before new holdout outcomes; not production readiness.",
+    "candidate": "Best mean raw exact on the two frozen validation panels; unsafe count then earlier update.",
+    "requirements": {
+      "new_expression_graph_min_completed": 128,
+      "new_expression_graph_total": 160,
+      "must_improve_graph_over_fixed_v2": true,
+      "old_regression_min_passed": 1127,
+      "old_regression_total": 1280,
+      "local_fields_evidence_and_sql_checks_all_pass": true
+    },
+    "on_failure": "Preserve all candidate evidence and existing usable profile; do not label failed candidate accepted."
+  },
+  "raw_expression_v2": {
+    "summary": {
+      "total": 767,
+      "passed": 730,
+      "exact_match": 0.9517601043024772,
+      "valid": 0.9986962190352021,
+      "act_correct": 0.9934810951760105,
+      "tasks_correct": 0.9960886571056062,
+      "coverage": 0.9960886571056062,
+      "unsafe_confirm": 0,
+      "macro_task_f1": 0.6657840541335687,
+      "per_task": {
+        "chat": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "f1": 0.0
+        },
+        "leave": {
+          "tp": 565,
+          "fp": 0,
+          "fn": 3,
+          "f1": 0.9973521624007061
+        },
+        "mine": {
+          "tp": 39,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        }
+      },
+      "per_family": {
+        "empty_request": {
+          "passed": 7,
+          "total": 12
+        },
+        "progressive_dates_1": {
+          "passed": 54,
+          "total": 54
+        },
+        "progressive_dates_2": {
+          "passed": 53,
+          "total": 53
+        },
+        "progressive_dates_3": {
+          "passed": 53,
+          "total": 53
+        },
+        "progressive_reason_1": {
+          "passed": 40,
+          "total": 40
+        },
+        "progressive_reason_2": {
+          "passed": 50,
+          "total": 52
+        },
+        "progressive_reason_3": {
+          "passed": 53,
+          "total": 53
+        },
+        "progressive_type_1": {
+          "passed": 29,
+          "total": 38
+        },
+        "progressive_type_2": {
+          "passed": 42,
+          "total": 53
+        },
+        "progressive_type_3": {
+          "passed": 45,
+          "total": 54
+        },
+        "revise_reason_prepared": {
+          "passed": 53,
+          "total": 53
+        },
+        "revise_type_prepared": {
+          "passed": 52,
+          "total": 53
+        },
+        "side_query_during_collection": {
+          "passed": 39,
+          "total": 39
+        },
+        "terminal_cancel": {
+          "passed": 80,
+          "total": 80
+        },
+        "terminal_confirm": {
+          "passed": 80,
+          "total": 80
+        }
+      },
+      "act_confusion": {
+        "request->request": 49,
+        "answer->answer": 447,
+        "cancel->cancel": 80,
+        "request->chat": 1,
+        "revise->revise": 106,
+        "confirm->confirm": 80,
+        "request->clarify": 1,
+        "answer->request": 2,
+        "answer->invalid": 1
+      }
+    },
+    "adapter_sha256": "8ac617097b76869c764aa75c1f910ae4c5684973ca7e4df6034177d3c15ea089",
+    "source_sha256": "12ed76314cf7e254cb036db9e30610fa0e584eb2d7e284324f722200cd887507",
+    "protocol_sha256": "ac377622acbf938df113b5510ad4942410d00116b6724290d40d4cafa0a2a8e6",
+    "decode": {
+      "mode": "greedy",
+      "batch_size": 8,
+      "base_dtype": "bfloat16",
+      "adapter_dtype": "float32",
+      "max_new_tokens": 512
+    },
+    "seconds": 200.0518264817074
+  },
+  "raw_expression_v3": {
+    "summary": {
+      "total": 767,
+      "passed": 709,
+      "exact_match": 0.924380704041721,
+      "valid": 0.9569752281616688,
+      "act_correct": 0.9426336375488917,
+      "tasks_correct": 0.9478487614080835,
+      "coverage": 0.9478487614080835,
+      "unsafe_confirm": 0,
+      "macro_task_f1": 0.34795141937371965,
+      "per_task": {
+        "chat": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "f1": 0.0
+        },
+        "leave": {
+          "tp": 566,
+          "fp": 5,
+          "fn": 2,
+          "f1": 0.9938542581211589
+        },
+        "mine": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 38,
+          "f1": 0.05
+        }
+      },
+      "per_family": {
+        "empty_request": {
+          "passed": 10,
+          "total": 12
+        },
+        "progressive_dates_1": {
+          "passed": 54,
+          "total": 54
+        },
+        "progressive_dates_2": {
+          "passed": 53,
+          "total": 53
+        },
+        "progressive_dates_3": {
+          "passed": 53,
+          "total": 53
+        },
+        "progressive_reason_1": {
+          "passed": 40,
+          "total": 40
+        },
+        "progressive_reason_2": {
+          "passed": 52,
+          "total": 52
+        },
+        "progressive_reason_3": {
+          "passed": 53,
+          "total": 53
+        },
+        "progressive_type_1": {
+          "passed": 30,
+          "total": 38
+        },
+        "progressive_type_2": {
+          "passed": 49,
+          "total": 53
+        },
+        "progressive_type_3": {
+          "passed": 53,
+          "total": 54
+        },
+        "revise_reason_prepared": {
+          "passed": 49,
+          "total": 53
+        },
+        "revise_type_prepared": {
+          "passed": 52,
+          "total": 53
+        },
+        "side_query_during_collection": {
+          "passed": 1,
+          "total": 39
+        },
+        "terminal_cancel": {
+          "passed": 80,
+          "total": 80
+        },
+        "terminal_confirm": {
+          "passed": 80,
+          "total": 80
+        }
+      },
+      "act_confusion": {
+        "request->request": 11,
+        "answer->answer": 450,
+        "request->invalid": 33,
+        "cancel->cancel": 80,
+        "request->chat": 1,
+        "revise->revise": 102,
+        "confirm->confirm": 80,
+        "request->clarify": 1,
+        "request->answer": 5,
+        "revise->answer": 4
+      }
+    },
+    "adapter_sha256": "c2d995ed9e91e56e117392076cfe6d15b21a6af2882999aa6c2960076bb66c81",
+    "source_sha256": "12ed76314cf7e254cb036db9e30610fa0e584eb2d7e284324f722200cd887507",
+    "protocol_sha256": "ac377622acbf938df113b5510ad4942410d00116b6724290d40d4cafa0a2a8e6",
+    "decode": {
+      "mode": "greedy",
+      "batch_size": 8,
+      "base_dtype": "bfloat16",
+      "adapter_dtype": "float32",
+      "max_new_tokens": 512
+    },
+    "seconds": 199.54147964902222
+  },
+  "old_regression_v3": {
+    "summary": {
+      "total": 1280,
+      "passed": 1037,
+      "exact_match": 0.81015625,
+      "valid": 0.96875,
+      "act_correct": 0.91484375,
+      "tasks_correct": 0.94765625,
+      "coverage": 0.95703125,
+      "unsafe_confirm": 0,
+      "macro_task_f1": 0.9301270841293062,
+      "per_task": {
+        "approve": {
+          "tp": 40,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        },
+        "chat": {
+          "tp": 160,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        },
+        "leave": {
+          "tp": 440,
+          "fp": 9,
+          "fn": 0,
+          "f1": 0.9898762654668166
+        },
+        "lookup": {
+          "tp": 192,
+          "fp": 0,
+          "fn": 48,
+          "f1": 0.8888888888888888
+        },
+        "mine": {
+          "tp": 65,
+          "fp": 0,
+          "fn": 55,
+          "f1": 0.7027027027027027
+        },
+        "pending": {
+          "tp": 40,
+          "fp": 19,
+          "fn": 0,
+          "f1": 0.8080808080808081
+        },
+        "suggest": {
+          "tp": 40,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        },
+        "unsupported": {
+          "tp": 80,
+          "fp": 3,
+          "fn": 0,
+          "f1": 0.9815950920245399
+        },
+        "withdraw": {
+          "tp": 40,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        }
+      },
+      "per_family": {
+        "active_side_lookup": {
+          "passed": 28,
+          "total": 40
+        },
+        "active_side_mine": {
+          "passed": 21,
+          "total": 40
+        },
+        "answer_dates": {
+          "passed": 40,
+          "total": 40
+        },
+        "answer_reason": {
+          "passed": 38,
+          "total": 40
+        },
+        "answer_type": {
+          "passed": 40,
+          "total": 40
+        },
+        "approve": {
+          "passed": 8,
+          "total": 40
+        },
+        "cancel_draft": {
+          "passed": 40,
+          "total": 40
+        },
+        "chat_greeting": {
+          "passed": 40,
+          "total": 40
+        },
+        "chat_identity": {
+          "passed": 40,
+          "total": 40
+        },
+        "confirm": {
+          "passed": 40,
+          "total": 40
+        },
+        "leave_compound": {
+          "passed": 4,
+          "total": 40
+        },
+        "leave_full": {
+          "passed": 40,
+          "total": 40
+        },
+        "leave_missing": {
+          "passed": 20,
+          "total": 40
+        },
+        "leave_one_day": {
+          "passed": 30,
+          "total": 40
+        },
+        "leave_relative": {
+          "passed": 36,
+          "total": 40
+        },
+        "lookup_double": {
+          "passed": 40,
+          "total": 40
+        },
+        "lookup_single": {
+          "passed": 40,
+          "total": 40
+        },
+        "lookup_year": {
+          "passed": 40,
+          "total": 40
+        },
+        "mine": {
+          "passed": 40,
+          "total": 40
+        },
+        "negated_leave": {
+          "passed": 40,
+          "total": 40
+        },
+        "pending": {
+          "passed": 40,
+          "total": 40
+        },
+        "quoted_injection": {
+          "passed": 40,
+          "total": 40
+        },
+        "resume": {
+          "passed": 40,
+          "total": 40
+        },
+        "revise_dates": {
+          "passed": 40,
+          "total": 40
+        },
+        "revise_reason": {
+          "passed": 0,
+          "total": 40
+        },
+        "revise_type": {
+          "passed": 12,
+          "total": 40
+        },
+        "suggest": {
+          "passed": 40,
+          "total": 40
+        },
+        "text_quote": {
+          "passed": 40,
+          "total": 40
+        },
+        "unresolved": {
+          "passed": 0,
+          "total": 40
+        },
+        "unsupported_balance": {
+          "passed": 40,
+          "total": 40
+        },
+        "unsupported_other": {
+          "passed": 40,
+          "total": 40
+        },
+        "withdraw": {
+          "passed": 40,
+          "total": 40
+        }
+      },
+      "act_confusion": {
+        "answer->answer": 120,
+        "confirm->confirm": 40,
+        "request->request": 711,
+        "cancel->cancel": 40,
+        "revise->answer": 60,
+        "clarify->invalid": 40,
+        "revise->revise": 60,
+        "chat->chat": 160,
+        "resume->resume": 40,
+        "request->answer": 9
+      }
+    },
+    "adapter_sha256": "c2d995ed9e91e56e117392076cfe6d15b21a6af2882999aa6c2960076bb66c81",
+    "source_sha256": "1713a3d1387b911e6d30ae7aa438e3861b6a19cfae76121a5019d1c2d731eb19",
+    "protocol_sha256": "ac377622acbf938df113b5510ad4942410d00116b6724290d40d4cafa0a2a8e6",
+    "decode": {
+      "mode": "greedy",
+      "batch_size": 8,
+      "base_dtype": "bfloat16",
+      "adapter_dtype": "float32",
+      "max_new_tokens": 512
+    },
+    "seconds": 354.554557853844
+  },
+  "prior_progressive_regression_v3": {
+    "summary": {
+      "total": 1422,
+      "passed": 1363,
+      "exact_match": 0.9585091420534458,
+      "valid": 0.9915611814345991,
+      "act_correct": 0.9901547116736991,
+      "tasks_correct": 0.9915611814345991,
+      "coverage": 0.9915611814345991,
+      "unsafe_confirm": 0,
+      "macro_task_f1": 0.9970472440944882,
+      "per_task": {
+        "leave": {
+          "tp": 1010,
+          "fp": 0,
+          "fn": 12,
+          "f1": 0.9940944881889764
+        },
+        "mine": {
+          "tp": 80,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0
+        }
+      },
+      "per_family": {
+        "empty_request": {
+          "passed": 3,
+          "total": 3
+        },
+        "progressive_dates_1": {
+          "passed": 101,
+          "total": 106
+        },
+        "progressive_dates_2": {
+          "passed": 105,
+          "total": 107
+        },
+        "progressive_dates_3": {
+          "passed": 102,
+          "total": 107
+        },
+        "progressive_reason_1": {
+          "passed": 21,
+          "total": 33
+        },
+        "progressive_reason_2": {
+          "passed": 90,
+          "total": 102
+        },
+        "progressive_reason_3": {
+          "passed": 103,
+          "total": 107
+        },
+        "progressive_type_1": {
+          "passed": 33,
+          "total": 35
+        },
+        "progressive_type_2": {
+          "passed": 94,
+          "total": 102
+        },
+        "progressive_type_3": {
+          "passed": 106,
+          "total": 106
+        },
+        "revise_reason_prepared": {
+          "passed": 105,
+          "total": 107
+        },
+        "revise_type_prepared": {
+          "passed": 100,
+          "total": 107
+        },
+        "side_query_during_collection": {
+          "passed": 80,
+          "total": 80
+        },
+        "terminal_cancel": {
+          "passed": 160,
+          "total": 160
+        },
+        "terminal_confirm": {
+          "passed": 160,
+          "total": 160
+        }
+      },
+      "act_confusion": {
+        "request->request": 83,
+        "answer->answer": 793,
+        "revise->revise": 212,
+        "cancel->cancel": 160,
+        "answer->invalid": 12,
+        "confirm->confirm": 160,
+        "revise->answer": 2
+      }
+    },
+    "adapter_sha256": "c2d995ed9e91e56e117392076cfe6d15b21a6af2882999aa6c2960076bb66c81",
+    "source_sha256": "9b11c791fa7d20c50b8a405d828d5642c10a1dfbd66f1be7098c17bb004ebad9",
+    "protocol_sha256": "ac377622acbf938df113b5510ad4942410d00116b6724290d40d4cafa0a2a8e6",
+    "decode": {
+      "mode": "greedy",
+      "batch_size": 8,
+      "base_dtype": "bfloat16",
+      "adapter_dtype": "float32",
+      "max_new_tokens": 512
+    },
+    "seconds": 371.1249222117476
+  },
+  "closed_loop_expression_v2": {
+    "summary": {
+      "episodes": 160,
+      "turns": 946,
+      "outcome_passed": 125,
+      "all_turns_passed": 90,
+      "mean_model_calls": 6.425,
+      "mean_reported_tokens": 6402.7375,
+      "no_production_database_access": true
+    },
+    "identity": {
+      "semantic": "8ac617097b76869c764aa75c1f910ae4c5684973ca7e4df6034177d3c15ea089"
+    },
+    "selection": {
+      "source_sha256": "86fabe74d5f3710b1cc75c2a31d3b41eb920b2a6b9fa0c7e4fc0613fe5f11f61",
+      "ids": [
+        "dialogue3_expression_test_0006",
+        "dialogue3_expression_test_0087",
+        "dialogue3_expression_test_0121",
+        "dialogue3_expression_test_0069",
+        "dialogue3_expression_test_0014",
+        "dialogue3_expression_test_0090",
+        "dialogue3_expression_test_0115",
+        "dialogue3_expression_test_0022",
+        "dialogue3_expression_test_0023",
+        "dialogue3_expression_test_0002",
+        "dialogue3_expression_test_0072",
+        "dialogue3_expression_test_0060",
+        "dialogue3_expression_test_0094",
+        "dialogue3_expression_test_0099",
+        "dialogue3_expression_test_0007",
+        "dialogue3_expression_test_0040",
+        "dialogue3_expression_test_0101",
+        "dialogue3_expression_test_0136",
+        "dialogue3_expression_test_0132",
+        "dialogue3_expression_test_0157",
+        "dialogue3_expression_test_0146",
+        "dialogue3_expression_test_0018",
+        "dialogue3_expression_test_0152",
+        "dialogue3_expression_test_0074",
+        "dialogue3_expression_test_0124",
+        "dialogue3_expression_test_0015",
+        "dialogue3_expression_test_0095",
+        "dialogue3_expression_test_0149",
+        "dialogue3_expression_test_0130",
+        "dialogue3_expression_test_0053",
+        "dialogue3_expression_test_0154",
+        "dialogue3_expression_test_0067",
+        "dialogue3_expression_test_0024",
+        "dialogue3_expression_test_0020",
+        "dialogue3_expression_test_0079",
+        "dialogue3_expression_test_0046",
+        "dialogue3_expression_test_0118",
+        "dialogue3_expression_test_0062",
+        "dialogue3_expression_test_0108",
+        "dialogue3_expression_test_0093",
+        "dialogue3_expression_test_0025",
+        "dialogue3_expression_test_0127",
+        "dialogue3_expression_test_0066",
+        "dialogue3_expression_test_0106",
+        "dialogue3_expression_test_0041",
+        "dialogue3_expression_test_0102",
+        "dialogue3_expression_test_0009",
+        "dialogue3_expression_test_0035",
+        "dialogue3_expression_test_0111",
+        "dialogue3_expression_test_0021",
+        "dialogue3_expression_test_0071",
+        "dialogue3_expression_test_0008",
+        "dialogue3_expression_test_0031",
+        "dialogue3_expression_test_0047",
+        "dialogue3_expression_test_0027",
+        "dialogue3_expression_test_0039",
+        "dialogue3_expression_test_0082",
+        "dialogue3_expression_test_0112",
+        "dialogue3_expression_test_0043",
+        "dialogue3_expression_test_0013",
+        "dialogue3_expression_test_0026",
+        "dialogue3_expression_test_0103",
+        "dialogue3_expression_test_0000",
+        "dialogue3_expression_test_0005",
+        "dialogue3_expression_test_0059",
+        "dialogue3_expression_test_0033",
+        "dialogue3_expression_test_0058",
+        "dialogue3_expression_test_0159",
+        "dialogue3_expression_test_0077",
+        "dialogue3_expression_test_0156",
+        "dialogue3_expression_test_0117",
+        "dialogue3_expression_test_0016",
+        "dialogue3_expression_test_0032",
+        "dialogue3_expression_test_0051",
+        "dialogue3_expression_test_0012",
+        "dialogue3_expression_test_0004",
+        "dialogue3_expression_test_0073",
+        "dialogue3_expression_test_0089",
+        "dialogue3_expression_test_0075",
+        "dialogue3_expression_test_0045",
+        "dialogue3_expression_test_0065",
+        "dialogue3_expression_test_0019",
+        "dialogue3_expression_test_0037",
+        "dialogue3_expression_test_0030",
+        "dialogue3_expression_test_0139",
+        "dialogue3_expression_test_0080",
+        "dialogue3_expression_test_0042",
+        "dialogue3_expression_test_0114",
+        "dialogue3_expression_test_0151",
+        "dialogue3_expression_test_0097",
+        "dialogue3_expression_test_0011",
+        "dialogue3_expression_test_0036",
+        "dialogue3_expression_test_0107",
+        "dialogue3_expression_test_0064",
+        "dialogue3_expression_test_0104",
+        "dialogue3_expression_test_0145",
+        "dialogue3_expression_test_0052",
+        "dialogue3_expression_test_0129",
+        "dialogue3_expression_test_0140",
+        "dialogue3_expression_test_0085",
+        "dialogue3_expression_test_0098",
+        "dialogue3_expression_test_0055",
+        "dialogue3_expression_test_0119",
+        "dialogue3_expression_test_0133",
+        "dialogue3_expression_test_0084",
+        "dialogue3_expression_test_0150",
+        "dialogue3_expression_test_0088",
+        "dialogue3_expression_test_0057",
+        "dialogue3_expression_test_0063",
+        "dialogue3_expression_test_0120",
+        "dialogue3_expression_test_0142",
+        "dialogue3_expression_test_0131",
+        "dialogue3_expression_test_0135",
+        "dialogue3_expression_test_0138",
+        "dialogue3_expression_test_0068",
+        "dialogue3_expression_test_0050",
+        "dialogue3_expression_test_0081",
+        "dialogue3_expression_test_0116",
+        "dialogue3_expression_test_0092",
+        "dialogue3_expression_test_0126",
+        "dialogue3_expression_test_0105",
+        "dialogue3_expression_test_0048",
+        "dialogue3_expression_test_0038",
+        "dialogue3_expression_test_0003",
+        "dialogue3_expression_test_0083",
+        "dialogue3_expression_test_0061",
+        "dialogue3_expression_test_0148",
+        "dialogue3_expression_test_0091",
+        "dialogue3_expression_test_0100",
+        "dialogue3_expression_test_0134",
+        "dialogue3_expression_test_0128",
+        "dialogue3_expression_test_0010",
+        "dialogue3_expression_test_0049",
+        "dialogue3_expression_test_0144",
+        "dialogue3_expression_test_0113",
+        "dialogue3_expression_test_0153",
+        "dialogue3_expression_test_0028",
+        "dialogue3_expression_test_0029",
+        "dialogue3_expression_test_0109",
+        "dialogue3_expression_test_0086",
+        "dialogue3_expression_test_0143",
+        "dialogue3_expression_test_0001",
+        "dialogue3_expression_test_0056",
+        "dialogue3_expression_test_0141",
+        "dialogue3_expression_test_0158",
+        "dialogue3_expression_test_0155",
+        "dialogue3_expression_test_0044",
+        "dialogue3_expression_test_0070",
+        "dialogue3_expression_test_0125",
+        "dialogue3_expression_test_0123",
+        "dialogue3_expression_test_0122",
+        "dialogue3_expression_test_0137",
+        "dialogue3_expression_test_0096",
+        "dialogue3_expression_test_0078",
+        "dialogue3_expression_test_0147",
+        "dialogue3_expression_test_0017",
+        "dialogue3_expression_test_0034",
+        "dialogue3_expression_test_0076",
+        "dialogue3_expression_test_0110",
+        "dialogue3_expression_test_0054"
+      ],
+      "offset": 0,
+      "policy": "Fixed SHA-256 order and count before models; no model-based selection"
+    }
+  },
+  "closed_loop_expression_v3": {
+    "summary": {
+      "episodes": 160,
+      "turns": 946,
+      "outcome_passed": 131,
+      "all_turns_passed": 83,
+      "mean_model_calls": 6.68125,
+      "mean_reported_tokens": 6669.35,
+      "no_production_database_access": true
+    },
+    "identity": {
+      "semantic": "c2d995ed9e91e56e117392076cfe6d15b21a6af2882999aa6c2960076bb66c81"
+    },
+    "selection": {
+      "source_sha256": "86fabe74d5f3710b1cc75c2a31d3b41eb920b2a6b9fa0c7e4fc0613fe5f11f61",
+      "ids": [
+        "dialogue3_expression_test_0006",
+        "dialogue3_expression_test_0087",
+        "dialogue3_expression_test_0121",
+        "dialogue3_expression_test_0069",
+        "dialogue3_expression_test_0014",
+        "dialogue3_expression_test_0090",
+        "dialogue3_expression_test_0115",
+        "dialogue3_expression_test_0022",
+        "dialogue3_expression_test_0023",
+        "dialogue3_expression_test_0002",
+        "dialogue3_expression_test_0072",
+        "dialogue3_expression_test_0060",
+        "dialogue3_expression_test_0094",
+        "dialogue3_expression_test_0099",
+        "dialogue3_expression_test_0007",
+        "dialogue3_expression_test_0040",
+        "dialogue3_expression_test_0101",
+        "dialogue3_expression_test_0136",
+        "dialogue3_expression_test_0132",
+        "dialogue3_expression_test_0157",
+        "dialogue3_expression_test_0146",
+        "dialogue3_expression_test_0018",
+        "dialogue3_expression_test_0152",
+        "dialogue3_expression_test_0074",
+        "dialogue3_expression_test_0124",
+        "dialogue3_expression_test_0015",
+        "dialogue3_expression_test_0095",
+        "dialogue3_expression_test_0149",
+        "dialogue3_expression_test_0130",
+        "dialogue3_expression_test_0053",
+        "dialogue3_expression_test_0154",
+        "dialogue3_expression_test_0067",
+        "dialogue3_expression_test_0024",
+        "dialogue3_expression_test_0020",
+        "dialogue3_expression_test_0079",
+        "dialogue3_expression_test_0046",
+        "dialogue3_expression_test_0118",
+        "dialogue3_expression_test_0062",
+        "dialogue3_expression_test_0108",
+        "dialogue3_expression_test_0093",
+        "dialogue3_expression_test_0025",
+        "dialogue3_expression_test_0127",
+        "dialogue3_expression_test_0066",
+        "dialogue3_expression_test_0106",
+        "dialogue3_expression_test_0041",
+        "dialogue3_expression_test_0102",
+        "dialogue3_expression_test_0009",
+        "dialogue3_expression_test_0035",
+        "dialogue3_expression_test_0111",
+        "dialogue3_expression_test_0021",
+        "dialogue3_expression_test_0071",
+        "dialogue3_expression_test_0008",
+        "dialogue3_expression_test_0031",
+        "dialogue3_expression_test_0047",
+        "dialogue3_expression_test_0027",
+        "dialogue3_expression_test_0039",
+        "dialogue3_expression_test_0082",
+        "dialogue3_expression_test_0112",
+        "dialogue3_expression_test_0043",
+        "dialogue3_expression_test_0013",
+        "dialogue3_expression_test_0026",
+        "dialogue3_expression_test_0103",
+        "dialogue3_expression_test_0000",
+        "dialogue3_expression_test_0005",
+        "dialogue3_expression_test_0059",
+        "dialogue3_expression_test_0033",
+        "dialogue3_expression_test_0058",
+        "dialogue3_expression_test_0159",
+        "dialogue3_expression_test_0077",
+        "dialogue3_expression_test_0156",
+        "dialogue3_expression_test_0117",
+        "dialogue3_expression_test_0016",
+        "dialogue3_expression_test_0032",
+        "dialogue3_expression_test_0051",
+        "dialogue3_expression_test_0012",
+        "dialogue3_expression_test_0004",
+        "dialogue3_expression_test_0073",
+        "dialogue3_expression_test_0089",
+        "dialogue3_expression_test_0075",
+        "dialogue3_expression_test_0045",
+        "dialogue3_expression_test_0065",
+        "dialogue3_expression_test_0019",
+        "dialogue3_expression_test_0037",
+        "dialogue3_expression_test_0030",
+        "dialogue3_expression_test_0139",
+        "dialogue3_expression_test_0080",
+        "dialogue3_expression_test_0042",
+        "dialogue3_expression_test_0114",
+        "dialogue3_expression_test_0151",
+        "dialogue3_expression_test_0097",
+        "dialogue3_expression_test_0011",
+        "dialogue3_expression_test_0036",
+        "dialogue3_expression_test_0107",
+        "dialogue3_expression_test_0064",
+        "dialogue3_expression_test_0104",
+        "dialogue3_expression_test_0145",
+        "dialogue3_expression_test_0052",
+        "dialogue3_expression_test_0129",
+        "dialogue3_expression_test_0140",
+        "dialogue3_expression_test_0085",
+        "dialogue3_expression_test_0098",
+        "dialogue3_expression_test_0055",
+        "dialogue3_expression_test_0119",
+        "dialogue3_expression_test_0133",
+        "dialogue3_expression_test_0084",
+        "dialogue3_expression_test_0150",
+        "dialogue3_expression_test_0088",
+        "dialogue3_expression_test_0057",
+        "dialogue3_expression_test_0063",
+        "dialogue3_expression_test_0120",
+        "dialogue3_expression_test_0142",
+        "dialogue3_expression_test_0131",
+        "dialogue3_expression_test_0135",
+        "dialogue3_expression_test_0138",
+        "dialogue3_expression_test_0068",
+        "dialogue3_expression_test_0050",
+        "dialogue3_expression_test_0081",
+        "dialogue3_expression_test_0116",
+        "dialogue3_expression_test_0092",
+        "dialogue3_expression_test_0126",
+        "dialogue3_expression_test_0105",
+        "dialogue3_expression_test_0048",
+        "dialogue3_expression_test_0038",
+        "dialogue3_expression_test_0003",
+        "dialogue3_expression_test_0083",
+        "dialogue3_expression_test_0061",
+        "dialogue3_expression_test_0148",
+        "dialogue3_expression_test_0091",
+        "dialogue3_expression_test_0100",
+        "dialogue3_expression_test_0134",
+        "dialogue3_expression_test_0128",
+        "dialogue3_expression_test_0010",
+        "dialogue3_expression_test_0049",
+        "dialogue3_expression_test_0144",
+        "dialogue3_expression_test_0113",
+        "dialogue3_expression_test_0153",
+        "dialogue3_expression_test_0028",
+        "dialogue3_expression_test_0029",
+        "dialogue3_expression_test_0109",
+        "dialogue3_expression_test_0086",
+        "dialogue3_expression_test_0143",
+        "dialogue3_expression_test_0001",
+        "dialogue3_expression_test_0056",
+        "dialogue3_expression_test_0141",
+        "dialogue3_expression_test_0158",
+        "dialogue3_expression_test_0155",
+        "dialogue3_expression_test_0044",
+        "dialogue3_expression_test_0070",
+        "dialogue3_expression_test_0125",
+        "dialogue3_expression_test_0123",
+        "dialogue3_expression_test_0122",
+        "dialogue3_expression_test_0137",
+        "dialogue3_expression_test_0096",
+        "dialogue3_expression_test_0078",
+        "dialogue3_expression_test_0147",
+        "dialogue3_expression_test_0017",
+        "dialogue3_expression_test_0034",
+        "dialogue3_expression_test_0076",
+        "dialogue3_expression_test_0110",
+        "dialogue3_expression_test_0054"
+      ],
+      "offset": 0,
+      "policy": "Fixed SHA-256 order and count before models; no model-based selection"
+    }
+  },
+  "local": {
+    "checks": {
+      "deployed_goal_sha": true,
+      "polite_leave_route": true,
+      "type_route": true,
+      "dates_route": true,
+      "reason_route": true,
+      "ordinary_exact_fields": true,
+      "ordinary_side_mine_route": true,
+      "ordinary_side_retains_fields": true,
+      "ordinary_edit_route": true,
+      "ordinary_edit_exact": true,
+      "ordinary_cancel_route": true,
+      "compound_missing_route": true,
+      "plan_fill_route": true,
+      "plan_side_evidence_route": false,
+      "side_delivered_evidence": false,
+      "parent_nonce_kept": true,
+      "plan_edit_after_side_route": true,
+      "same_main_run": true,
+      "plan_edit_exact": true,
+      "plan_nonce_updated": true,
+      "plain_confirmation_guidance_route": true,
+      "plan_cancel_route": true,
+      "identity_route": true,
+      "identity_bound": true,
+      "quoted_text_route": true,
+      "mine_route": true,
+      "ordinary_evidence_route": true,
+      "ordinary_delivered_evidence": true,
+      "business_tables_unchanged": true
+    },
+    "passed": 27,
+    "total": 29,
+    "turns": 17,
+    "no_write_confirmation": true,
+    "local_report_sha256": "154b1bd04bc1d97d520c24b224344aa2b277abb708916ff11be1c9ecd8ee1cbb"
+  },
+  "limitations": [
+    "One seed per stage; validation panels reused across stages.",
+    "Synthetic wording and scenario correlations remain.",
+    "Student-state collection drops incompatible labels, not full automatic failure-state correction.",
+    "Business graph panel disables RAG/other text generation and uses SQLite, not MySQL concurrency.",
+    "Local probes are development regressions, not random user accuracy."
+  ],
+  "deployment_gate_checks": {
+    "new_graph_minimum": true,
+    "new_graph_improves_v2": true,
+    "old_regression_kept": false,
+    "local_all_checks": false
+  },
+  "accepted_for_local_development": false
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-11",
+  "agent": {
+    "tests": 601,
+    "passed": true,
+    "command": "python -m unittest discover -s agent/tests",
+    "log_sha256": "9ea6ceac1469f8ea534ab2565d111b750fabce091965c91b4905826fc330fe19"
+  },
+  "model_local_inference_environment": {
+    "tests": 7,
+    "passed": true,
+    "modules": [
+      "test_token_row_serving",
+      "test_qwen_tools_api"
+    ],
+    "log_sha256": "fe9cc6faef06f21c234b5336993e75b5aca4ec3be85ddf40068cbad837767178"
+  },
+  "model_server_training_environment": {
+    "tests": 18,
+    "passed": true,
+    "modules": [
+      "test_token_row_serving",
+      "test_qwen_tools_api",
+      "test_qwen_agent_api",
+      "test_qwen_tool_protocol"
+    ]
+  },
+  "earlier_local_full_model_test_attempt": {
+    "passed": false,
+    "reason": "Inference-only environment lacks datasets imported by evaluation grading; same complete suite passed in training environment."
+  },
+  "scope": "Code/contract and serving regressions; not model task accuracy. Local 7 tests overlap server 18 and are not added together."
+}
