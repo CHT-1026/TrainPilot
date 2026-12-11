@@ -51,7 +51,7 @@ def build_chat_graph(llm, checkpointer, *, recognition_prompt_builder=None, sema
     if enabled:
         builder.set_entry_point("semantic_understanding")
         builder.add_conditional_edges("semantic_understanding", lambda s: s["semantic_route"],
-            {name: name for name in ("plan_task", "plan_side_lookup", "task_executor", "semantic_reply", "semantic_read_batch")})
+            {name: name for name in ("plan_task", "plan_side_lookup", "draft_status", "task_executor", "semantic_reply", "semantic_read_batch")})
         builder.add_edge("semantic_reply", "response_generator")
         builder.add_edge("semantic_read_batch", "response_generator")
     else:
@@ -61,6 +61,7 @@ def build_chat_graph(llm, checkpointer, *, recognition_prompt_builder=None, sema
         )
     builder.add_edge("plan_task", "response_generator")
     builder.add_edge("plan_side_lookup", "response_generator")
+    builder.add_edge('draft_status','response_generator')
     builder.add_edge("intent_recognition", "task_router")
     builder.add_edge("task_router", "task_executor")
     builder.add_conditional_edges(

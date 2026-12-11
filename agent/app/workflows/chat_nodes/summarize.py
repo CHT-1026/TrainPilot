@@ -11,6 +11,12 @@ logger = logging.getLogger(__name__)
 
 def create_summarize_node(llm: ChatOpenAI):
     def summarize_node(state: ChatState):
+        usage=state.get('semantic_usage') or {}
+        if usage.get('requests')==0 and usage.get('source') in {
+            'program_owned_draft_status','program_explicit_control','program_labeled_leave_update','program_confirmation_guidance'}:
+            # Preserve the transcript and defer optional text summarization; a
+            # program-only turn must not gain an unmetered model dependency.
+            return {}
         messages = state.get("messages", []) or []
         summarized_count = int(state.get("summarized_count", 0) or 0)
         plan = retention_plan(messages, summarized_count)

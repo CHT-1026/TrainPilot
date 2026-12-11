@@ -16,6 +16,19 @@ def explicit_confirmation(message):
     return re.sub(r'[\s。！!，,？?]+', '', message) in EXPLICIT_CONFIRMATIONS
 
 
+def explicit_cancellation(message):
+    text=re.sub(r'[\s。！!，,]+','',message)
+    if text in {'取消','不办了','不申请了','不继续了','算了','算了不办了','不办了取消当前操作'}:return True
+    if re.fullmatch(r'(?:这份|当前|这次)(?:的)?(?:未提交的)?(?:草稿|计划|申请)(?:不要了|不用了|不需要了)',text):return True
+    return bool(re.fullmatch(r'(?:不办了|不继续申请了)?(?:请|请你|帮我|麻烦你)?(?:先)?(?:取消|停止|终止|放弃)(?:一下)?(?:当前|刚才|这次|本次|这份|这个|那份|之前)?(?:的)?(?:尚未提交的|未提交的|准备中的)?(?:操作|草稿|计划|任务|请假申请|申请)?(?:吧|就行|了)?',text))
+
+
+def draft_status_question(message):
+    text=re.sub(r'[\s。！!，,？?]+','',message)
+    if re.search(r'[“”"《》「」]|改|换|提交|确认|撤销|取消|审批|检索|翻译',text):return False
+    return bool(re.fullmatch(r'(?:那|请问|请|给我|让我)?(?:看看|看一下|查看|显示|展示)?(?:我的|当前的|刚才的|这份|那份|当前|刚才)?(?:请假)?(?:申请)?草稿(?:呢|在哪|在哪里|在哪儿|怎么样了|怎样了|准备好了吗|给我看看|给我看一下)?',text))
+
+
 def planning_decision(decision, message, active=None):
     """Every requested task must fit the controller's actual capability contract."""
     if decision.act in {"resume", "confirm", "cancel"}:
@@ -54,6 +67,8 @@ def route(decision, state, *, planning_enabled, active_task=None):
             return {**base, "semantic_route": "plan_task", "semantic_goal_decision": planning_decision(decision,state["user_message"]).model_dump()}
         return {**base, "semantic_route": "task_executor", "current_task": "confirm_action", "intent": "confirm_action"}
     if decision.act in {"resume", "cancel"}:
+        if decision.act=='cancel' and not explicit_cancellation(state['user_message']):
+            return {**base,'task_result':'当前计划和草稿已保留。请说明要查看或修改的内容；取消需明确说明。'}
         if active_plan:
             return {**base, "semantic_route": "plan_task", "semantic_goal_decision": planning_decision(decision, state["user_message"]).model_dump()}
         if decision.act == "cancel":

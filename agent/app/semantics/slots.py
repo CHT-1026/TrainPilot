@@ -19,7 +19,7 @@ def canonicalize_slots(decision, context):
             match=re.search(r'[，,；;]\s*(?:请)?(?:先(?:显示|展示|给我核对|让我核对)|等我(?:核对|确认)|提交前(?:让我|等我)|暂时(?:不要|别)(?:操作|提交|执行)).*$',value)
             if match and re.search(r'(?:审批意见|意见)[:：是]',text) and value[:match.start()].strip():
                 task.slots["comments"]=value[:match.start()].strip()
-    return decision
+    return type(decision).model_validate(decision.model_dump())
 
 
 def literal_revision(context):
@@ -66,3 +66,42 @@ def literal_new_leave_request(context):
     values,_=literal_slots(text,today=context.get('today'))
     from .schema import SemanticDecision
     return SemanticDecision.model_validate({'act':'request','tasks':[{'kind':'leave','slots':{k:v for k,v in values.items() if v}}],'question':''})
+
+
+def labeled_leave_update(context):
+    """Closed, labeled form edits on an owned current draft; no inferred task."""
+    active=context.get('active_task') or {};text=context['message'].strip()
+    if active.get('kind')!='leave' or (active.get('status') not in {'waiting_input','blocked'} and not active.get('confirmation')):return None
+    if len(text)>600 or re.search(r'[“”"《》「」？?]|翻译|改写|怎么|如何|查|检索|审批|撤销|提交|取消|顺便|另外|然后|并且|同时|或者|发送|删除|订酒店',text):return None
+    aliases={'假别':'leave_type','类型':'leave_type','请假类型':'leave_type','开始日期':'start_date','开始':'start_date','起始日期':'start_date',
+             '结束日期':'end_date','结束':'end_date','终止日期':'end_date','原因':'reason','理由':'reason','事由':'reason'}
+    keep=r'(?:(?:其余|其他)(?:信息|字段|内容)?|(?:假别|类型|日期|时间|原因|理由)(?:(?:和|与|及|、)(?:假别|类型|日期|时间|原因|理由))?)(?:都|也)?(?:不变|照旧|保留|保持不变|不用修改)'
+    values={}
+    from agent.app.planning.input_grounding import TYPES,date_mentions
+    for part in re.split(r'[，,；;。\n]',text):
+        part=part.strip()
+        if not part:continue
+        if re.fullmatch(keep,part):continue
+        reaffirm=re.fullmatch(r'还是('+'|'.join(TYPES)+r')',part)
+        if reaffirm:
+            if values.get('leave_type') and values['leave_type']!=reaffirm.group(1):return None
+            values['leave_type']=reaffirm.group(1);continue
+        match=re.fullmatch(r'(?:把)?(?:(?:这份|当前|原来)?(?:草稿|申请)(?:里|中|上)?的?)?(?:请假)?('+ '|'.join(sorted(aliases,key=len,reverse=True))+r')\s*(?:改成|改为|换成|换为|调整为|应该是|应为|应写|也是|是|为|[:：])?\s*(.+)',part)
+        if not match:return None
+        label,value=match.groups();key=aliases[label];value=value.strip()
+        if re.fullmatch(r'(?:都|也)?(?:不变|照旧|保留|保持不变|不用修改)',value):continue
+        if key=='leave_type':
+            if value not in TYPES:return None
+            if values.get(key) and values[key]!=value:return None
+            values[key]=value
+        elif key in {'start_date','end_date'}:
+            if not re.fullmatch(r'(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|(?:20\d{2}年)?\d{1,2}月\d{1,2}(?:日|号)?|大后天|后天|明天|今天|[下本]周[一二三四五六日天])',value):return None
+            dates=date_mentions(value,today=context.get('today'),previous=active.get('slots'))
+            if dates:values[key]=dates[0][2]
+            elif re.fullmatch(r'20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}',value):values[key]=''
+            else:return None
+        else:
+            literal,_=literal_slots('原因：'+value,today=context.get('today'))
+            if 'reason' not in literal:return None
+            values[key]=literal['reason']
+    return values or None

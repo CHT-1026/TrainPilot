@@ -4,10 +4,27 @@ import re
 from zoneinfo import ZoneInfo
 
 TYPES=("陪产假","年假","事假","病假","调休","婚假","产假","丧假")
+GENERIC_LEAVE_TYPES={"请假","休假","假期","假","未知","未提供","未指定","未填写","未确定","待定"}
 FIELDS=("leave_type","start_date","end_date","reason")
 FIELD_ONLY=re.compile(r"^\s*(?:补充[：:]?|开始|结束|起始|终止|日期|原因|原因为|假别|类型|改为|改成|把(?:开始|结束|原因))")
 NEW_GOAL=re.compile(r"新(?:的)?(?:申请|任务|目标|计划)|另(?:一个|一项|一份)|重新(?:开始|申请)")
-NEGATIVE_TYPE=r"(?:不要|不用|不是|不|(?<!假)别)(?:申请|请|休)?\s*$"
+NEGATIVE_TYPE=r"(?:不要|不用|不想|不打算|不是|不|(?<!假)别)(?:申请|请|休)?\s*$"
+
+
+def business_slot_text(message):
+    """A queried policy's type/date is not an application field.
+
+    Retain explicit field clauses and actual requests; skip only standalone
+    document-search clauses. This never classifies the overall user task.
+    """
+    parts=re.split(r'[，,；;。\n]|并且|同时|然后|顺便',message)
+    kept=[]
+    for part in parts:
+        field=bool(re.search(r'原因|理由|事由|(?:开始|结束|起始|终止)日期|假别|请假类型',part))
+        docs=bool(re.search(r'查(?:询|阅|看)?|检索|搜索|阅读|翻阅|先读',part) and re.search(r'制度|规定|政策|条款|资料|文档|原文|正文|公司简介',part))
+        own_request=bool(re.search(r'(?:我(?:想|要|需要|打算)?|帮我|替我).{0,8}(?:申请|请|准备|起草).{0,10}(?:假|草稿|申请)',part))
+        if not docs or field or own_request:kept.append(part)
+    return '，'.join(kept)
 
 
 def positive_leave_types(message):
@@ -55,6 +72,7 @@ def date_mentions(message, today=None, previous=None):
 
 
 def literal_slots(message, *, today=None, previous=None):
+    message=business_slot_text(message)
     slots={};mentions=date_mentions(message,today,previous)
     positives=positive_leave_types(message)
     if len(positives)==1:slots['leave_type']=positives[0]
@@ -66,6 +84,11 @@ def literal_slots(message, *, today=None, previous=None):
         first,second=mentions;between=message[first[1]:second[0]]
         if re.fullmatch(r"\s*(?:到|至|—|－|–|~|～|-)\s*",between):
             slots.setdefault('start_date',first[2]);slots.setdefault('end_date',second[2])
+    if len(mentions)==1 and not ({'start_date','end_date'}&set(slots)):
+        if re.search(r'请(?:一?个|一天|\d+天|[两三四五六七八九十]+天)?(?:年假|病假|事假|婚假|产假|丧假|假)',message):
+            slots['start_date']=mentions[0][2]
+        if re.search(r'一天|单日|当天|一日',message):
+            slots['start_date']=mentions[0][2];slots['end_date']=mentions[0][2]
     deferred=bool(re.search(r"(?:原因|理由|事由).{0,12}(?:稍后|之后|以后|等会|待会|补充|没想好|再说)",message))
     if deferred:slots['reason']=''
     elif not re.search(r"(?:不要|别|不用).{0,3}(?:请假)?(?:原因|理由|事由)",message):
@@ -87,6 +110,8 @@ def literal_slots(message, *, today=None, previous=None):
 def ground_leave_inputs(proposed, message, *, previous=None, today=None):
     """Keep previous trusted slots, apply literal labels, reject unsupported model additions."""
     result={key:(previous or {}).get(key,'') for key in FIELDS}
+    if result['leave_type'] in GENERIC_LEAVE_TYPES:result['leave_type']=''
+    message=business_slot_text(message)
     literals,mentions=literal_slots(message,today=today,previous=previous);dates={x[2] for x in mentions};rejected=[]
     deferred_reason='reason' in literals and literals['reason']==''
     for key,value in proposed.items():
@@ -97,7 +122,7 @@ def ground_leave_inputs(proposed, message, *, previous=None, today=None):
         valid=False
         if key in {'start_date','end_date'}:valid=value in dates
         elif key=='leave_type':
-            valid=(value in positive_leave_types(message) if value in TYPES else value in message and
+            valid=value not in GENERIC_LEAVE_TYPES and (value in positive_leave_types(message) if value in TYPES else value in message and
                 not re.search(r"(?:不|不要|不用|(?<!假)别)(?:申请|请|休)?"+re.escape(value),message))
         elif key=='reason':valid=value in message and value not in {'请假','申请请假','准备请假'} and not deferred_reason
         if valid:result[key]=value

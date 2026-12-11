@@ -3,6 +3,7 @@ from .natural import NaturalGoalInterpreter,meter_goal_requests
 from .schema import Budget
 from .verification import evidence
 import time
+import copy
 
 
 FIELD_LABELS = {"leave_type": "假别", "start_date": "开始日期", "end_date": "结束日期", "reason": "请假原因"}
@@ -11,6 +12,10 @@ RESUME_COMMANDS={"继续","请继续","重试","继续执行","继续刚才的�
 
 def present(state):
     rows = evidence(state)
+    independent=state.provenance.get('waiting_lookup') or {}
+    for citation in independent.get('citations',[]):
+        if not any(r['doc_id']==citation['doc_id'] and r['locator']==citation['locator'] for r in rows):
+            rows.append({'doc_id':citation['doc_id'],'locator':citation['locator'],'text':citation['quote']})
     drafts = [r.data for r in state.completed.values() if r.step.tool == "prepare_leave_draft"]
     summary = {"run_id": state.run_id, "status": state.status, "goal": state.goal.model_dump(),
                "checks": state.checks, "counters": state.counters.model_dump(),
@@ -28,6 +33,7 @@ def present(state):
                "events": [{k: e[k] for k in ("seq", "kind", "revision", "code") if k in e}
                           for e in state.events],
                "draft": drafts[-1].get("pending_action", {}).get("draft") if drafts else None}
+    if independent:summary['independent_lookup']={k:independent[k] for k in ['run_id','status','counters'] if k in independent}
     summary["steps"]=[{**r.step.model_dump(),"status":"completed"} for r in state.completed.values()]
     if state.submission.phase=="prepared":
         summary["status"]="awaiting_confirmation"
@@ -42,6 +48,8 @@ def present(state):
     elif state.status == "waiting_input":
         text = (state.feedback.get("question") if state.feedback.get("code") in {"DATE_CONFLICT", "NEEDS_USER_INPUT"}
                 else "请补充：" + "、".join(FIELD_LABELS.get(k, k) for k in state.missing_inputs))
+        known=[f'{FIELD_LABELS[k]}：{v}' for k,v in state.goal.inputs.model_dump().items() if v]
+        if known:text+='\n\n已记录：\n'+'\n'.join(known)
     else:
         text = "计划尚未完成，已保留执行记录。" + {
             "budget_exhausted": "本次执行已达到预算上限，请缩小目标后重新开始。",
@@ -68,6 +76,102 @@ class PlanningConversation:
         self.engine = engine
         self.interpreter = interpreter or NaturalGoalInterpreter(engine.planner,max_attempts=2)
         self.budget = budget or Budget()
+
+    def _upgrade_empty_collection(self,state,actor):
+        """Rebind a code-only stale, entirely empty and unexecuted collection.
+
+        No completed results, draft, SQL state or factual fields can cross this
+        boundary. The old record stays intact and the consumed budget is kept.
+        """
+        if state is None or state.goal.kind!='leave_preparation' or state.status!='waiting_input':return state
+        if state.submission.phase!='none' or state.completed or state.pending or state.in_flight or state.counters.tool_calls:return state
+        if any(state.goal.inputs.model_dump().values()):return state
+        tasks=state.provenance.get('semantic_contract',{}).get('tasks',[])
+        if len(tasks)!=1 or tasks[0]['kind']!='leave':return state
+        try:self.engine.check_compatibility(state)
+        except ValueError as exc:
+            if str(exc)!='checkpoint_code_changed_start_a_new_run':raise
+        else:return state
+        from .engine import source_hashes
+        current=source_hashes();previous=state.provenance.get('source_sha256',{})
+        changed={k for k in set(current)|set(previous) if current.get(k)!=previous.get(k)}
+        allowed={'agent/app/planning/conversation.py','agent/app/planning/input_grounding.py','agent/app/planning/schema.py'}
+        if any(not(k in allowed or k.startswith('agent/app/semantics/')) for k in changed):return state
+        fresh=self.engine.create(state.goal.model_copy(deep=True),actor,state.budget.model_copy(deep=True))
+        with self.engine.store.lock(fresh.run_id):
+            fresh.counters=state.counters.model_copy(deep=True)
+            fresh.provenance['semantic_contract']={**state.provenance['semantic_contract'],'tasks':[{'kind':'leave','slots':{},'topics':[],'as_of':None}]}
+            fresh.provenance['goal_interpretations']=state.provenance.get('goal_interpretations',[])
+            for key in ['natural_goal_policy','compiled_user_contract','input_grounding']:
+                if key in state.provenance:fresh.provenance[key]=copy.deepcopy(state.provenance[key])
+            fresh.provenance['empty_collection_migration']={'from_run_id':state.run_id,'source_changed':sorted(changed),'retained_consumed_budget':True}
+            self.engine._event(fresh,'empty_collection_migrated',previous_run_id=state.run_id)
+            self.engine.store.save(fresh)
+        return fresh
+
+    def _read_independent_documents(self,state,actor):
+        """Read an explicit independent lookup while the leave fields are missing.
+
+        The child uses the same owner/backend and a remaining global budget.
+        Its receipts are displayed separately; it cannot complete the leave goal.
+        """
+        topics=[];as_of=None
+        for task in state.provenance.get('semantic_contract',{}).get('tasks',[]):
+            if task['kind']=='lookup':topics=task['topics'];as_of=task.get('as_of')
+        if state.status!='waiting_input' or state.goal.kind!='leave_preparation' or not topics:return state
+        saved=state.provenance.get('waiting_lookup') or {}
+        if saved.get('status') in {'completed','blocked','budget_exhausted','failed'}:return state
+        from .schema import Goal
+        if saved.get('run_id'):
+            child=self.engine.store.load(saved['run_id'],actor.user_id)
+        else:
+            remaining=state.budget.model_dump()
+            for limit,counter in [('max_model_calls','model_calls'),('max_tool_calls','tool_calls'),('max_planner_calls','planner_calls'),
+                                  ('max_active_seconds','active_seconds'),('max_reported_tokens','reported_tokens')]:
+                remaining[limit]-=getattr(state.counters,counter)
+                if remaining[limit]<1:return state
+            remaining['max_replans']=max(0,remaining['max_replans']-state.counters.replans)
+            goal=Goal(kind='evidence_lookup',objective='读取用户已明确请求的制度或资料原文',evidence_requirements=topics,min_documents=min(4,len(topics)),as_of=as_of)
+            child=self.engine.create(goal,actor,Budget.model_validate(remaining))
+            with self.engine.store.lock(state.run_id):
+                state=self.engine.store.load(state.run_id,actor.user_id)
+                state.provenance['waiting_lookup']={'run_id':child.run_id,'status':'running','debited':{}}
+                self.engine.store.save(state)
+        child=self.engine.advance(child.run_id,actor)
+        child_result=present(child)
+        with self.engine.store.lock(state.run_id):
+            state=self.engine.store.load(state.run_id,actor.user_id)
+            previous=(state.provenance.get('waiting_lookup') or {}).get('debited',{})
+            actual=child.counters.model_dump()
+            for key,value in actual.items():
+                setattr(state.counters,key,getattr(state.counters,key)+max(0,value-previous.get(key,0)))
+            state.provenance['waiting_lookup']={'run_id':child.run_id,'status':child.status,'counters':actual,
+                'debited':actual,'citations':child_result['citations'],'scope':'Read-only independent document request; leave goal remains pending.'}
+            self.engine._event(state,'independent_lookup_finished',child_run_id=child.run_id,child_status=child.status)
+            self.engine.store.save(state)
+        return state
+
+    def _advance_or_wait(self,state,actor):
+        self.engine.check_compatibility(state)
+        if state.goal.kind=='leave_preparation' and not state.goal.missing_inputs() and state.submission.phase=='none':
+            from agent.app.capabilities.policy_engine import validate_leave_draft,blocking_failures
+            failures=blocking_failures(validate_leave_draft(state.goal.inputs.model_dump())[0])
+            if failures:
+                fields=[]
+                for failure in failures:
+                    keys={'dates':['start_date','end_date'],'working_days':['start_date','end_date'],
+                          'max_days':['start_date','end_date'],'leave_type':['leave_type'],'reason':['reason']}.get(failure.rule,[])
+                    fields.extend(k for k in keys if k not in fields)
+                with self.engine.store.lock(state.run_id):
+                    state=self.engine.store.load(state.run_id,actor.user_id)
+                    state.status='waiting_input';state.missing_inputs=fields;state.pending=[];state.in_flight=None
+                    state.feedback={'code':'NEEDS_USER_INPUT','question':'请假信息未通过业务校验：\n'+
+                        '\n'.join('- '+f.message for f in failures)+'\n请调整：'+'、'.join(FIELD_LABELS[k] for k in fields)}
+                    state.provenance['business_input_checks']={'source':'program_policy_engine','failed_rules':[f.rule for f in failures]}
+                    self.engine._event(state,'input_requires_correction',fields=fields)
+                    self.engine.store.save(state)
+                return self._read_independent_documents(state,actor)
+        return self._read_independent_documents(self.engine.advance(state.run_id,actor),actor)
 
     def turn(self, message, actor, run_id=None, *, today=None,confirmation=None,trace_id="",interpretation=None):
         self.engine._check_data_scope()
@@ -98,17 +202,32 @@ class PlanningConversation:
                     else "已停止后续执行，数据库未查到已提交回执，不会重试此次提交。")
                 result["planning_run_id"]="";return result
             result=present(state);result["task_result"]="上次确认的提交结果尚待核验。请发送“核验提交结果”或“取消”，再开始新的任务。";return result
-        from agent.app.semantics.routing import explicit_confirmation
+        if interpretation is not None and interpretation.get('decision',{}).get('action')=='start':
+            # A fresh validated goal does not consume the previous plan's outputs.
+            # Ownership was checked above; executing submissions are still gated.
+            state=None;run_id=None
+        else:
+            state=self._upgrade_empty_collection(state,actor)
+            if state:run_id=state.run_id
+        from agent.app.semantics.routing import explicit_confirmation,explicit_cancellation
+        if state and explicit_cancellation(message):
+            from .confirmation import ConfirmationCoordinator
+            state=ConfirmationCoordinator(self.engine).cancel(state.run_id,actor)
+            text='已停止当前计划。'+('已提交的申请仍保留。' if state.submission.phase=='verified' else '未执行新的申请提交。')
+            return {'planning_run_id':'','planning_summary':{'status':'cancelled'},'task_result':text,'citations':[],'grounded':False}
         if state and state.submission.phase=="prepared" and (message.strip()=="提交" or explicit_confirmation(message)):
             result=present(state);result["task_result"]="请核对当前草稿并点击下方“确认提交”，确认将绑定此草稿版本。";return result
         if state and interpretation is None and message.strip() in RESUME_COMMANDS:
             # A continuation is an explicit operation on an owner-bound run, not a new semantic goal.
-            return present(self.engine.advance(state.run_id,actor))
+            return present(self._advance_or_wait(state,actor))
         if state and interpretation is None and state.goal.kind=="leave_preparation":
             from .input_grounding import is_field_continuation,ground_leave_inputs,literal_slots
-            literals,_=literal_slots(message,today=today,previous=state.goal.inputs.model_dump())
+            from agent.app.semantics.slots import labeled_leave_update
+            literals=labeled_leave_update({'message':message,'today':today,'active_task':{
+                'kind':'leave','slots':state.goal.inputs.model_dump(),'status':state.status,'confirmation':state.submission.phase=='prepared'}})
             if is_field_continuation(message) and literals:
-                inputs,audit=ground_leave_inputs({},message,previous=state.goal.inputs.model_dump(),today=today)
+                inputs={**state.goal.inputs.model_dump(),**literals}
+                audit={'validator':'closed-labeled-user-fields-v1','literal_fields':list(literals),'source':'program_labeled_leave_update'}
                 changes={k:v for k,v in inputs.items() if state.goal.inputs.model_dump()[k]!=v}
                 if changes:
                     state=self.engine.update_inputs(state.run_id,actor,changes,expected_revision=state.input_revision)
@@ -126,7 +245,7 @@ class PlanningConversation:
                         state.provenance['compiled_user_contract']=contract_audit
                         state.provenance.setdefault('input_grounding',[]).append(audit)
                         self.engine.store.save(state)
-                return present(self.engine.advance(state.run_id,actor))
+                return present(self._advance_or_wait(state,actor))
         started = time.monotonic()
         if state:
             self.engine.check_compatibility(state)
@@ -183,6 +302,7 @@ class PlanningConversation:
                 state.counters.active_seconds += time.monotonic() - started
                 self.engine.store.save(state)
         if decision.action == "cancel":
+            if not explicit_cancellation(message):raise ValueError('CANCELLATION_NOT_EXPLICIT')
             if state:
                 from .confirmation import ConfirmationCoordinator
                 state=ConfirmationCoordinator(self.engine).cancel(state.run_id,actor)
@@ -193,6 +313,9 @@ class PlanningConversation:
                     "task_result": decision.question or "规划目前支持资料读取和本人请假草稿准备。",
                     "citations": [], "grounded": False}
         if decision.action == "start":
+            from agent.app.semantics.interpreter import explicit_leave_obligation
+            if decision.goal.kind=='evidence_lookup' and explicit_leave_obligation(message):
+                raise ValueError('USER_TASK_CONTRACT_INCOMPLETE')
             from .contracts import compile_user_goal
             if decision.goal.kind=="leave_preparation":
                 from .input_grounding import ground_leave_inputs
@@ -263,6 +386,5 @@ class PlanningConversation:
                 state=self.engine.store.load(state.run_id,actor.user_id)
                 state.provenance.setdefault("goal_interpretations",[]).append(interpretation["usage"].get("attempts",[]) if interpretation is not None else self.interpreter.last_trace)
                 self.engine.store.save(state)
-        state = self.engine.advance(state.run_id, actor)
-        return present(state)
+        return present(self._advance_or_wait(state,actor))
 

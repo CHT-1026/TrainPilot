@@ -18,6 +18,12 @@ class LeaveInputs(StrictModel):
     def trim_user_text(cls, value):
         return value.strip() if isinstance(value, str) else value
 
+    @field_validator('leave_type')
+    @classmethod
+    def concrete_type(cls,value):
+        from .input_grounding import GENERIC_LEAVE_TYPES
+        return '' if value in GENERIC_LEAVE_TYPES else value
+
 
 class Goal(StrictModel):
     kind: Literal["evidence_lookup", "leave_preparation"]

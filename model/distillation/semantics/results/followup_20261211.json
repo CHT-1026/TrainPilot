@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-11",
+  "timezone": "Asia/Shanghai",
+  "source_baseline_commit": "4a4d5d21a63d8e36b0a4a57f89c56707649d4d45",
+  "scope": "Targeted development regression of an observed mixed dialogue and synthetic boundary tests; not a fresh blind benchmark or training gain.",
+  "weights_unchanged": true,
+  "new_training_performed": false,
+  "external_teacher_used": false,
+  "model_profile": "Student-Planning-v2.3-Dialogue",
+  "adapter_sha256": {
+    "adapter_sha256": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+    "goal_adapter_sha256": "8ac617097b76869c764aa75c1f910ae4c5684973ca7e4df6034177d3c15ea089",
+    "planner_adapter_sha256": "6aba39bd26b3a8079217b6d3f6b2c9d7b3eaed84db0ef8b26942cf5a436fb610",
+    "planner_business_adapter_sha256": "06f46f1f23baec12b52e5b6911791511433a346b468f8082ad640a8bf1f17374"
+  },
+  "code_tests": {
+    "passed": 614,
+    "total": 614,
+    "new_test_methods": 13,
+    "command": ".venv-agent/Scripts/python.exe -m unittest discover -s agent/tests",
+    "private_log_sha256": "b6ea38aaa7e77a79dc01848b000b2b5f5f8cbbc0260af5cbfa3b0cd17e8b4467"
+  },
+  "real_model_understanding_probe": {
+    "same_intro_before_compound_request": true,
+    "requests": 2,
+    "model_candidates_accepted": 0,
+    "requested_task_kinds_preserved": [
+      "lookup",
+      "leave"
+    ],
+    "final_source": "program_explicit_compound_after_rejected_model",
+    "attempts": [
+      {
+        "attempt": 1,
+        "accepted": false,
+        "code": "EXPLICIT_DRAFT_OBLIGATION_MISSING"
+      },
+      {
+        "attempt": 2,
+        "accepted": false,
+        "code": "SEMANTIC_CONTRACT_INVALID"
+      }
+    ],
+    "counts_as_independent_model_success": false
+  },
+  "final_local_http_sse_regression": {
+    "turns": 13,
+    "passed_checks": 17,
+    "total_checks": 17,
+    "checks": {
+      "both_tasks_preserved": true,
+      "known_reason_and_date_preserved": true,
+      "policy_type_not_assumed": true,
+      "only_real_missing_fields_asked": true,
+      "independent_policy_read": true,
+      "status_is_readonly_not_cancel": true,
+      "status_no_model_or_tool_calls": true,
+      "continue_keeps_fields_and_plan": true,
+      "lookup_not_repeated_on_continue": true,
+      "business_date_problem_explained": true,
+      "weekday_draft_ready": true,
+      "prepared_view_keeps_nonce": true,
+      "generic_type_is_missing": true,
+      "negation_does_not_create_draft": true,
+      "no_draft_is_explained_without_cancel": true,
+      "business_tables_unchanged": true,
+      "own_test_chats_archived": true
+    },
+    "records": [
+      {
+        "case": "same_intro",
+        "current_task": "general_chat",
+        "planning_status": null,
+        "citation_count": 0,
+        "seconds": 5.312
+      },
+      {
+        "case": "original_compound",
+        "current_task": "plan_task",
+        "planning_status": "waiting_input",
+        "citation_count": 2,
+        "seconds": 14.188
+      },
+      {
+        "case": "where_is_draft",
+        "current_task": "draft_status",
+        "planning_status": "waiting_input",
+        "citation_count": 2,
+        "seconds": 0.203
+      },
+      {
+        "case": "continue_original",
+        "current_task": "plan_task",
+        "planning_status": "waiting_input",
+        "citation_count": 2,
+        "seconds": 0.328
+      },
+      {
+        "case": "supply_type_and_end",
+        "current_task": "plan_task",
+        "planning_status": "waiting_input",
+        "citation_count": 2,
+        "seconds": 0.359
+      },
+      {
+        "case": "weekday_replan",
+        "current_task": "plan_task",
+        "planning_status": "awaiting_confirmation",
+        "citation_count": 2,
+        "seconds": 11.469
+      },
+      {
+        "case": "view_prepared_draft",
+        "current_task": "draft_status",
+        "planning_status": "awaiting_confirmation",
+        "citation_count": 2,
+        "seconds": 0.297
+      },
+      {
+        "case": "cancel_only_test_plan",
+        "current_task": "plan_task",
+        "planning_status": "cancelled",
+        "citation_count": 0,
+        "seconds": 0.406
+      },
+      {
+        "case": "generic_leave",
+        "current_task": "plan_task",
+        "planning_status": "waiting_input",
+        "citation_count": 0,
+        "seconds": 2.078
+      },
+      {
+        "case": "cancel_generic_test",
+        "current_task": "plan_task",
+        "planning_status": "cancelled",
+        "citation_count": 0,
+        "seconds": 0.219
+      },
+      {
+        "case": "negated_leave_policy_only",
+        "current_task": "plan_task",
+        "planning_status": "completed",
+        "citation_count": 2,
+        "seconds": 8.797
+      },
+      {
+        "case": "view_missing_draft",
+        "current_task": "draft_status",
+        "planning_status": "completed",
+        "citation_count": 2,
+        "seconds": 0.203
+      },
+      {
+        "case": "cancel_docs_test",
+        "current_task": "plan_task",
+        "planning_status": "cancelled",
+        "citation_count": 0,
+        "seconds": 0.204
+      }
+    ],
+    "business_tables_compared": [
+      "leave_applications",
+      "approval_audit",
+      "idempotency_keys"
+    ],
+    "business_tables_unchanged": true,
+    "submission_confirmation_sent": false,
+    "own_test_chats_archived": 3,
+    "original_history_role_and_content_unchanged": true,
+    "original_history_message_count": 10,
+    "local_service_ready": true
+  },
+  "earlier_attempts_preserved": {
+    "initial_failed_run": {
+      "completed_turns": 5,
+      "labeled_update_seconds": 61.203,
+      "subsequent_context_tokens": 3036,
+      "client_timeout_seconds": 240,
+      "outcome": "Timed out after long intent context; cleanup originally met a busy thread, then succeeded.",
+      "own_test_chats_archived": 1,
+      "business_tables_unchanged": true
+    },
+    "intermediate_success_before_optional_summary_fix": {
+      "turns": 13,
+      "passed_checks": 17,
+      "total_checks": 17,
+      "labeled_update_seconds": 0.391,
+      "cancel_seconds": 10.735
+    },
+    "latency_interpretation": "Development reruns with changed program paths and potentially different cache states; not a controlled model latency comparison."
+  },
+  "calendar_behavior": {
+    "run_date": "2026-12-11",
+    "relative_tomorrow": "2026-12-12",
+    "tomorrow_weekday": "Saturday",
+    "existing_project_policy_excludes_weekends": true,
+    "policy_changed": false,
+    "zero_working_day_request": "Keep known fields and ask for valid dates; do not present a ready or submitted draft.",
+    "valid_weekday_replan_reached": "awaiting_confirmation"
+  },
+  "limitations": [
+    "The actual semantic model still rejected both candidates in the same-intro mixed-request probe; scoped program recovery supplied the complete contract.",
+    "Only supported evidence lookup and own leave preparation are covered; unknown clauses and arbitrary workflows have no new success claim.",
+    "No new blind end-to-end or general semantic accuracy panel was run; historical 160-dialogue and raw semantic scores were not changed.",
+    "No real submission was exercised in this follow-up; submission safety continues to rely on the existing confirmation, permission and state-machine checks.",
+    "Empty, unexecuted collection migration is narrowly code-bound; factual or executed stale checkpoints cannot reuse old receipts.",
+    "Private input and output transcripts, employee fields, model weights and tokenizer files are excluded from publication."
+  ],
+  "reproduction": {
+    "engineering_command": ".venv-agent/Scripts/python.exe -m unittest discover -s agent/tests",
+    "synthetic_followup_command": ".venv-agent/Scripts/python.exe -m unittest agent.tests.test_planning_followup",
+    "historical_graph_comparison_checkout": "4a4d5d21a63d8e36b0a4a57f89c56707649d4d45",
+    "historical_graph_guard": "Current runtime changes refuse the old comparison entry point; run the recorded benchmark from its pinned checkout.",
+    "private_replay": "Uses the owner-authorized original conversation in a new local test chat; only aggregate outcomes and hashes are published."
+  },
+  "evidence_sha256": {
+    "initial_timeout_run": "52d73f2ee30e4ccf45aa68f885b2eab784ee9afa19a1556dd3a5a43c82a025a8",
+    "initial_timeout_cleanup": "e03ddc1bd94110911c6b985780900d8eb9eef4d8e617f66b4e90c82418aab052",
+    "intermediate_success": "6323af0e0f9d6b39cf4180b827ee565346101ee3fb5359c76d9fa38444d92520",
+    "final_success": "cb8b0b775eb441cc8efccdedd6458a61d2733511bc10ef269a83c27b42e4d31e",
+    "same_intro_semantic_probe": "846d45d2c94b8b3b856e98432bfae0730be0616806b09e6f9d026f9b6ce3d4a9",
+    "preservation_and_readiness": "9bf3bc411300ea1ab165e66cde95c19ea44b57814b81a072bbcbcf079a8a8815"
+  },
+  "runtime_hash_encoding": "UTF-8 bytes with CRLF normalized to LF, for public Git reproduction; historic inventory is unchanged.",
+  "runtime_canonical_lf_sha256": {
+    "agent/app/capabilities/policy_engine.py": "af465406fc2a542d9e36d57872765016780af7067b6e833b17269df2ea5224ce",
+    "agent/app/capabilities/retrieval/corpus_tools.py": "f0a3913b8443d89f69f2b4579a4b01873238300a377f331bca42fb3ad76ee8eb",
+    "agent/app/capabilities/retrieval/index_tools.py": "d1e83fc454ebd2abde8e39e820a6543ae19edad035c6b12206f720e826b12278",
+    "agent/app/domain/leave/repository.py": "ecdd3a55d261236023373940119478145de8c1e853bb06db3fa44e2db39048ad",
+    "agent/app/planning/__init__.py": "e740cf98c42a01cc3edf031d887612d3d021dfceb0c3754431e7bce8d1e6b4f7",
+    "agent/app/planning/backend.py": "ba821ace0fc9ce4aeef4682e99f1fc4feb066e9113bccafe9b4358e0b13e67a2",
+    "agent/app/planning/catalog.py": "1ea56a1b394f0fdeda83a38aa70c7be66b1e30ed7abca0fb36b02ca797ea84d7",
+    "agent/app/planning/checkpoint.py": "48e5ae371f0cd060bdb35e375147ff9fa312e83cb0c82fd18b5295c83c32cf5f",
+    "agent/app/planning/cli.py": "c805ae62ce64ef7c8a84025565a0698546ad9038def6c2eb4864e4ac9cbc3c1e",
+    "agent/app/planning/compact.py": "326b5de7091c1ed736e738b0490b69165635ae2796195c253244a686b869cc7a",
+    "agent/app/planning/confirmation.py": "3ee844aa6210557021050c70fd384d415a31bc6e17ccfd5756c66473312b28a0",
+    "agent/app/planning/contracts.py": "f4806e61a677b20490726ab11197faed6dc3a2e357deb0fc9ec1668c54a174e1",
+    "agent/app/planning/conversation.py": "93cdceb4f652c506e970b8fc08393b5fff2b6d7bfa062285dcabb82258c9e9ce",
+    "agent/app/planning/engine.py": "16597e76c5aaa5f0e3ff9c05503d156a77e7bd9335a62788c121e13d8e4bfd0e",
+    "agent/app/planning/fixtures/annual_policy.md": "bfbfa7353f7a0691d32083bd1060adca7253a5c922cba3509401923dae97c43b",
+    "agent/app/planning/goal_protocol.py": "cf5e0ad79cbcbb163380053e85c30496c1cff44a5925e0de3dabdf53fe0c2e35",
+    "agent/app/planning/input_grounding.py": "8278516f2677ce17756f295a9741d607a02bf68340fca6e649107697cc2e15e0",
+    "agent/app/planning/invalidation.py": "cbc1e939b1d73b935ddc37c2d79a23ecec96c3df3e8cbde208f398f12a0e108b",
+    "agent/app/planning/model_router.py": "604ac083bd5cef141a3a876f5f63d646ec7b4740ae18397aece830571beeff25",
+    "agent/app/planning/natural.py": "a9eebc6195b94a781eb3a847a7377495120ef999f4a506588787b39e89d6b3b6",
+    "agent/app/planning/planner.py": "da298aeecfd5c9df943f25748968a07171f8fb750d76a3cb11a6949b473818c2",
+    "agent/app/planning/sandbox.py": "322921263d4e23753e7f506f209e51e00b4abfef10bd78757bca3aa5cabb41be",
+    "agent/app/planning/schema.py": "043ed0d4b0299068729edb40f369bd831e2d3fcfa5b8eddf20a889f165a3df1c",
+    "agent/app/planning/validation.py": "0d5e5f66d1240fbf3956cc4c6cbd21177c13fce9e0c7609588ff2661b857e823",
+    "agent/app/planning/verification.py": "4b33794f19bc2ba12759aa094ad5959288a3ee5568aec5040bb6065810b6e199",
+    "agent/app/semantics/__init__.py": "a60011920a2029ec94f259988be2372bedd920ec4500b35e0c981993e5b1bedc",
+    "agent/app/semantics/context.py": "dd9e39101ec4fc0287bcfff2e9240e158b80789cf611aa36789cc13ceffd5b52",
+    "agent/app/semantics/interpreter.py": "b6a4e74b80d975f60031cd824393de1fe59a4a02c8622fda43198786ea89f47c",
+    "agent/app/semantics/obligations.py": "16a72178ede3c34728991913e36c5384c92c38aafe442e787f6a3d6524ceb565",
+    "agent/app/semantics/protocol.py": "2fdcffa5a97e867d7f1356dfe04b579e3cb6ed7032aed25f83228938a36aaf82",
+    "agent/app/semantics/routing.py": "67331014c92fd87550d3af49419940c0c96c8f596f4e280a21072c9853091fae",
+    "agent/app/semantics/schema.py": "0842ac39ef984bd99c9c537f0ed3402404dbf085847b61962656fba3b5070d0c",
+    "agent/app/semantics/slots.py": "e98b0a4b6212a6213d1f11069173b7f8cacdd6bdc69ecdd542ca938c929feda1",
+    "agent/app/services/leave_service.py": "d50769de8db349de4794e17ec60620aabeb272811cb676cd9a2e0a1620ba6431",
+    "agent/app/workflows/chat_agent.py": "a006962d4ff2cd3d186821029a367efe7e657518b33d1a3b395874d8d85b84fc",
+    "agent/app/workflows/chat_nodes/leave.py": "d5de06fc46bbecec40936323b8d334a189fe51814da6d4c00fd558dc0a3184a5",
+    "agent/app/workflows/chat_nodes/planning.py": "38d1ce02556ad5efb3183a18dbff608b20b22ce1b78eaf84b3887f932517b33c",
+    "agent/app/workflows/chat_nodes/semantic.py": "5738f4305cc3d04e119d2c09e5d9ba64cbbf3381b2c4b0aabd0a5c22a8ae158d",
+    "agent/app/workflows/chat_nodes/summarize.py": "ff657b010e0369e20cbed0f3749a347cdba39e4b276db129863c20f91281cb9b",
+    "agent/config/local_demo.json": "258fab179dba92320e48ae6d5658aa6e39b7321d8b2e02bd5940e4506e253351",
+    "agent/tests/test_planning_followup.py": "238e06d037d2b513e4a43c3ffdcd90fc2583215b3ebcccbd7f8541b2f1350c92",
+    "model/distillation/semantics/reproduce_graph_baseline.py": "5101702c89fd1e48abad8d55b4dcfbf30e477bb482e09f4848656cf8a9081da1"
+  },
+  "weights_published": false,
+  "raw_real_employee_transcripts_published": false
+}

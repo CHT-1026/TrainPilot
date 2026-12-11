@@ -30,10 +30,31 @@ def create_semantic_nodes(nodes, *, interpreter=None):
         if state.get("planning_confirmation"):
             return {"semantic_route": "plan_task", "semantic_decision": {}, "semantic_usage": {}, "semantic_goal_decision": None}
         try:
+            from agent.app.semantics.routing import explicit_cancellation,draft_status_question
+            from agent.app.planning.conversation import RESUME_COMMANDS
+            bound=bool(state.get('planning_run_id') or state.get('pending_action') or (state.get('dialog_state') or {}).get('active_collection'))
+            if bound and draft_status_question(state['user_message']):
+                return {'semantic_route':'draft_status','semantic_decision':{},'semantic_goal_decision':None,
+                        'semantic_usage':{'requests':0,'reported_tokens':0,'source':'program_owned_draft_status'}}
             from langgraph.config import get_stream_writer
             try:get_stream_writer()({"type":"status","stage":"understanding","phase":"progress"})
             except RuntimeError:pass
             context = context_from_state(state)
+            from agent.app.planning.input_grounding import is_field_continuation
+            from agent.app.semantics.slots import labeled_leave_update
+            if state.get('planning_run_id') and is_field_continuation(state['user_message']) and labeled_leave_update(context):
+                return {'semantic_route':'plan_task','semantic_decision':{},'semantic_goal_decision':None,
+                        'semantic_usage':{'requests':0,'reported_tokens':0,'source':'program_labeled_leave_update'}}
+            if context['active_task'] and (explicit_cancellation(state['user_message']) or state['user_message'].strip() in RESUME_COMMANDS):
+                cancel=explicit_cancellation(state['user_message'])
+                if state.get('planning_run_id'):
+                    update={'semantic_route':'plan_task','semantic_goal_decision':None}
+                elif cancel:
+                    from agent.app.semantics.schema import SemanticDecision
+                    update=route(SemanticDecision(act='cancel'),state,planning_enabled=get_settings().planning_enabled,active_task=context['active_task'])
+                else:update={'semantic_route':'draft_status','semantic_goal_decision':None}
+                return {**update,'semantic_decision':{'act':'cancel' if cancel else 'resume','tasks':[],'question':''},
+                        'semantic_usage':{'requests':0,'reported_tokens':0,'source':'program_explicit_control'}}
             from agent.app.semantics.routing import explicit_confirmation
             if state.get("planning_run_id") and context["active_task"] and context["active_task"].get("confirmation") and explicit_confirmation(state["user_message"]):
                 return {"semantic_route":"plan_task","semantic_decision":{"act":"confirm","tasks":[],"question":""},

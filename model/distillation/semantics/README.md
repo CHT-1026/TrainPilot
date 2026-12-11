@@ -62,6 +62,6 @@ python -m model.distillation.semantics.progressive_train \
 
 教师调用在配置了获准端点的本机执行；训练服务器只接收虚构数据、校验结果与源码。图采集／验收环境使用锁定 Agent 依赖和训练环境的 Torch，普通推理环境不要求安装 `datasets`。选择完成后，可分别使用 `evaluate --source .../expression_states.jsonl` 与 `progressive_graph_eval --source .../expression_holdout.jsonl --count 160` 运行原始和连续任务对照；均需传入 `--adapter` 与新的 `--output` 路径。首次失败、启动器重试、逐题输出和完整哈希保留在私有运行目录。
 
-第三轮候选未通过旧能力和本机资料问答门槛，当前保留语义 V2。`progressive_graph_eval` 默认使用最终程序恢复；重现第三轮原始连续对照时使用 `reproduce_graph_baseline`，其 `fixtures` 保存恢复前解释器与字段规范化源码，哈希与原运行一致。两者使用同一学生、工具范围和冻结话语，程序修复收益单列为已观察题目的回放，原始模型分数不重写。详见 [保留版统计](results/retained_semantic_v2.json)。
+第三轮候选未通过旧能力和本机资料问答门槛，当前保留语义 V2。原连续对照和首轮程序恢复固定在提交 `4a4d5d21a63d8e36b0a4a57f89c56707649d4d45`；重现时在该提交的独立副本运行 `reproduce_graph_baseline`，其 `fixtures` 保存恢复前解释器与字段规范化源码。入口检查基础程序指纹，避免后续业务修复悄悄改变旧分数。`progressive_graph_eval` 使用所在提交的工作流，后续修复须另作开发回归，不能覆盖原始模型分数。详见 [历史保留版统计](results/retained_semantic_v2.json)。
 
 详见 [RESULTS.md](RESULTS.md) 和 [最终部署版本说明](../../releases/student-semantic-v2-20261211/README.md)。

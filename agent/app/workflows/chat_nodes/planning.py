@@ -64,6 +64,29 @@ def make_conversation():
 
 
 def create_planning_nodes(*, conversation_factory=None):
+    def draft_status(state):
+        from agent.app.planning.conversation import present,FIELD_LABELS
+        from agent.app.planning.input_grounding import GENERIC_LEAVE_TYPES
+        base={'intent':'planning','current_task':'draft_status','answer_method':'program_owned_draft_status',
+              'pending_action':state.get('pending_action'),'conversation_context':state.get('conversation_context',{}),
+              'dialog_state':state.get('dialog_state',{})}
+        if state.get('planning_run_id'):
+            from agent.app.planning.checkpoint import FileCheckpoints
+            root=Path(__file__).resolve().parents[4]
+            saved=FileCheckpoints(root/'runs/planning_chat').load(state['planning_run_id'],actor_from_state(state).user_id)
+            if saved.status=='waiting_input':saved.missing_inputs=list(dict.fromkeys(saved.goal.missing_inputs()+saved.missing_inputs))
+            result=present(saved)
+            if saved.goal.kind!='leave_preparation':
+                result['task_result']='当前保存的是资料查询计划，尚未生成请假草稿；原计划和记录已保留。\n\n'+result['task_result']
+            return {**base,**result}
+        fields=(state.get('pending_action') or {}).get('draft') or (state.get('conversation_context') or {}).get('accumulated_extracted_info') or {}
+        known={k:v for k,v in fields.items() if k in FIELD_LABELS and v and not(k=='leave_type' and v in GENERIC_LEAVE_TYPES)}
+        text='当前草稿已准备，尚未提交。' if state.get('pending_action') else '当前仍在收集请假信息，尚未生成完整草稿。'
+        if known:text+='\n\n已记录：\n'+'\n'.join(f'{FIELD_LABELS[k]}：{v}' for k,v in known.items())
+        missing=[FIELD_LABELS[k] for k in FIELD_LABELS if k not in known]
+        if missing:text+='\n\n请补充：'+'、'.join(missing)
+        return {**base,'task_result':text,'citations':[],'grounded':False}
+
     async def plan_task(state):
         base = {"intent": "planning", "current_task": "plan_task", "answer_method": "model_planning",
                 "pending_action": None, "last_result": None, "extracted_info": {},
@@ -110,5 +133,5 @@ def create_planning_nodes(*, conversation_factory=None):
                 "pending_action":state.get("pending_action"),"conversation_context":state.get("conversation_context",{}),
                 "dialog_state":state.get("dialog_state",{})}
 
-    return {"plan_task": plan_task,"plan_side_lookup":plan_side_lookup}
+    return {"plan_task": plan_task,"plan_side_lookup":plan_side_lookup,'draft_status':draft_status}
 

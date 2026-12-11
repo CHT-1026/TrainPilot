@@ -8,8 +8,17 @@ def clip(text,limit=600):
     return text if len(text)<=limit else text[:limit//2-2]+"\n…\n"+text[-limit//2+1:]
 
 
+def assistant_context(text):
+    # The intent model needs the last question/state, not repeated full evidence.
+    # Original messages and retrieval receipts remain in their existing stores.
+    text=str(text)
+    for marker in ['\n\n已读取的资料原文：','\n\n以下是检索到的原文片段']:
+        if marker in text:text=text.partition(marker)[0]+'\n[资料原文保留在会话记录中]'
+    return clip(text,240)
+
+
 def semantic_context(message, *, history=(), active_task=None, last_question="", today=None, summary=""):
-    recent = [{"role": m["role"], "content": clip(m.get("content", ""))}
+    recent = [{"role": m["role"], "content": assistant_context(m.get('content','')) if m['role']=='assistant' else clip(m.get("content", ""))}
               for m in history if m.get("role") in {"user", "assistant"}][-8:]
     # ChatState already appends this turn. Do not feed it twice.
     if recent and recent[-1] == {"role": "user", "content": clip(message)}:
@@ -40,7 +49,7 @@ def context_from_state(state, *, today=None):
                       "slots": {k: v for k, v in saved.goal.inputs.model_dump().items() if v},
                       "topics": saved.goal.evidence_requirements if saved.goal.kind == "evidence_lookup" else [],
                       "as_of": saved.goal.as_of, "status": saved.status,
-                      "missing": saved.missing_inputs, "confirmation": saved.submission.phase == "prepared"}
+                      "missing": list(dict.fromkeys(saved.goal.missing_inputs()+saved.missing_inputs)), "confirmation": saved.submission.phase == "prepared"}
     pending = state.get("pending_action")
     accumulated = (state.get("conversation_context") or {}).get("accumulated_extracted_info") or {}
     collecting=(state.get("dialog_state") or {}).get("active_collection")=="leave"

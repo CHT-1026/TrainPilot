@@ -8,6 +8,7 @@
 学生仍基于项目 Full SFT Qwen3-1.7B，语义 adapter 独立训练；普通工具 v4、资料规划 v2.1 与业务规划 v2 分工保留。程序控制真实工具、权限、状态机、确认与数据库终态。
 扩量数据、教师改写、学生训练状态、连续对话与旧业务回归分别记录在 [语义学习实验](model/distillation/semantics/README.md)和[完整结果](model/distillation/semantics/RESULTS.md)。合成题分数不能代替实际多轮完成率。
 当前保留 [语义学生 V2](model/releases/student-semantic-v2-20261211/README.md)；第三轮候选因旧能力和资料侧问退化未被采用。新表达原始模型为 730/767，修复后同题回放的终态与中间步骤成绩分开报告。
+追加的[完整对话修复](agent/app/planning/RESULTS_FOLLOWUP_20261211.md)覆盖多任务遗漏、草稿追问误取消、占位假别、独立资料读取与长上下文超时；它是同一权重上的程序修复，历史评测成绩单独保留。
 
 自主规划的 [当前使用方法](agent/app/planning/CURRENT_PLANNING.md)覆盖可执行依赖计划、结果驱动重规划、选择性失效、断点恢复、草稿修改和版本绑定确认。
 网页勾选“自主规划”后输入目标，支持资料原文与本人请假流程；核对草稿并点击当前版本“确认提交”才会写库。
