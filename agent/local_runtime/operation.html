@@ -174,6 +174,26 @@ textarea{resize:vertical;min-height:104px;max-height:280px;line-height:1.7}
  .login h1{font-size:22px}
  #toast{margin:12px;padding:0}
 }
+#applications{padding:0;width:min(620px,94vw);max-height:88dvh;border:1px solid var(--surface-3);border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-float)}
+#applications::backdrop{background:rgba(15,23,42,.36)}
+#applications .case-head,.case-row,.case-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#applications .case-head{position:sticky;top:0;background:var(--surface);padding:16px 20px;border-bottom:1px solid var(--surface-3);z-index:1}
+#applications h2{font-size:18px;margin:0}
+#caseBody{padding:6px 20px 20px;overflow-wrap:anywhere}
+#caseBody .case-row{width:100%;text-align:left;margin:10px 0;background:var(--surface-2);padding:14px}
+#caseBody .case-row:hover{background:var(--accent-soft)}
+.case-tag{color:var(--accent-strong);background:var(--accent-soft);border-radius:8px;padding:3px 8px;font-size:13px}
+.case-tag.approved{background:var(--ok-bg);color:var(--ok-ink)}
+.case-tag.rejected{color:var(--danger);background:var(--surface-3)}
+.case-alert{color:var(--warn-ink);background:var(--warn-bg);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px}
+.case-note{white-space:pre-wrap;color:var(--ink-2);font-size:14px}
+.case-events{list-style:none;padding:0 0 0 16px;border-left:2px solid var(--surface-3);margin:16px 6px}
+.case-events li{position:relative;margin:0 0 16px}
+.case-events li::before{content:"";position:absolute;left:-21px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.case-actions{margin-top:12px;justify-content:flex-start}
+.case-actions .reject{color:var(--danger)}
+#caseBody textarea{min-height:72px;max-height:155px}
+.case-review{margin:12px 0 4px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface-2);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
 </style>
 </head>
 <body>
@@ -227,6 +247,12 @@ textarea{resize:vertical;min-height:104px;max-height:280px;line-height:1.7}
 <div id="messages"><div class="empty">可以问“公司叫什么名字？”，也可以从“查询我的申请”开始。</div></div>
 <div class="composer"><label class="hint"><input id="planningMode" type="checkbox" style="width:auto;margin-right:8px">自主规划：查资料、核对申请、准备并确认草稿</label><textarea id="message" maxlength="2000" placeholder="例如：查一下年假制度和我的申请，检查日期冲突，再帮我准备请假草稿。"></textarea><div class="compose-bottom"><div class="hint">规划模式展示实际步骤。提交须确认当前草稿版本，修改后需重新确认。</div><button id="send" class="primary">发送消息<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button></div><div id="conversationId"></div></div>
 </section></main>
+<dialog id="applications" aria-labelledby="caseTitle">
+<div class="case-head"><h2 id="caseTitle">我的申请</h2><div>
+<button id="caseRefresh" type="button">刷新</button>
+<button id="caseClose" class="ghost" type="button">关闭</button></div></div>
+<div id="caseBody" aria-live="polite"></div>
+</dialog>
 <div id="jobDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="jobTitle" aria-hidden="true" inert>
 <div class="drawer-panel">
 <div class="drawer-head"><h2 id="jobTitle">后台任务</h2><div class="drawer-actions">
@@ -247,7 +273,7 @@ const $=id=>document.getElementById(id);
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let token="",currentUser=null,threadId="",busy=false,modelReady=false;
 function toast(text,good=false){$("toast").textContent=text||"";$("toast").classList.toggle("good",!!good);}
-function lock(value){busy=value;["send","newSession","archiveOld","archiveEmpty","queryMine","askCompany","leaveTemplate","logout"].forEach(id=>$(id).disabled=value);$("send").disabled=value||!modelReady;$("pending").disabled=value||!currentUser||!["admin","manager"].includes(currentUser.role);document.querySelectorAll(".session,.session-action").forEach(b=>b.disabled=value);}
+function lock(value){busy=value;["send","newSession","archiveOld","archiveEmpty","queryMine","askCompany","leaveTemplate","logout"].forEach(id=>$(id).disabled=value);$("send").disabled=value||!modelReady;$("pending").disabled=value||!currentUser||!["admin","manager","hr"].includes(currentUser.role);document.querySelectorAll(".session,.session-action").forEach(b=>b.disabled=value);}
 async function api(path,options){
  const requestToken=token;
  const opts=Object.assign({},options||{});opts.headers=Object.assign({},opts.headers||{},token?{"Authorization":"Bearer "+token}:{});
@@ -399,7 +425,7 @@ async function openInitialSession(){
 async function loadHistory(id){
  if(busy)return;lock(true);toast("");
  try{const data=await api("/api/chat/history?thread_id="+encodeURIComponent(id));setThread(id);$("messages").replaceChildren();
-  if(data.data.messages.length){data.data.messages.forEach(m=>message(m.role,m.content));}
+  if(data.data.messages.length){data.data.messages.forEach(m=>message(m.role,m.content));if(data.data.pending_action)showReview($("messages"),data.data.pending_action,id);}
   else{const empty=document.createElement("div");empty.className="empty";empty.textContent="可以问“公司叫什么名字？”，也可以从“查询我的申请”开始。";$("messages").append(empty);}
   await sessions();}
  catch(e){toast(e.message);}finally{lock(false);}
@@ -414,11 +440,11 @@ $("loginForm").onsubmit=async event=>{
  }catch(e){token="";currentUser=null;$("loginPanel").classList.remove("hidden");$("workspace").classList.add("hidden");$("logout").classList.add("hidden");toast("登录或会话创建失败："+e.message);}
  finally{$("loginButton").disabled=false;lock(false);}
 };
-$("logout").onclick=()=>{token="";currentUser=null;threadId="";setJobsOpen(false);jobsSignature="";openJobId="";$("jobList").replaceChildren();$("messages").replaceChildren();$("sessions").replaceChildren();$("archivedSessions").replaceChildren();$("archiveGroup").classList.add("hidden");$("archiveOld").classList.add("hidden");$("archiveEmpty").classList.add("hidden");$("userLabel").textContent="";$("loginPanel").classList.remove("hidden");$("workspace").classList.add("hidden");$("logout").classList.add("hidden");toast("");};
+$("logout").onclick=()=>{closeCases();token="";currentUser=null;threadId="";setJobsOpen(false);jobsSignature="";openJobId="";$("jobList").replaceChildren();$("messages").replaceChildren();$("sessions").replaceChildren();$("archivedSessions").replaceChildren();$("archiveGroup").classList.add("hidden");$("archiveOld").classList.add("hidden");$("archiveEmpty").classList.add("hidden");$("userLabel").textContent="";$("loginPanel").classList.remove("hidden");$("workspace").classList.add("hidden");$("logout").classList.add("hidden");toast("");};
 $("newSession").onclick=async()=>{lock(true);toast("");try{await createSession();}catch(e){toast(e.message);}finally{lock(false);}};
-async function send(text,planningConfirmation=null){
+async function send(text,planningConfirmation=null,actionConfirmation=null){
  if(busy||!text.trim())return;if(!modelReady){toast("模型接口尚未就绪，请先更新密钥并重启服务。");return;}
- lock(true);toast("");const outgoing=text.trim();$("message").value="";message("user",outgoing);const answer=message("assistant","正在处理，请稍候……");
+ lock(true);toast("");const outgoing=text.trim();if(!actionConfirmation&&!planningConfirmation&&$("message").value.trim()===outgoing)$("message").value="";message("user",outgoing);const answer=message("assistant","正在处理，请稍候……");
  let accumulated="",complete=false,failure="",started=false;
  function show(chunk,replace){
   if(replace){accumulated=chunk||"";started=true;inkFill(answer,accumulated);}
@@ -426,7 +452,7 @@ async function send(text,planningConfirmation=null){
   answer.dataset.raw=accumulated;
  }
  try{
- const r=await fetch("/api/chat/stream",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({thread_id:threadId,user_message:outgoing,planning_mode:!!planningConfirmation||$("planningMode").checked,planning_confirmation:planningConfirmation})});
+ const r=await fetch("/api/chat/stream",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({thread_id:threadId,user_message:outgoing,planning_mode:!actionConfirmation&&(!!planningConfirmation||$("planningMode").checked),planning_confirmation:planningConfirmation,action_confirmation:actionConfirmation})});
  if(!r.ok){const data=await r.json();throw new Error(data.detail||data.message||"请求失败");}
  const reader=r.body.getReader(),decoder=new TextDecoder("utf-8");let buffer="";
  function handle(block){
@@ -448,11 +474,18 @@ async function send(text,planningConfirmation=null){
    else if(finalText.startsWith(accumulated)){show(finalText.slice(accumulated.length),false);}
    else{show(finalText,true);}
     if(data.understanding&&data.understanding.act){
-     const kinds={lookup:"查阅资料",leave:"准备请假",mine:"本人申请",pending:"待审批申请",approve:"审批预览",withdraw:"撤销预览",suggest:"审批建议",chat:"日常交流",unsupported:"未接入操作"};
+     const kinds={progress:"申请进度",lookup:"查阅资料",leave:"准备请假",mine:"本人申请",pending:"待审批申请",approve:"审批预览",withdraw:"撤销预览",suggest:"审批建议",chat:"日常交流",unsupported:"未接入操作"};
      const acts={revise:"修改当前草稿",answer:"补充当前草稿",resume:"继续当前计划",confirm:"确认当前操作",cancel:"取消当前草稿",clarify:"需要补充说明"};
      const hint=document.createElement("div");hint.className="hint";
      hint.textContent="已理解："+(acts[data.understanding.act]||(data.understanding.tasks||[]).map(t=>kinds[t.kind]||"其他任务").join("、"));
      answer.append(hint);
+    }
+    document.querySelectorAll(".case-review").forEach(el=>el.remove());
+    if(data.pending_action)showReview(answer,data.pending_action,data.thread_id);
+    const receipt=data.last_result?.data?.application||data.planning?.database_terminal;
+    if(receipt?.app_id&&data.current_task!=="application_progress"){
+     const link=caseButton("查看最新进度",()=>openCases("mine",receipt.app_id));
+     answer.append(link);
     }
     if(data.planning&&data.planning.status){
     const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");
@@ -489,9 +522,123 @@ async function send(text,planningConfirmation=null){
 }
 $("send").onclick=()=>send($("message").value);
 $("message").addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();send($("message").value);}});
-$("queryMine").onclick=()=>send("查询我的请假申请。");
+function caseElement(tag,text,style=""){
+ const el=document.createElement(tag);el.className=style;el.textContent=text;return el;
+}
+function caseButton(label,fn,style=""){
+ const el=caseElement("button",label,style);el.type="button";el.onclick=fn;return el;
+}
+function showReview(parent,pending,id){
+ const d=pending.draft||{},a=d.application||d;
+ const label=pending.action_type==="submit_leave"?"确认提交":pending.action_type==="cancel_leave"?"确认撤销":
+   pending.action_type==="approve"?({approved:"确认通过",rejected:"确认驳回"})[d.decision]:null;
+ if(!label||!pending.action_id||!pending.draft_version)return;
+ const review=caseElement("div","","case-review");
+ const summary=[label.slice(2)+" · "+(a.app_id||"请假草稿")+" · 第 "+pending.draft_version+" 版",
+  [a.employee_name,a.leave_type,a.start_date+" 至 "+a.end_date,a.step_label].filter(Boolean).join(" · "),
+  a.reason?"事由 "+a.reason:"",d.comments?"审批意见 "+d.comments:"",a.pending_notice].filter(Boolean).join("\n");
+ review.append(caseElement("div",summary));
+ const controls=caseElement("div","","case-actions");
+ controls.append(caseButton(label,()=>{
+  if(threadId!==id||busy)return;
+  send(label,null,{action_id:pending.action_id,draft_version:pending.draft_version});
+ },"primary"));
+ review.append(controls);parent.append(review);
+}
+let caseKind="mine",caseOffset=0,caseId="",caseGeneration=0;
+const caseLimit=8;
+function clearCases(){caseGeneration++;caseId="";$("caseBody").replaceChildren();}
+function closeCases(){$("applications").close();clearCases();}
+$("applications").addEventListener("close",()=>{if(!$("applications").open)clearCases();});
+$("caseClose").onclick=closeCases;
+$("caseRefresh").onclick=()=>loadCases(caseId);
+function openCases(kind,id=""){
+ caseKind=kind;caseOffset=0;
+ if(!$("applications").open)$("applications").showModal();
+ return loadCases(id);
+}
+async function loadCases(id=""){
+ const generation=++caseGeneration,body=$("caseBody"),dialog=$("applications");
+ caseId=id;dialog.scrollTop=0;
+ $("caseTitle").textContent=id?"申请详情":caseKind==="mine"?"我的申请":"待我审批";
+ body.replaceChildren(caseElement("p","正在读取最新记录…","case-note"));
+ const current=()=>dialog.open&&generation===caseGeneration;
+ try{
+  const path=id?encodeURIComponent(id)+"/progress":caseKind+"?limit="+caseLimit+"&offset="+caseOffset;
+  const data=(await api("/api/approvals/"+path)).data;
+  if(!current())return;
+  body.replaceChildren();
+  if(id){renderCase(data,generation);return;}
+  if(!data.items.length&&caseOffset>0){caseOffset=Math.max(0,caseOffset-caseLimit);return loadCases();}
+  body.append(caseElement("p",data.total?"共 "+data.total+" 条 · 选择申请查看进度和审批意见":caseKind==="mine"?"暂无申请记录。":"目前没有需要你处理的审批。","case-note"));
+  for(const item of data.items){
+   const row=caseButton("",()=>loadCases(item.app_id),"case-row");
+   const text=caseElement("div",[caseKind==="mine"?"":item.employee_name,item.leave_type,item.leave_days+" 个工作日"].filter(Boolean).join(" · "));
+   text.append(caseElement("div",item.start_date+" 至 "+item.end_date,"case-note"),caseElement("div",item.app_id,"hint"));
+   if(item.pending_notice)text.append(caseElement("div",item.pending_notice,"case-alert"));
+   row.append(text,caseElement("span",item.status==="pending"?item.step_label:item.status_label,"case-tag "+item.status));body.append(row);
+  }
+  if(data.total>caseLimit){
+   const nav=caseElement("div","","case-actions"),previous=caseButton("上一页",()=>{caseOffset-=caseLimit;loadCases();}),
+    next=caseButton("下一页",()=>{caseOffset+=caseLimit;loadCases();});
+   previous.disabled=caseOffset===0;next.disabled=caseOffset+data.items.length>=data.total;
+   nav.append(previous,caseElement("span","第 "+(caseOffset/caseLimit+1)+" 页"),next);body.append(nav);
+  }
+ }catch(error){
+  if(current())body.replaceChildren(caseElement("p",error.message),caseButton("返回列表",()=>loadCases()));
+ }
+}
+function renderCase(data,generation){
+ const body=$("caseBody"),item=data.application;
+ body.append(caseButton("← 返回列表",()=>loadCases(),"ghost"),
+  caseElement("h3",item.employee_name+" · "+item.leave_type+" · "+item.leave_days+" 个工作日"),
+  caseElement("span",item.status==="pending"?item.step_label:item.status_label,"case-tag "+item.status),
+  caseElement("p",item.start_date+" 至 "+item.end_date+"\n"+item.app_id+"\n事由 "+item.reason,"case-note"),
+  caseElement("strong",data.next_step));
+ if(item.pending_notice)body.append(caseElement("div",item.pending_notice,"case-alert"));
+ const timeline=caseElement("ol","","case-events");
+ for(const event of data.timeline){
+  const line=caseElement("li",event.label);
+  const role=({manager:"主管",employee:"员工",hr:"HR",admin:"管理员",finance:"财务"})[event.role]||"经办人";
+  line.append(caseElement("div",role+" · "+event.time,"hint"));
+  if(event.comment)line.append(caseElement("div",event.comment,"case-note"));timeline.append(line);
+ }
+ body.append(timeline);
+ if(!data.can_approve&&!data.can_withdraw)return;
+ const actions=caseElement("div","","case-actions"),opinion=caseElement("textarea","");
+ opinion.setAttribute("aria-label","审批意见");opinion.maxLength=500;opinion.placeholder="审批意见（驳回时必填）";
+ const feedback=caseElement("p","预览会新建独立会话，核对并确认后才会写入。","hint");
+ async function preview(kind){
+  if(generation!==caseGeneration||busy)return;
+  const comment=opinion.value.trim().replace(/[\r\n]+/g," ");
+  if(kind==="驳回"&&!comment){feedback.textContent="请填写驳回原因。";opinion.focus();return;}
+  if(!modelReady){feedback.textContent="服务尚未就绪，请检查运行状态。";return;}
+  const cmd=kind+" "+item.app_id+(comment?"，审批意见："+comment:"");
+  closeCases();lock(true);
+  try{await createSession();}catch(e){toast(e.message);return;}finally{lock(false);}
+  await send(cmd);
+ }
+ if(data.can_approve){
+  const suggestion=caseElement("div","","case-note");
+  const check=caseButton("查看审批建议",async()=>{
+   check.disabled=true;suggestion.textContent="正在核对申请与制度…";
+   try{
+    const response=await api("/api/approvals/"+encodeURIComponent(item.app_id)+"/suggestion",{method:"POST"});
+    if(generation!==caseGeneration)return;
+    suggestion.textContent=response.data.application.version===item.version?response.message:"申请已变更，请刷新后重新核对。";
+   }catch(e){if(generation===caseGeneration)suggestion.textContent=e.message;}
+   finally{check.disabled=false;}
+  });
+  body.append(check,suggestion);
+  body.append(opinion);
+  actions.append(caseButton("预览通过",()=>preview("通过"),"primary"),caseButton("预览驳回",()=>preview("驳回"),"reject"));
+ }
+ if(data.can_withdraw)actions.append(caseButton("预览撤销",()=>preview("撤销申请"),"reject"));
+ body.append(actions,feedback);
+}
+$("queryMine").onclick=()=>openCases("mine");
 $("askCompany").onclick=()=>send("公司叫什么名字？");
-$("pending").onclick=()=>send("查看待审批申请。");
+$("pending").onclick=()=>openCases("pending");
 $("leaveTemplate").onclick=()=>{
  const start=new Date();start.setDate(start.getDate()+7);
  while([0,6].includes(start.getDay()))start.setDate(start.getDate()+1);

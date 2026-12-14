@@ -205,6 +205,8 @@ class LeaveApplicationService:
         *,
         idempotency_key: str | None = None,
         trace_id: str = "",
+        expected_version: int | None = None,
+        expected_step: str | None = None,
     ) -> ToolResult:
         decision = normalize_decision(decision_raw)
         if not decision:
@@ -213,20 +215,25 @@ class LeaveApplicationService:
             return ToolResult.failure("INVALID_ARGS", "驳回时必须填写审批意见")
 
         with self._transaction() as conn:
+            row = repo.get_application(conn, app_id, for_update=True)
+            if not row:
+                return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
             if idempotency_key:
                 cached = repo.get_idempotent(
                     conn, idempotency_key, user_id=actor.user_id, endpoint="leave.approve"
                 )
                 if cached:
+                    if ((cached.get("data") or {}).get("application", {}).get("app_id") != app_id
+                            or cached["data"].get("decision") != decision):
+                        return ToolResult.failure("CONFLICT", "操作编号与申请不匹配，请重新预览")
                     return ToolResult(**cached)
-
-            row = repo.get_application(conn, app_id, for_update=True)
-            if not row:
-                return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
 
             permission = check_approval_permission(actor, row)
             if not permission.ok:
                 return ToolResult.failure(permission.code, permission.message)
+            if ((expected_version is not None and expected_version != row["version"])
+                    or (expected_step is not None and expected_step != row["approval_step"])):
+                return ToolResult.failure("CONFLICT", "申请版本或审批环节已变化，请重新查看并预览，未执行本次操作。")
 
             row["requires_hr"] = requires_hr(row["leave_type"], int(row["leave_days"]))
             current_step = row.get("approval_step") or STEP_MANAGER
@@ -296,21 +303,28 @@ class LeaveApplicationService:
         *,
         idempotency_key: str | None = None,
         trace_id: str = "",
+        expected_version: int | None = None,
+        expected_step: str | None = None,
     ) -> ToolResult:
         with self._transaction() as conn:
+            row = repo.get_application(conn, app_id, for_update=True)
+            if not row:
+                return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
             if idempotency_key:
                 cached = repo.get_idempotent(
                     conn, idempotency_key, user_id=actor.user_id, endpoint="leave.cancel"
                 )
                 if cached:
+                    if (cached.get("data") or {}).get("application", {}).get("app_id") != app_id:
+                        return ToolResult.failure("CONFLICT", "操作编号与申请不匹配，请重新预览")
                     return ToolResult(**cached)
 
-            row = repo.get_application(conn, app_id, for_update=True)
-            if not row:
-                return ToolResult.failure("NOT_FOUND", f"未找到申请 {app_id}")
             permission = check_cancel_permission(actor, row)
             if not permission.ok:
                 return ToolResult.failure(permission.code, permission.message)
+            if ((expected_version is not None and expected_version != row["version"])
+                    or (expected_step is not None and expected_step != row["approval_step"])):
+                return ToolResult.failure("CONFLICT", "申请版本或审批环节已变化，请重新查看并预览，未执行本次操作。")
 
             if not repo.cancel_application(
                 conn, app_id=app_id, expected_version=int(row.get("version") or 0)
@@ -370,6 +384,23 @@ class LeaveApplicationService:
             "offset": offset,
         }
         return ToolResult.success(data=data, message=format_pending(data))
+
+    @_tool_boundary("查询申请进度", "暂时无法读取申请进度，请稍后重试")
+    def progress(self, actor: UserContext, app_id: str) -> ToolResult:
+        from agent.app.domain.leave.presenter import format_progress, progress_data
+
+        with self._connection() as conn:
+            row = repo.get_application(conn, app_id)
+            if not row or not check_view_permission(actor, row).ok:
+                return ToolResult.failure("NOT_FOUND", "未找到可查看的申请，请核对编号或查看我的申请。")
+            history = repo.list_audit(conn, app_id)
+            # With autocommit reads, ensure the timeline didn't straddle a transition.
+            fresh = repo.get_application(conn, app_id)
+            if not fresh or not check_view_permission(actor, fresh).ok or fresh["version"] != row["version"]:
+                return ToolResult.failure("CONFLICT", "申请刚刚发生变化，请刷新进度。", retryable=True)
+        data = progress_data(row, history, can_approve=check_approval_permission(actor, row).ok,
+                             can_withdraw=check_cancel_permission(actor, row).ok)
+        return ToolResult.success(data=data, message=format_progress(data))
 
     @_tool_boundary("查询审计", "查询审批记录失败，请稍后重试")
     def audit(self, actor: UserContext, app_id: str, *, limit: int = 100) -> ToolResult:
@@ -469,6 +500,10 @@ class LeaveApplicationService:
             risks.append("年假余额与历史请假记录需由 HR 系统核对")
 
             application = serialize_application(row)
+            if application["pending_notice"]:
+                risks.insert(0, application["pending_notice"])
+                if not failures:
+                    recommendation = "建议先核实实际出勤和请假情况"
             try:
                 policy_query = f"{row['leave_type']} 请假 审批 规定 天数 上限 HR"
                 chunks = [

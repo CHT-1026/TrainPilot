@@ -102,7 +102,7 @@ def list_mine(conn, employee_id: str, *, limit: int = 50, offset: int = 0) -> li
             """
             SELECT * FROM leave_applications
             WHERE employee_id = %s AND status <> 'finished'
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, id DESC
             LIMIT %s OFFSET %s
             """,
             (employee_id, limit, offset),
@@ -120,52 +120,38 @@ def count_mine(conn, employee_id: str) -> int:
         return int(row["total"]) if row else 0
 
 
-def list_pending(conn, actor: UserContext, *, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
-    base = """
-        SELECT l.*, u.name AS real_name
-        FROM leave_applications AS l
-        LEFT JOIN users AS u ON l.employee_id = u.username
-        WHERE l.status = 'pending'
-    """
-    params: list[Any]
-
+def _pending_scope(actor: UserContext):
+    # Keep the queue and its count aligned with check_approval_permission.
+    base = "l.status = 'pending' AND l.employee_id <> %s"
+    params = [actor.user_id]
     if actor.is_admin:
-        sql = base + " ORDER BY l.created_at ASC LIMIT %s OFFSET %s"
-        params = [limit, offset]
-    elif actor.is_manager:
-        sql = base + """ AND l.approval_step = 'manager'
-            AND l.employee_id <> %s
-            AND (l.manager_id = %s OR
-                 ((l.manager_id IS NULL OR l.manager_id = '') AND l.department = %s))
-            ORDER BY l.created_at ASC LIMIT %s OFFSET %s"""
-        params = [actor.user_id, actor.user_id, actor.department, limit, offset]
-    elif actor.is_hr:
-        sql = base + " AND l.approval_step = 'hr' ORDER BY l.created_at ASC LIMIT %s OFFSET %s"
-        params = [limit, offset]
-    else:
-        return []
+        return base + " AND l.approval_step IN ('manager', 'hr')", params
+    if actor.is_hr:
+        return base + " AND l.approval_step = 'hr'", params
+    if actor.is_manager:
+        scope = "l.manager_id = %s"
+        params.append(actor.user_id)
+        if actor.department:
+            scope += " OR ((l.manager_id IS NULL OR l.manager_id = '') AND l.department = %s)"
+            params.append(actor.department)
+        return base + " AND l.approval_step = 'manager' AND (" + scope + ")", params
+    return "1 = 0", []
 
+
+def list_pending(conn, actor: UserContext, *, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
+    scope, params = _pending_scope(actor)
+    sql = f"""SELECT l.*, u.name AS real_name FROM leave_applications AS l
+              LEFT JOIN users AS u ON l.employee_id = u.username
+              WHERE {scope} ORDER BY l.created_at ASC, l.id ASC LIMIT %s OFFSET %s"""
     with conn.cursor() as cursor:
-        cursor.execute(sql, tuple(params))
+        cursor.execute(sql, (*params, limit, offset))
         return cursor.fetchall()
 
 
 def count_pending(conn, actor: UserContext) -> int:
-    base = "SELECT COUNT(*) AS total FROM leave_applications WHERE status = 'pending'"
-    if actor.is_admin:
-        sql, params = base, ()
-    elif actor.is_manager:
-        sql = base + """ AND approval_step = 'manager'
-            AND employee_id <> %s
-            AND (manager_id = %s OR
-                 ((manager_id IS NULL OR manager_id = '') AND department = %s))"""
-        params = (actor.user_id, actor.user_id, actor.department)
-    elif actor.is_hr:
-        sql, params = base + " AND approval_step = 'hr'", ()
-    else:
-        return 0
+    scope, params = _pending_scope(actor)
     with conn.cursor() as cursor:
-        cursor.execute(sql, params)
+        cursor.execute(f"SELECT COUNT(*) AS total FROM leave_applications AS l WHERE {scope}", tuple(params))
         row = cursor.fetchone()
         return int(row["total"]) if row else 0
 

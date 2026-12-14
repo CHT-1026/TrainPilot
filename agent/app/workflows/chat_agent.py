@@ -21,6 +21,7 @@ TASK_TO_NODE = {
     "submit_application": "submit_leave",
     "approve_application": "approve",
     "query": "query",
+    "application_progress": "application_progress",
     "query_pending": "query_pending",
     "policy_qa": "retrieve",
     "delete_application": "delete",

@@ -49,6 +49,7 @@ class StateVersionAndContractTest(unittest.TestCase):
     def test_matching_draft_version_executes_once(self):
         nodes = create_execution_nodes()
         state = {
+            "user_message": "确认提交",
             "pending_action": {
                 "action_id": "act_2", "action_type": "submit_leave",
                 "draft": {"leave_type": "事假"}, "draft_version": 1,

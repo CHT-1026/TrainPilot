@@ -51,12 +51,12 @@ def create_approval_nodes():
         info = state.get("extracted_info", {}) or {}
         app_id = str(pick(info, "app_id", "application_id", "申请编号", "操作对象")).strip()
         if not app_id:
-            return {"task_result": "请提供要生成建议的申请编号（格式：leave_xxx）。", "pending_action": None}
+            return {"task_result": "请提供要生成建议的申请编号（格式：leave_xxx）。", "pending_action": state.get("pending_action")}
         result = leave_service.suggest(actor_from_state(state), app_id)
         return {
             "task_result": result.message,
             "citations": result.data.get("citations", []) if result.data else [],
-            "pending_action": None,
+            "pending_action": state.get("pending_action"),
         }
 
     nodes["suggestion"] = suggestion_node

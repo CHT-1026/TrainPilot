@@ -87,6 +87,9 @@ def route(decision, state, *, planning_enabled, active_task=None):
             return {**base, "semantic_route": "semantic_read_batch", "current_task": "semantic_read_batch"}
         return {**base, "task_result": "已识别到多个任务，但当前不能把这些操作作为一个流程执行。请先指定要准备的那一项操作；本轮尚未执行任何业务操作。"}
     item = decision.tasks[0]
+    if item.kind in {"approve", "withdraw"} and (active_plan or state.get("pending_action")
+            or (state.get("dialog_state") or {}).get("active_collection")):
+        return {**base, "task_result": "原任务已保留。请先处理该任务，或在新会话中预览审批或撤销操作。"}
     intent, target = INTENTS[item.kind]
     query = "、".join(" ".join(group) for group in item.topics) if item.kind == "lookup" else ""
     if query and item.as_of:

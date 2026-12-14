@@ -26,9 +26,25 @@ def _raise_if_failed(result: ToolResult) -> None:
         )
 
 
+@router.get("/mine")
+async def mine(user: UserContext = Depends(get_user_context),
+               limit: int = Query(20, ge=1, le=50), offset: int = Query(0, ge=0)):
+    result = await asyncio.to_thread(leave_service.mine, user, limit=limit, offset=offset)
+    _raise_if_failed(result)
+    return {"code": 200, "message": result.message, "data": result.data}
+
+
+@router.get("/{app_id}/progress")
+async def progress(app_id: str, user: UserContext = Depends(get_user_context)):
+    result = await asyncio.to_thread(leave_service.progress, user, app_id)
+    _raise_if_failed(result)
+    return {"code": 200, "message": result.message, "data": result.data}
+
+
 @router.get("/pending")
-async def pending(user: UserContext = Depends(get_user_context)):
-    result = await asyncio.to_thread(leave_service.pending, user, limit=20)
+async def pending(user: UserContext = Depends(get_user_context),
+                  limit: int = Query(20, ge=1, le=50), offset: int = Query(0, ge=0)):
+    result = await asyncio.to_thread(leave_service.pending, user, limit=limit, offset=offset)
     _raise_if_failed(result)
     return {"code": 200, "message": result.message, "data": result.data}
 

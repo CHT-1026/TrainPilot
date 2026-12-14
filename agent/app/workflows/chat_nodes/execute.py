@@ -55,6 +55,18 @@ def create_execution_nodes():
                 "pending_action": None,
             }
 
+        from agent.app.workflows.business_controls import matches_confirmation
+        if not matches_confirmation(state.get("user_message", ""), pending):
+            return {"task_result": "确认内容与当前操作不符，未执行变更。请重新核对预览。",
+                    "pending_action": pending}
+
+        if action_type in {"approve", "cancel_leave"}:
+            preview = draft.get("application") or {}
+            if (preview.get("app_id") != draft.get("app_id") or preview.get("version") is None
+                    or preview.get("approval_step") not in {"manager", "hr"}):
+                return {"task_result": "审批预览缺少有效的申请版本，请重新预览。", "pending_action": None}
+            expected = {"expected_version": preview["version"], "expected_step": preview["approval_step"]}
+
         if action_type == "submit_leave":
             result = leave_service.submit(
                 actor, draft, idempotency_key=action_id, trace_id=trace_id
@@ -67,10 +79,11 @@ def create_execution_nodes():
                 draft.get("comments", ""),
                 idempotency_key=action_id,
                 trace_id=trace_id,
+                **expected,
             )
         elif action_type == "cancel_leave":
             result = leave_service.cancel(
-                actor, draft.get("app_id", ""), idempotency_key=action_id, trace_id=trace_id
+                actor, draft.get("app_id", ""), idempotency_key=action_id, trace_id=trace_id, **expected
             )
         else:
             return {

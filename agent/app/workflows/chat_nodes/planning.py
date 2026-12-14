@@ -79,7 +79,14 @@ def create_planning_nodes(*, conversation_factory=None):
             if saved.goal.kind!='leave_preparation':
                 result['task_result']='当前保存的是资料查询计划，尚未生成请假草稿；原计划和记录已保留。\n\n'+result['task_result']
             return {**base,**result}
-        fields=(state.get('pending_action') or {}).get('draft') or (state.get('conversation_context') or {}).get('accumulated_extracted_info') or {}
+        pending = state.get("pending_action") or {}
+        if pending.get("action_type") in {"approve", "cancel_leave"}:
+            from agent.app.domain.leave.presenter import format_approval_draft, format_cancel_draft
+            draft = pending["draft"]
+            preview = (format_cancel_draft(draft["application"]) if pending["action_type"] == "cancel_leave"
+                       else format_approval_draft(draft["application"], draft["decision_label"], draft["comments"]))
+            return {**base, "task_result": preview, "citations": [], "grounded": False}
+        fields=pending.get('draft') or (state.get('conversation_context') or {}).get('accumulated_extracted_info') or {}
         known={k:v for k,v in fields.items() if k in FIELD_LABELS and v and not(k=='leave_type' and v in GENERIC_LEAVE_TYPES)}
         text='当前草稿已准备，尚未提交。' if state.get('pending_action') else '当前仍在收集请假信息，尚未生成完整草稿。'
         if known:text+='\n\n已记录：\n'+'\n'.join(f'{FIELD_LABELS[k]}：{v}' for k,v in known.items())

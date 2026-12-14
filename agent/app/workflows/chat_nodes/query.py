@@ -24,4 +24,10 @@ def create_query_nodes():
                 "pending_action": state.get("pending_action") if state.get("semantic_decision") else None}
 
     nodes["query_pending"] = query_pending_node
+
+    def application_progress(state: ChatState):
+        result = leave_service.progress(actor_from_state(state), state["extracted_info"]["app_id"])
+        return {"task_result": result.message, "last_result": result.to_dict()}
+
+    nodes["application_progress"] = application_progress
     return nodes

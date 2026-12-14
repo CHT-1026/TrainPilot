@@ -309,15 +309,26 @@ async def get_chat_history(thread_id: str, user: UserContext = Depends(get_user_
                     "timestamp": msg.get("timestamp", datetime.now().isoformat()),
                 }
             )
-    return {"code": 200, "data": {"thread_id": thread_id, "messages": formatted}}
+    return {"code": 200, "data": {"thread_id": thread_id, "messages": formatted,
+                                 "pending_action": state.values.get("pending_action")}}
 
 
 async def build_chat_initial_state(
-    graph, thread_id: str, user_message: str, user: UserContext, trace_id: str = "", *, planning_mode: bool = False,planning_confirmation=None
+    graph, thread_id: str, user_message: str, user: UserContext, trace_id: str = "", *, planning_mode: bool = False,
+    planning_confirmation=None, action_confirmation=None
 ):
     config = {"configurable": {"thread_id": thread_id}}
     existing = await graph.aget_state(config)
     existing_values = existing.values if existing and existing.values else {}
+
+    if action_confirmation:
+        from agent.app.workflows.business_controls import confirmation_label
+        pending = existing_values.get("pending_action") or {}
+        if (existing_values.get("planning_run_id") or action_confirmation.action_id != pending.get("action_id")
+                or action_confirmation.draft_version != pending.get("draft_version")
+                or action_confirmation.draft_version != existing_values.get("draft_version")
+                or user_message != confirmation_label(pending)):
+            raise HTTPException(status_code=409, detail="该预览已失效或操作不一致，请重新查看当前草稿。")
 
     context = dict(existing_values.get("conversation_context") or {})
     context.update(
@@ -429,7 +440,8 @@ async def chat_stream(
 
             initial_state, config = await lease.run(build_chat_initial_state(
                 graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode or payload.planning_confirmation is not None,
-                planning_confirmation=payload.planning_confirmation.model_dump() if payload.planning_confirmation else None
+                planning_confirmation=payload.planning_confirmation.model_dump() if payload.planning_confirmation else None,
+                action_confirmation=payload.action_confirmation
             ))
             seq += 1
             yield f"event: status\ndata: {json.dumps({'stage': 'generating', 'phase': 'accepted', 'seq': seq})}\n\n"
@@ -529,6 +541,11 @@ async def chat_stream(
             yield f"event: complete\ndata: {json.dumps(complete_payload, ensure_ascii=False, default=str)}\n\n"
             inc("chat_requests_total", {"intent": final_state.get("intent", "")})
             observe("chat_turn_seconds", time.monotonic() - started)
+        except HTTPException as exc:
+            detail = exc.detail if exc.status_code == 409 else "未能处理本次请求，请核对当前会话。"
+            yield "event: error\ndata: " + json.dumps(
+                {"error": detail, "seq": seq + 1, "final": True}, ensure_ascii=False
+            ) + "\n\n"
         except Exception as exc:
             inc("chat_errors_total")
             logger.error("对话处理异常: %s", exc, exc_info=True)
@@ -594,7 +611,8 @@ async def chat_once(
         graph = await lease.run(get_chat_graph())
         initial_state, config = await lease.run(build_chat_initial_state(
             graph, thread_id, payload.user_message, user, trace_id, planning_mode=payload.planning_mode or payload.planning_confirmation is not None,
-            planning_confirmation=payload.planning_confirmation.model_dump() if payload.planning_confirmation else None
+            planning_confirmation=payload.planning_confirmation.model_dump() if payload.planning_confirmation else None,
+            action_confirmation=payload.action_confirmation
         ))
         final_state = await lease.run(graph.ainvoke(initial_state, config))
         await lease.check()

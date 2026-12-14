@@ -30,6 +30,10 @@ def create_semantic_nodes(nodes, *, interpreter=None):
         if state.get("planning_confirmation"):
             return {"semantic_route": "plan_task", "semantic_decision": {}, "semantic_usage": {}, "semantic_goal_decision": None}
         try:
+            from agent.app.workflows.business_controls import business_control
+            control = business_control(state)
+            if control:
+                return control
             from agent.app.semantics.routing import explicit_cancellation,draft_status_question
             from agent.app.planning.conversation import RESUME_COMMANDS
             bound=bool(state.get('planning_run_id') or state.get('pending_action') or (state.get('dialog_state') or {}).get('active_collection'))

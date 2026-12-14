@@ -13,7 +13,8 @@ def create_summarize_node(llm: ChatOpenAI):
     def summarize_node(state: ChatState):
         usage=state.get('semantic_usage') or {}
         if usage.get('requests')==0 and usage.get('source') in {
-            'program_owned_draft_status','program_explicit_control','program_labeled_leave_update','program_confirmation_guidance'}:
+            'program_owned_draft_status','program_explicit_control','program_labeled_leave_update','program_confirmation_guidance',
+            'program_business_control'}:
             # Preserve the transcript and defer optional text summarization; a
             # program-only turn must not gain an unmetered model dependency.
             return {}
