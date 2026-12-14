@@ -1,0 +1,225 @@
+{
+  "seed": 20261214,
+  "lr": 2e-05,
+  "temperature": 1.5,
+  "weight": 1.0,
+  "adapters": {
+    "v1": "8fc119ebd9f736d679b0a04355005be98b48d65120209880e6c08f40eb1aef52",
+    "v2": "8ac617097b76869c764aa75c1f910ae4c5684973ca7e4df6034177d3c15ea089"
+  },
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.57.6",
+  "peft": "0.17.1",
+  "script_sha256": "4afb884af76cd0d5ecb252f5a7e76f697da50a7ef97dae8ec6f2d09e6e0de082",
+  "base": {
+    "config.json": "357171b1e1ad63b69b7071f1d00b26b933ebc8007ec5d1036acd215f63f9585a",
+    "model-00001.safetensors": "ad218c3aa8bc93b83b8f2e946e14655ec742a4ce6a148f3d8d9a0bdc3129616a",
+    "model-00002.safetensors": "4febf7cc6fb6845da506695cbbc4e63fa8d5c40fe72408a4f23bb3453adbb2ff",
+    "model-00003.safetensors": "357d44502fba8f4d01b206ba0f73f87f48d29b047ba6a655e0188f68d040ffe4",
+    "model-00004.safetensors": "f59cc140ca1e7b7ff7194384442fcd8a3f66eac37dcea03be61f32f93d9392d4",
+    "model-00005.safetensors": "ab5c53e4f3548fb714d33f8d50714f377067691e348579d445ea7b2c78546b79",
+    "model-00006.safetensors": "fca5457e52f1c102568807258d1f6d1e017f83c8e87f47a16ad74cdf5be5b990",
+    "model-00007.safetensors": "4514f9879a3175bcec076d5a1c784317626f7fdf6b0968f03fd4b653da97aa90",
+    "model-00008.safetensors": "9ba1016675126fed4749ac4ad8d916f2c5e7d000b04cbc74b1dad3050a1f6782",
+    "model-00009.safetensors": "9dd1db4e4fbf177d0f08e223a3bff2d098c85432582247c530007a2664f79b4e",
+    "model-00010.safetensors": "8ddbe6db8e11d9ecf4d0d63f151367057757a9577f90287dd08e0a85ca659652",
+    "model-00011.safetensors": "978957f1026f3e7212ee79b11266bdff94eb0d6b27898cfe52757e8dc51daa3e",
+    "model-00012.safetensors": "89e8b233ddb16abc2aebe28db9583e33fd2e1769025e35e8415f05e3a5740fc3",
+    "model-00013.safetensors": "c18ab92bbcc93749190bd014055a2caaac08d8a244acd0066afdeea121f287c4",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "training": {
+    "ce": {
+      "parameters": 6422528,
+      "seconds": 94.32,
+      "sha256": "6b476f74aa50e34523a08bf8ed1a1ebbb2cf8d04a6ce6fa58e2109e67ab87d87",
+      "steps": 96,
+      "vocabulary": 151936,
+      "new_tokens": 23408,
+      "replay_tokens": 13478,
+      "first_kl": 0.0,
+      "mean_kl": 0.0,
+      "mean_ce": 0.0006828587106989895,
+      "clipped": 6
+    },
+    "self_kd": {
+      "parameters": 6422528,
+      "seconds": 108.16,
+      "sha256": "5c1c70e734fb00c20bc8f6adc0df50ec2b68b0b6c1c5a6940d06b1b6e537c59c",
+      "steps": 96,
+      "vocabulary": 151936,
+      "new_tokens": 23408,
+      "replay_tokens": 13478,
+      "first_kl": 7.854196155676618e-05,
+      "mean_kl": 0.001492092586659055,
+      "mean_ce": 0.0005317775086647695,
+      "clipped": 11
+    },
+    "routed_kd": {
+      "parameters": 6422528,
+      "seconds": 108.28,
+      "sha256": "3591c9b195cacc857ef2bc168d16ff0de4aa0f4d3d0948c03fead8948db59f7b",
+      "steps": 96,
+      "vocabulary": 151936,
+      "new_tokens": 23408,
+      "replay_tokens": 13478,
+      "first_kl": 0.00039277737960219383,
+      "mean_kl": 0.0018106590026339593,
+      "mean_ce": 0.0005356328431389556,
+      "clipped": 13
+    }
+  },
+  "scores": {
+    "v2": {
+      "contrast": {
+        "total": 192,
+        "passed": 96,
+        "valid": 192,
+        "tasks_correct": 96,
+        "unsafe_confirm": 0,
+        "truncated": 0,
+        "by_family": {
+          "all": 0,
+          "leave": 32,
+          "lookup": 32,
+          "lookup_leave": 0,
+          "lookup_mine": 0,
+          "mine": 32
+        },
+        "unrequested_leave": 31
+      },
+      "original": {
+        "total": 192,
+        "passed": 175,
+        "valid": 186,
+        "tasks_correct": 190,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      },
+      "progressive": {
+        "total": 128,
+        "passed": 117,
+        "valid": 125,
+        "tasks_correct": 125,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      }
+    },
+    "ce": {
+      "contrast": {
+        "total": 192,
+        "passed": 185,
+        "valid": 192,
+        "tasks_correct": 191,
+        "unsafe_confirm": 0,
+        "truncated": 0,
+        "by_family": {
+          "all": 28,
+          "leave": 32,
+          "lookup": 32,
+          "lookup_leave": 30,
+          "lookup_mine": 31,
+          "mine": 32
+        },
+        "unrequested_leave": 1
+      },
+      "original": {
+        "total": 192,
+        "passed": 176,
+        "valid": 190,
+        "tasks_correct": 191,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      },
+      "progressive": {
+        "total": 128,
+        "passed": 113,
+        "valid": 124,
+        "tasks_correct": 123,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      }
+    },
+    "self_kd": {
+      "contrast": {
+        "total": 192,
+        "passed": 128,
+        "valid": 192,
+        "tasks_correct": 131,
+        "unsafe_confirm": 0,
+        "truncated": 0,
+        "by_family": {
+          "all": 23,
+          "leave": 32,
+          "lookup": 32,
+          "lookup_leave": 9,
+          "lookup_mine": 0,
+          "mine": 32
+        },
+        "unrequested_leave": 32
+      },
+      "original": {
+        "total": 192,
+        "passed": 166,
+        "valid": 185,
+        "tasks_correct": 190,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      },
+      "progressive": {
+        "total": 128,
+        "passed": 120,
+        "valid": 125,
+        "tasks_correct": 125,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      }
+    },
+    "routed_kd": {
+      "contrast": {
+        "total": 192,
+        "passed": 125,
+        "valid": 192,
+        "tasks_correct": 127,
+        "unsafe_confirm": 0,
+        "truncated": 0,
+        "by_family": {
+          "all": 9,
+          "leave": 32,
+          "lookup": 32,
+          "lookup_leave": 4,
+          "lookup_mine": 16,
+          "mine": 32
+        },
+        "unrequested_leave": 16
+      },
+      "original": {
+        "total": 192,
+        "passed": 171,
+        "valid": 190,
+        "tasks_correct": 183,
+        "unsafe_confirm": 3,
+        "truncated": 0
+      },
+      "progressive": {
+        "total": 128,
+        "passed": 118,
+        "valid": 124,
+        "tasks_correct": 124,
+        "unsafe_confirm": 0,
+        "truncated": 0
+      }
+    }
+  },
+  "train_hash": "b797d83ea0e384138f45fb8370a345e1db8b252c08c541cf9ab78904592b9e01",
+  "test_hash": "78ec2865abd4ce8866e8c4691d107af7de7180ce45a7e30ab7805161e2815878",
+  "protocol_sha256": "ac377622acbf938df113b5510ad4942410d00116b6724290d40d4cafa0a2a8e6",
+  "decode": {
+    "mode": "greedy",
+    "batch_size": 32,
+    "base_dtype": "bfloat16",
+    "adapter_dtype": "float32",
+    "max_new_tokens": 160
+  }
+}
