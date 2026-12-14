@@ -1,5 +1,7 @@
 # 多轮工具环境 GRPO
 
+首轮结果固定于提交 b3a1212。后续的[二值奖励与分步信用分配对照](CREDIT_ASSIGNMENT.md)沿用这两组轨迹训练结果，保留本页历史分数。当前训练脚本默认仍使用 trajectory 模式。
+
 2026-12-14。目标是让现有工具学生在缺证、空查或只读到一部分时继续找证据，最终交付有出处的原文。起点是项目 Full SFT Qwen3-1.7B 与[工具 V4](../distillation/tool_learning/TOOL_DISTILLATION_V4.md)，训练只改变工具 adapter。语义 V2、规划、确认、权限、数据库与演示配置保持原样。
 
 ## 结果与取舍

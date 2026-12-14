@@ -17,6 +17,8 @@ START = "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116"
 OLD = Path("runs/distill_glm53_round2/data/old_development.jsonl")
 GROUP, STEPS, LIMIT, ROUNDS, CALLS = 4, 10, 320, 8, 10
 LR, BETA, CLIP = 1e-6, .02, .2
+REWARDS = ("trajectory", "step", "binary")
+CREDIT_SCALE = .75
 
 
 def panels():
@@ -172,24 +174,76 @@ def pack(steps, pad, device):
     return tokens, mask.long(), (mask & (columns >= lens[:, :1]))[:, 1:]
 
 
-def update(student, ref, opt, params, episodes, records, pad):
+def local_signals(task, outputs, status, passed):
+    """Replay from an empty state. Only fresh required passages count as progress."""
+    replay = Episode(task)
+    required = set(map(tuple, task["required_evidence"]))
+    seen, signals = set(), []
+    for i, text in enumerate(outputs):
+        if replay.status is not None:
+            raise ValueError("Actions after termination")
+        before = set(replay.env.delivered)
+        start = len(replay.env.calls)
+        replay.apply(text, not (i == len(outputs) - 1 and status == "truncated"))
+        bad = False
+        for call in replay.env.calls[start:]:
+            key = canonical([call["name"], call["arguments"]])
+            if key in seen or "error" in call["result"]:
+                bad = True
+            seen.add(key)
+        if replay.status is not None:
+            signal = 1 if replay.status == "final" and passed else -1
+        elif bad:
+            signal = -1
+        elif (set(replay.env.delivered) - before) & required:
+            signal = 1
+        else:
+            signal = 0
+        signals.append(signal)
+    if status == "context_limit" and replay.status is None:
+        replay.status = status
+    score = replay.record()
+    if score["passed"] != passed or score["status"] != status:
+        raise ValueError("Terminal outcome changed on replay")
+    return signals
+
+
+def distribute(advantage, signals, lengths):
+    """Shift credit between turns, conserving the original token-weighted advantage."""
+    if not lengths or len(signals) != len(lengths) or min(lengths) <= 0:
+        raise ValueError("Expected a positive action length per signal")
+    center = sum(s*n for s, n in zip(signals, lengths)) / sum(lengths)
+    return [advantage + CREDIT_SCALE * (s - center) for s in signals]
+
+
+def update(student, ref, opt, params, episodes, records, pad, mode="trajectory"):
     import torch
     from model.trainer.qwen_grpo import grpo_loss, group_advantages
+    if mode not in REWARDS:
+        raise ValueError("Unknown reward strategy")
     selected, flat, binary_flat, any_pass = [], 0, 0, 0
     for start in range(0, len(episodes), GROUP):
         rows = records[start:start+GROUP]
         if len({r["id"] for r in rows}) != 1:
             raise ValueError("Group mixes tasks")
-        rewards = [r["reward"] for r in rows]
+        rewards = [float(r["passed"]) if mode == "binary" else r["reward"] for r in rows]
         binary_flat += len({r["passed"] for r in rows}) == 1
         any_pass += any(r["passed"] for r in rows)
         if len(set(rewards)) == 1:
             flat += 1
             continue
-        for ep, adv in zip(episodes[start:start+GROUP], group_advantages(rewards).tolist()):
-            count = sum(len(s[1]) for s in ep.steps)
-            for p, y, old, _ in ep.steps:
-                selected.append((p, y, old, adv, count))
+        for ep, row, adv in zip(episodes[start:start+GROUP], rows, group_advantages(rewards).tolist()):
+            lengths = [len(s[1]) for s in ep.steps]
+            credit = [adv] * len(lengths)
+            if mode == "step":
+                signals = local_signals(ep.task, [s[3] for s in ep.steps], row["status"], row["passed"])
+                credit = distribute(adv, signals, lengths)
+                row["signals"] = signals
+            if mode != "trajectory":
+                row["advantages"] = credit
+                row["turn_lengths"] = lengths
+            for (p, y, old, _), value in zip(ep.steps, credit):
+                selected.append((p, y, old, value, sum(lengths)))
     active = len(episodes) - flat * GROUP
     info = dict(flat=flat, binary_flat=binary_flat, pass_at_group=any_pass, active=active)
     if not selected:
@@ -259,7 +313,7 @@ def load(trainable):
     return model
 
 
-def main(out, seed):
+def main(out, seed, mode="trajectory"):
     import torch
     from model.serving.token_rows import materialized_token_rows
     from transformers import AutoTokenizer
@@ -269,7 +323,8 @@ def main(out, seed):
     train, test = panels()
     write(out / "train_tasks.json", train)
     write(out / "test_tasks.json", test)
-    meta = dict(seed=seed, start_sha=START, train_sha=sha(out / "train_tasks.json"), test_sha=sha(out / "test_tasks.json"),
+    meta = dict(seed=seed, mode=mode, credit_scale=CREDIT_SCALE if mode == "step" else 0,
+                start_sha=START, train_sha=sha(out / "train_tasks.json"), test_sha=sha(out / "test_tasks.json"),
                 old_sha=sha(OLD), group=GROUP, steps=STEPS, lr=LR, beta=BETA, clip=CLIP, max_tokens=LIMIT,
                 rounds=ROUNDS, calls=CALLS, gpu=torch.cuda.get_device_name(), script_sha=sha(__file__))
     write(out / "meta.json", meta)
@@ -287,7 +342,7 @@ def main(out, seed):
             tasks = [t for t in train[i*4:i*4+4] for _ in range(GROUP)]
             episodes = collect(student, tok, tasks, True)
             rows = [ep.record() for ep in episodes]
-            info = update(student, ref, opt, params, episodes, rows, tok.pad_token_id)
+            info = update(student, ref, opt, params, episodes, rows, tok.pad_token_id, mode)
             info.update(step=i+1, successes=sum(r["passed"] for r in rows), seconds=round(time.monotonic()-started, 2))
             print("update", info, flush=True)
             write(out / f"batch_{i:02}.json", {"stats": info, "records": [
@@ -299,7 +354,7 @@ def main(out, seed):
     write(out / "meta.json", meta)
     with materialized_token_rows(student, "default"):
         evaluate(student, tok, test, out)
-    if seed == 42:
+    if seed == 42 and mode == "trajectory":
         baseline = out / "baseline"
         baseline.mkdir()
         with materialized_token_rows(ref, "default"):
@@ -310,6 +365,7 @@ def main(out, seed):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, required=True, choices=[42, 43])
+    parser.add_argument("--reward", choices=REWARDS, default="trajectory")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    main(args.output, args.seed)
+    main(args.output, args.seed, args.reward)

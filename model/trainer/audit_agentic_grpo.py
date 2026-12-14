@@ -8,6 +8,9 @@ from pathlib import Path
 from model.trainer import agentic_grpo as rl
 from model.distillation.round2_data import validate as validate_old
 
+# Frozen trajectory-only trainer from b3a1212. Its artifacts predate the mode field.
+TRAJECTORY_SHA = "414194e609c427a5e39f617dbd9f956af6b80634711ec78541fff2623b2fcbad"
+
 
 def check(ok, reason):
     if not ok:
@@ -99,9 +102,53 @@ def replicated_changes(base, first, second):
                 pattern_v4_42_43=dict(sorted(counts.items())))
 
 
-def train_stats(folder, train):
+def verify_credit(task, group, mode, counts):
+    """Independently reconstruct the group baseline, token lengths and turn credits."""
+    binary = mode == "binary"
+    rewards = [float(r["passed"]) if binary else r["reward"] for r in group]
+    if len(set(rewards)) == 1:
+        check(all("advantages" not in r and "signals" not in r for r in group), "Flat group used")
+        return
+    mean = sum(rewards) / len(rewards)
+    std = math.sqrt(sum((v-mean)**2 for v in rewards) / len(rewards))
+    for row, reward in zip(group, rewards):
+        adv = (reward-mean) / (std + 1e-4)
+        lengths = list(map(len, row["sampled_logp"]))
+        check(lengths == row["turn_lengths"] and min(lengths) > 0, "Changed turn length")
+        actual = row["advantages"]
+        check(len(actual) == len(lengths), "Missing turn credit")
+        if binary:
+            check("signals" not in row, "Binary reward used step labels")
+            signals = [0] * len(lengths)
+        else:
+            signals = rl.local_signals(task, row["outputs"], row["status"], row["passed"])
+            check(signals == row["signals"], "Step signals differ from replay")
+        center = sum(v*n for v, n in zip(signals, lengths)) / sum(lengths)
+        conserved = sum(v*n for v, n in zip(actual, lengths)) / sum(lengths)
+        check(abs(conserved-adv) < 1e-5, "Trajectory advantage changed")
+        for i, (value, signal) in enumerate(zip(actual, signals)):
+            check(abs(value-adv-rl.CREDIT_SCALE*(signal-center)) < 1e-5, "Wrong turn credit")
+            counts["active_turns"] += 1
+            if not binary:
+                counts[{1: "positive", -1: "negative", 0: "neutral"}[signal]] += 1
+                counts["sign_changes"] += value * adv < 0
+                counts["negative_signal_positive_advantage"] += signal == -1 and value > 0
+                if not row["passed"] and signal == 1:
+                    counts["progress_in_failures"] += 1
+                    counts["progress_rescued"] += adv <= 0 < value
+                    counts["positive_progress_after"] += value > 0
+                if signal == -1 and i == len(actual)-1:
+                    counts["penalized_last_turns"] += 1
+                    counts["negative_last_advantages"] += value < 0
+                    counts["positive_last_before"] += adv > 0
+                    counts["positive_last_after"] += value > 0
+                    counts["positive_last_failed_group"] += value > 0 and not any(r["passed"] for r in group)
+                    counts["positive_last_tokens"] += lengths[i] if value > 0 else 0
+
+
+def train_stats(folder, train, mode="trajectory"):
     batches, flat, binary_flat, any_success, active_tokens = [], 0, 0, 0, 0
-    all_rows = []
+    all_rows, credits = [], Counter()
     for i in range(rl.STEPS):
         b = load(folder / f"batch_{i:02}.json")
         info = b["stats"]
@@ -113,7 +160,9 @@ def train_stats(folder, train):
         for k, task in enumerate(train[4*i:4*i+4]):
             group = [replay(task, r) for r in rows[k*rl.GROUP:(k+1)*rl.GROUP]]
             check(all("sampled_logp" in r for r in group), "Missing training logp")
-            flat_group = len({r["reward"] for r in group}) == 1
+            if mode != "trajectory":
+                verify_credit(task, group, mode, credits)
+            flat_group = len({r["passed" if mode == "binary" else "reward"] for r in group}) == 1
             flat += flat_group
             binary_flat += len({r["passed"] for r in group}) == 1
             any_success += any(r["passed"] for r in group)
@@ -126,13 +175,18 @@ def train_stats(folder, train):
     check(active_tokens > 0, "No learning signal")
     weighted = {k: sum(r.get(k, 0) * r.get("action_tokens", 0) for r in batches) / active_tokens
                 for k in ("kl", "clip_fraction", "abs_logp_gap")}
+    if mode != "trajectory":
+        weighted["credit"] = dict(credits)
     return dict(groups=len(train), flat=flat, binary_flat=binary_flat, pass_at_group=any_success,
                 updates=sum(r["active"] > 0 for r in batches), action_tokens=active_tokens,
                 grad_clipped=sum(r.get("grad_norm", 0) > 1 for r in batches),
                 seconds=batches[-1]["seconds"], **weighted, sample=stats(all_rows))
 
 
-def audit(root):
+def audit(root, mode="trajectory", baseline_folder=None):
+    check(mode in rl.REWARDS, "Unknown training mode")
+    if baseline_folder is None:
+        baseline_folder = root / "42/baseline"
     train, test = rl.panels()
     old = rl.read(rl.OLD)
     report = {"configuration": {}, "training": {}, "evaluation": {}}
@@ -142,7 +196,10 @@ def audit(root):
         folder = root / str(seed)
         meta = load(folder / "meta.json")
         check(meta["seed"] == seed and meta["start_sha"] == rl.START, "Wrong seed or initial adapter")
-        check(meta["script_sha"] == rl.sha(rl.__file__), "Training code differs")
+        check(meta.get("mode", "trajectory") == mode, "Wrong reward mode")
+        legacy = mode == "trajectory" and "mode" not in meta and meta["script_sha"] == TRAJECTORY_SHA
+        check(legacy or meta["script_sha"] == rl.sha(rl.__file__), "Training code differs")
+        check(meta.get("credit_scale", 0) == (rl.CREDIT_SCALE if mode == "step" else 0), "Credit scale")
         check(meta["old_sha"] == rl.sha(rl.OLD), "Regression panel mismatch")
         for name, panel in [("train", train), ("test", test)]:
             path = folder / (name + "_tasks.json")
@@ -154,9 +211,9 @@ def audit(root):
         if seed == 42:
             report["configuration"] = config
         check(config == report["configuration"], "Different settings across seeds")
-        report["training"][str(seed)] = dict(**train_stats(folder, train), gpu=meta["gpu"],
+        report["training"][str(seed)] = dict(**train_stats(folder, train, mode), gpu=meta["gpu"],
                                              peak_allocated=meta["peak_allocated"], adapter_sha=meta["candidate_sha"])
-        for label, directory in ([("v4", folder / "baseline")] if seed == 42 else []) + [(str(seed), folder)]:
+        for label, directory in ([("v4", baseline_folder)] if seed == 42 else []) + [(str(seed), folder)]:
             raw, previous = load(directory / "test.json"), load(directory / "old.json")
             check(len(raw) == len(test) and len(previous) == len(old), "Incomplete evaluation")
             records = [replay(t, r) for t, r in zip(test, raw)]
