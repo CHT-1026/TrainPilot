@@ -17,7 +17,7 @@ START = "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116"
 OLD = Path("runs/distill_glm53_round2/data/old_development.jsonl")
 GROUP, STEPS, LIMIT, ROUNDS, CALLS = 4, 10, 320, 8, 10
 LR, BETA, CLIP = 1e-6, .02, .2
-REWARDS = ("trajectory", "step", "binary")
+REWARDS = ("trajectory", "step", "binary", "skip_failed", "cap_last")
 CREDIT_SCALE = .75
 
 
@@ -216,36 +216,55 @@ def distribute(advantage, signals, lengths):
     return [advantage + CREDIT_SCALE * (s - center) for s in signals]
 
 
+def control_failed_group(credit, signals, all_failed, mode):
+    """Only suppress positive policy credit on a bad last action. Keep its KL term."""
+    if mode == "cap_last" and all_failed and signals[-1] < 0 and credit[-1] > 0:
+        return [*credit[:-1], 0.]
+    return credit
+
+
 def update(student, ref, opt, params, episodes, records, pad, mode="trajectory"):
     import torch
     from model.trainer.qwen_grpo import grpo_loss, group_advantages
     if mode not in REWARDS:
         raise ValueError("Unknown reward strategy")
     selected, flat, binary_flat, any_pass = [], 0, 0, 0
+    skipped = capped = clipped_tokens = 0
     for start in range(0, len(episodes), GROUP):
         rows = records[start:start+GROUP]
         if len({r["id"] for r in rows}) != 1:
             raise ValueError("Group mixes tasks")
         rewards = [float(r["passed"]) if mode == "binary" else r["reward"] for r in rows]
         binary_flat += len({r["passed"] for r in rows}) == 1
-        any_pass += any(r["passed"] for r in rows)
+        all_failed = not any(r["passed"] for r in rows)
+        any_pass += not all_failed
         if len(set(rewards)) == 1:
             flat += 1
+            continue
+        if mode == "skip_failed" and all_failed:
+            skipped += 1
             continue
         for ep, row, adv in zip(episodes[start:start+GROUP], rows, group_advantages(rewards).tolist()):
             lengths = [len(s[1]) for s in ep.steps]
             credit = [adv] * len(lengths)
-            if mode == "step":
+            if mode in ("step", "skip_failed", "cap_last"):
                 signals = local_signals(ep.task, [s[3] for s in ep.steps], row["status"], row["passed"])
                 credit = distribute(adv, signals, lengths)
+                adjusted = control_failed_group(credit, signals, all_failed, mode)
+                if adjusted != credit:
+                    capped += 1
+                    clipped_tokens += lengths[-1]
+                credit = adjusted
                 row["signals"] = signals
             if mode != "trajectory":
                 row["advantages"] = credit
                 row["turn_lengths"] = lengths
             for (p, y, old, _), value in zip(ep.steps, credit):
                 selected.append((p, y, old, value, sum(lengths)))
-    active = len(episodes) - flat * GROUP
+    active = len(episodes) - (flat + skipped) * GROUP
     info = dict(flat=flat, binary_flat=binary_flat, pass_at_group=any_pass, active=active)
+    if mode in ("skip_failed", "cap_last"):
+        info.update(skipped_nonflat=skipped, capped_turns=capped, capped_tokens=clipped_tokens)
     if not selected:
         return info
     opt.zero_grad(set_to_none=True)
@@ -323,7 +342,7 @@ def main(out, seed, mode="trajectory"):
     train, test = panels()
     write(out / "train_tasks.json", train)
     write(out / "test_tasks.json", test)
-    meta = dict(seed=seed, mode=mode, credit_scale=CREDIT_SCALE if mode == "step" else 0,
+    meta = dict(seed=seed, mode=mode, credit_scale=CREDIT_SCALE if mode in ("step", "skip_failed", "cap_last") else 0,
                 start_sha=START, train_sha=sha(out / "train_tasks.json"), test_sha=sha(out / "test_tasks.json"),
                 old_sha=sha(OLD), group=GROUP, steps=STEPS, lr=LR, beta=BETA, clip=CLIP, max_tokens=LIMIT,
                 rounds=ROUNDS, calls=CALLS, gpu=torch.cuda.get_device_name(), script_sha=sha(__file__))

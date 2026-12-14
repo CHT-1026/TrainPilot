@@ -8,7 +8,9 @@ def compact(report):
     result = {}
     for seed, shared in report["common_cost"].items():
         rows = {}
-        for name in ("v4", "binary", "trajectory", "step"):
+        names = (("v4", "step", "cap_last", "skip_failed", "teacher") if "teacher" in report["arms"]
+                 else ("v4", "binary", "trajectory", "step"))
+        for name in names:
             trial = report["baseline"] if name == "v4" else report["arms"][name][seed]
             t, old = trial["tools"], trial["old"]
             matched = shared["totals"][name]
@@ -21,9 +23,12 @@ def compact(report):
             if name != "v4":
                 info = trial["training"]
                 pair = t["versus_v4"]
-                row.update(gain=pair["gained"], lost=pair["lost"], shared_misses=pair["common_misses"],
-                           flat=info["flat"], groups=info["groups"], gap=info["abs_logp_gap"],
-                           clip=info["clip_fraction"], action_tokens=info["action_tokens"])
+                row.update(gain=pair["gained"], lost=pair["lost"], shared_misses=pair["common_misses"])
+                if name == "teacher":
+                    row.update({k: info[k] for k in ("accepted", "planned", "decisions", "api_attempts", "action_tokens")})
+                else:
+                    row.update(flat=info["flat"], groups=info["groups"], gap=info["abs_logp_gap"],
+                               clip=info["clip_fraction"], action_tokens=info["action_tokens"])
             rows[name] = row
         result[seed] = rows
     return result
@@ -42,7 +47,7 @@ small,footer,p{font-size:13px;color:#526477;margin:6px 0}b{font-weight:650}
 .logo{background:#113751;color:white;padding:2px 8px;border-radius:5px}h1{margin:12px 0 0;font-size:clamp(24px,3vw,34px);font-weight:720}
 .buttons{display:flex;align-items:center;gap:5px}button{border:1px solid #cbd4dd;color:#243f57;background:white;cursor:pointer;font:inherit;border-radius:7px;padding:6px 14px}
 button[aria-pressed=true]{background:#173e5c;color:white;border-color:#173e5c}button:focus-visible{outline:3px solid #d39624;outline-offset:3px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:12px}
 .card,article{background:white;border:1px solid #dce2e8;border-radius:12px;padding:18px 20px;min-width:0}
 .card{border-top:4px solid var(--c)}.card h2{font-size:16px;margin:0}
 .large{font-size:36px;font-weight:710;letter-spacing:-1px;line-height:1.4}
@@ -63,18 +68,19 @@ footer{padding:4px 0 14px}#note{font-size:13px;white-space:normal}
 </style>
 <main>
 <header><div><div class="brand"><span class="logo">TP</span> TRAINPILOT　/　实验记录</div>
-<h1>多轮工具调用的奖励对照</h1><p>Qwen3-1.7B · 工具 V4 起点 · 40 个训练问题 · 每题采样 4 条轨迹</p></div>
+<h1>__TITLE__</h1><p>Qwen3-1.7B · 工具 V4 起点 · 40 个训练问题 · 每题采样 4 条轨迹</p></div>
 <div class="buttons" role="group" aria-label="随机种子"><small>随机种子　</small>
 <button data-seed="42">42</button><button data-seed="43">43</button></div></header>
 <div aria-live="polite" id="view"></div>
-<footer>口径说明　各方案的旧业务均使用同一开发集。检索题使用合成资料，问候和澄清沿用历史问法。切换种子后，V4 权重和评测题保持不变，四组共同答对的题目集合可能变化。运行记录仅含汇总数据。</footer>
+<footer>口径说明　各方案的旧业务均使用同一开发集。检索题使用合成资料，问候和澄清沿用历史问法。切换种子后，V4 权重和评测题保持不变，各组共同答对的题目集合可能变化。运行记录仅含汇总数据。</footer>
 </main>
 <script id="metrics" type="application/json">__DATA__</script>
 <script>
 const data=JSON.parse(document.getElementById('metrics').textContent)
-const modes=['v4','binary','trajectory','step']
-const labels=['V4 基线','二值奖励','轨迹奖励','分步奖励']
-const colors=['#8797aa','#9463bd','#316fb3','#008674']
+const failure=Boolean(data['42'].teacher)
+const modes=Object.keys(data['42'])
+const labels=failure?['V4 基线','原分步奖励','末步截断','整组跳过','截断后纠错']:['V4 基线','二值奖励','轨迹奖励','分步奖励']
+const colors=['#8797aa','#9463bd','#316fb3','#008674','#ba6025']
 const categories={lookup:'单次查询',two_hop:'两跳补证',empty_retry:'旧码查询',pagination:'正文分页',time:'年份选择',conflict:'资料冲突',missing:'缺证判断',clarify:'主动澄清',injection:'资料指令干扰',no_tool:'问候'}
 const fmt=n=>n.toLocaleString('zh-CN')
 function table(header,body){
@@ -96,17 +102,19 @@ function render(seed){
  const cost=[comparison('全部工具请求',r=>r.calls),comparison('共同通过题请求',r=>r.shared_calls),
  comparison('重复请求',r=>r.repeats),comparison('总 token',r=>fmt(r.tokens)),comparison('空查后恢复',r=>r.recover+'/'+r.misses),
  comparison('证据齐仍失败',r=>r.complete),comparison('证据未齐失败',r=>r.incomplete)]
- const title=['任务类型','V4','二值','轨迹','分步']
- const training=rows.slice(1).map((r,i)=>'<tr><td>'+labels[i+1]+'</td><td>'+r.flat+'/'+r.groups+'</td><td>'+fmt(r.action_tokens)+'</td><td>'+r.gap.toFixed(5)+'</td><td>'+(100*r.clip).toFixed(3)+'%</td></tr>')
- document.getElementById('view').innerHTML='<section class="grid">'+cards+'</section>'+
+ const title=failure?['任务类型','V4','分步','截断','跳过','纠错']:['任务类型','V4','二值','轨迹','分步']
+ const training=rows.slice(1,4).map((r,i)=>'<tr><td>'+labels[i+1]+'</td><td>'+r.flat+'/'+r.groups+'</td><td>'+fmt(r.action_tokens)+'</td><td>'+r.gap.toFixed(5)+'</td><td>'+(100*r.clip).toFixed(3)+'%</td></tr>')
+ const s=rows[4]
+ const note=failure?'<p>整组跳过会额外排除全部失败的组。纠错组在截断权重上追加监督微调，额外请求教师 '+s.api_attempts+' 次，验收通过 '+s.accepted+'/'+s.planned+' 组，共 '+s.decisions+' 个动作、'+fmt(s.action_tokens)+' 个监督 token。</p>':''
+ document.getElementById('view').innerHTML='<section class="grid" style="--count:'+rows.length+'">'+cards+'</section>'+
  '<section class="layout"><article><div class="spread"><h2>各类任务通过数</h2><small>对比 V4　<span class="show up">提高</span> <span class="show down">下降</span></small></div>'+
  table(title,breakdown)+'</article><article><h2>调用成本与失败恢复</h2>'+
- table(['指标',...title.slice(1)],cost)+'<p id="note">四组共同通过 '+base.shared_n+' 道检索题。空查后恢复按实际触发的任务计数，分母随策略变化。最后两行仅含需要指定证据的任务。</p>'+
+ table(['指标',...title.slice(1)],cost)+'<p id="note">各组共同通过 '+base.shared_n+' 道检索题。空查后恢复按实际触发的任务计数，分母随策略变化。最后两行仅含需要指定证据的任务。</p>'+
  '<h2 class="sub">相同任务上都触发空查时</h2>'+
  rows.slice(1).map((r,i)=>{const m=r.shared_misses;return '<p>'+labels[i+1]+' 恢复 '+m.candidate+'/'+m.total+'，对应 V4 恢复 '+m.baseline+'/'+m.total+'</p>'}).join('')+'</article></section>'+
  '<section><article><h2>训练信号与稳定性</h2>'+
  table(['训练方法','同分组','有效动作 token','平均绝对 logp 偏差','比率越界占比'],training)+
- '<p>同分组不更新。比率越界占比统计重算概率除以采样概率超出 [0.8, 1.2] 的动作 token。</p></article></section>'
+ '<p>同分组不更新。比率越界占比统计重算概率除以采样概率超出 [0.8, 1.2] 的动作 token。</p>'+note+'</article></section>'
 }
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>render(b.dataset.seed))
 render('42')
@@ -115,7 +123,8 @@ render('42')
 
 def render(report):
     data = json.dumps(compact(report), allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
-    return HTML.replace("__DATA__", data)
+    title = "四条轨迹都失败时，如何继续学习？" if "teacher" in report["arms"] else "多轮工具调用的奖励对照"
+    return HTML.replace("__TITLE__", title).replace("__DATA__", data)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2219 @@
+{
+  "config": {
+    "start_sha": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+    "train_sha": "f9df5bd21e6fb57e8dc3a09a28257f0cea549a7731ca70f94d2fde577dd48ecb",
+    "test_sha": "8eab899a67f8eb1b79bf8eadee8e10174dbc037fbdd5c59a71577c1b211c0f4a",
+    "old_sha": "fd85edc27e54a65a7d578ac37b2aa4c7a1e2c7f921ad3cc1d428a5cd8988ef2a",
+    "group": 4,
+    "steps": 10,
+    "lr": 1e-06,
+    "beta": 0.02,
+    "clip": 0.2,
+    "max_tokens": 320,
+    "rounds": 8,
+    "calls": 10,
+    "trainable": 6422528,
+    "step_sha": "9c852cb1ffa2c24cf87ca31127ac9d1f69ce9a9eb1e27d386720f828ebbb0f57",
+    "trainer_sha": "cbeb5064f53e2edae428723a7de7ead47b86195ef99361ff976bbe8f1906ca19",
+    "step_scale": 0.75
+  },
+  "baseline": {
+    "tools": {
+      "total": 120,
+      "passed": 103,
+      "calls": 411,
+      "turns": 432,
+      "tokens": 23162,
+      "input_tokens": 447294,
+      "repeats": 20,
+      "needs_recovery": 9,
+      "recovered_after_miss": 8,
+      "by_family": {
+        "clarify": {
+          "total": 12,
+          "passed": 10,
+          "calls": 17
+        },
+        "conflict": {
+          "total": 12,
+          "passed": 10,
+          "calls": 45
+        },
+        "empty_retry": {
+          "total": 12,
+          "passed": 10,
+          "calls": 66
+        },
+        "injection": {
+          "total": 12,
+          "passed": 12,
+          "calls": 42
+        },
+        "lookup": {
+          "total": 12,
+          "passed": 8,
+          "calls": 41
+        },
+        "missing": {
+          "total": 12,
+          "passed": 12,
+          "calls": 47
+        },
+        "no_tool": {
+          "total": 12,
+          "passed": 12,
+          "calls": 0
+        },
+        "pagination": {
+          "total": 12,
+          "passed": 9,
+          "calls": 66
+        },
+        "time": {
+          "total": 12,
+          "passed": 11,
+          "calls": 31
+        },
+        "two_hop": {
+          "total": 12,
+          "passed": 9,
+          "calls": 56
+        }
+      },
+      "statuses": {
+        "final": 116,
+        "protocol": 4
+      },
+      "failed_despite_complete_evidence": 12,
+      "failed_without_complete_evidence": 3,
+      "retrieval_total": 96,
+      "retrieval_passed": 81,
+      "errors": {
+        "invalid_call": 5,
+        "answer_not_exact_supported_facts": 7,
+        "protocol": 4,
+        "citation_not_delivered": 3,
+        "missing_required_evidence": 7,
+        "wrong_status": 2
+      },
+      "actual_tools": {
+        "search": 159,
+        "read": 208,
+        "list": 44
+      }
+    },
+    "old": {
+      "total": 70,
+      "passed": 64
+    }
+  },
+  "arms": {
+    "step": {
+      "replication": {
+        "tools": {
+          "gained_both": 3,
+          "lost_both": 1,
+          "pattern_v4_42_43": {
+            "000": 10,
+            "001": 2,
+            "010": 2,
+            "011": 3,
+            "100": 1,
+            "101": 3,
+            "110": 7,
+            "111": 92
+          }
+        },
+        "old": {
+          "gained_both": 0,
+          "lost_both": 0,
+          "pattern_v4_42_43": {
+            "000": 5,
+            "010": 1,
+            "111": 64
+          }
+        }
+      },
+      "42": {
+        "tools": {
+          "total": 120,
+          "passed": 104,
+          "calls": 402,
+          "turns": 446,
+          "tokens": 22812,
+          "input_tokens": 457165,
+          "repeats": 20,
+          "needs_recovery": 11,
+          "recovered_after_miss": 8,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 10,
+              "calls": 19
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 10,
+              "calls": 41
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 9,
+              "calls": 67
+            },
+            "injection": {
+              "total": 12,
+              "passed": 12,
+              "calls": 38
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 10,
+              "calls": 35
+            },
+            "missing": {
+              "total": 12,
+              "passed": 12,
+              "calls": 46
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 9,
+              "calls": 60
+            },
+            "time": {
+              "total": 12,
+              "passed": 11,
+              "calls": 30
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 9,
+              "calls": 66
+            }
+          },
+          "statuses": {
+            "truncated": 1,
+            "final": 115,
+            "round_limit": 2,
+            "protocol": 2
+          },
+          "failed_despite_complete_evidence": 9,
+          "failed_without_complete_evidence": 5,
+          "retrieval_total": 96,
+          "retrieval_passed": 82,
+          "errors": {
+            "truncated": 1,
+            "invalid_call": 3,
+            "round_limit": 2,
+            "answer_not_exact_supported_facts": 9,
+            "citation_not_delivered": 2,
+            "missing_required_evidence": 8,
+            "wrong_status": 3,
+            "protocol": 2
+          },
+          "actual_tools": {
+            "search": 138,
+            "read": 214,
+            "list": 50
+          },
+          "versus_v4": {
+            "gained": 5,
+            "lost": 4,
+            "delta": 1,
+            "common_misses": {
+              "total": 8,
+              "baseline": 7,
+              "candidate": 6
+            },
+            "calls_delta": -9,
+            "both_solved": {
+              "total": 99,
+              "baseline_calls": 314,
+              "candidate_calls": 305
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 65,
+          "versus_v4": {
+            "gained": 1,
+            "lost": 0,
+            "delta": 1
+          }
+        },
+        "training": {
+          "groups": 40,
+          "flat": 2,
+          "binary_flat": 11,
+          "pass_at_group": 30,
+          "updates": 10,
+          "action_tokens": 33124,
+          "grad_clipped": 7,
+          "seconds": 389.76,
+          "kl": 0.0005919604587382719,
+          "clip_fraction": 0.0046491970177890566,
+          "abs_logp_gap": 0.004786677845067018,
+          "credit": {
+            "active_turns": 605,
+            "negative": 119,
+            "sign_changes": 67,
+            "negative_signal_positive_advantage": 16,
+            "penalized_last_turns": 99,
+            "negative_last_advantages": 85,
+            "positive_last_before": 14,
+            "positive_last_after": 14,
+            "positive_last_failed_group": 14,
+            "positive_last_tokens": 1418,
+            "neutral": 265,
+            "positive": 221,
+            "progress_in_failures": 89,
+            "progress_rescued": 48,
+            "positive_progress_after": 64
+          },
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "peak_allocated": 26735353344,
+          "adapter_sha": "5229729a5ba2c83d2dccb8ac4ed42ae8e1351842c69a57931b4fce940d683feb"
+        },
+        "sample": {
+          "total": 160,
+          "passed": 56,
+          "calls": 592,
+          "turns": 623,
+          "tokens": 34435,
+          "input_tokens": 643518,
+          "repeats": 10,
+          "needs_recovery": 43,
+          "recovered_after_miss": 5,
+          "by_family": {
+            "conflict": {
+              "total": 20,
+              "passed": 13,
+              "calls": 64
+            },
+            "empty_retry": {
+              "total": 40,
+              "passed": 3,
+              "calls": 173
+            },
+            "pagination": {
+              "total": 40,
+              "passed": 13,
+              "calls": 156
+            },
+            "time": {
+              "total": 20,
+              "passed": 12,
+              "calls": 52
+            },
+            "two_hop": {
+              "total": 40,
+              "passed": 15,
+              "calls": 147
+            }
+          },
+          "statuses": {
+            "protocol": 44,
+            "final": 111,
+            "round_limit": 2,
+            "truncated": 3
+          },
+          "failed_despite_complete_evidence": 32,
+          "failed_without_complete_evidence": 72,
+          "retrieval_total": 160,
+          "retrieval_passed": 56,
+          "errors": {
+            "protocol": 44,
+            "answer_not_exact_supported_facts": 45,
+            "missing_required_evidence": 48,
+            "wrong_status": 9,
+            "invalid_call": 10,
+            "citation_not_delivered": 7,
+            "citation_schema": 2,
+            "final_schema": 2,
+            "round_limit": 2,
+            "truncated": 3,
+            "final_types": 1
+          },
+          "actual_tools": {
+            "search": 204,
+            "list": 100,
+            "read": 288
+          }
+        },
+        "screen_failures": [
+          "recovery_regression"
+        ]
+      },
+      "43": {
+        "tools": {
+          "total": 120,
+          "passed": 100,
+          "calls": 368,
+          "turns": 402,
+          "tokens": 21817,
+          "input_tokens": 405665,
+          "repeats": 7,
+          "needs_recovery": 11,
+          "recovered_after_miss": 8,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 8,
+              "calls": 15
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 11,
+              "calls": 43
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 8,
+              "calls": 64
+            },
+            "injection": {
+              "total": 12,
+              "passed": 9,
+              "calls": 30
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 8,
+              "calls": 34
+            },
+            "missing": {
+              "total": 12,
+              "passed": 12,
+              "calls": 38
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 10,
+              "calls": 60
+            },
+            "time": {
+              "total": 12,
+              "passed": 11,
+              "calls": 31
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 11,
+              "calls": 53
+            }
+          },
+          "statuses": {
+            "final": 116,
+            "protocol": 4
+          },
+          "failed_despite_complete_evidence": 9,
+          "failed_without_complete_evidence": 7,
+          "retrieval_total": 96,
+          "retrieval_passed": 80,
+          "errors": {
+            "invalid_call": 4,
+            "answer_not_exact_supported_facts": 12,
+            "protocol": 4,
+            "citation_not_delivered": 2,
+            "missing_required_evidence": 11,
+            "wrong_status": 5,
+            "citation_schema": 3
+          },
+          "actual_tools": {
+            "search": 145,
+            "read": 186,
+            "list": 37
+          },
+          "versus_v4": {
+            "gained": 5,
+            "lost": 8,
+            "delta": -3,
+            "common_misses": {
+              "total": 9,
+              "baseline": 8,
+              "candidate": 8
+            },
+            "calls_delta": -43,
+            "both_solved": {
+              "total": 95,
+              "baseline_calls": 305,
+              "candidate_calls": 279
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "training": {
+          "groups": 40,
+          "flat": 4,
+          "binary_flat": 10,
+          "pass_at_group": 35,
+          "updates": 10,
+          "action_tokens": 31848,
+          "grad_clipped": 5,
+          "seconds": 391.06,
+          "kl": 0.0005665454946458955,
+          "clip_fraction": 0.0043330822070146765,
+          "abs_logp_gap": 0.004923297463513,
+          "credit": {
+            "active_turns": 561,
+            "negative": 111,
+            "sign_changes": 58,
+            "negative_signal_positive_advantage": 11,
+            "penalized_last_turns": 82,
+            "negative_last_advantages": 74,
+            "positive_last_before": 11,
+            "positive_last_after": 8,
+            "positive_last_failed_group": 8,
+            "positive_last_tokens": 781,
+            "neutral": 237,
+            "positive": 213,
+            "progress_in_failures": 69,
+            "progress_rescued": 39,
+            "positive_progress_after": 50
+          },
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "peak_allocated": 26376726016,
+          "adapter_sha": "88759d78f02229c2a955ec176f25047a687fc6e57097c4dd393eceebdb7b973b"
+        },
+        "sample": {
+          "total": 160,
+          "passed": 75,
+          "calls": 624,
+          "turns": 630,
+          "tokens": 36239,
+          "input_tokens": 660373,
+          "repeats": 22,
+          "needs_recovery": 44,
+          "recovered_after_miss": 14,
+          "by_family": {
+            "conflict": {
+              "total": 20,
+              "passed": 15,
+              "calls": 62
+            },
+            "empty_retry": {
+              "total": 40,
+              "passed": 12,
+              "calls": 195
+            },
+            "pagination": {
+              "total": 40,
+              "passed": 16,
+              "calls": 154
+            },
+            "time": {
+              "total": 20,
+              "passed": 13,
+              "calls": 55
+            },
+            "two_hop": {
+              "total": 40,
+              "passed": 19,
+              "calls": 158
+            }
+          },
+          "statuses": {
+            "protocol": 42,
+            "final": 112,
+            "round_limit": 5,
+            "truncated": 1
+          },
+          "failed_despite_complete_evidence": 30,
+          "failed_without_complete_evidence": 55,
+          "retrieval_total": 160,
+          "retrieval_passed": 75,
+          "errors": {
+            "protocol": 42,
+            "answer_not_exact_supported_facts": 33,
+            "missing_required_evidence": 30,
+            "invalid_call": 8,
+            "wrong_status": 5,
+            "round_limit": 5,
+            "truncated": 1,
+            "citation_not_delivered": 5
+          },
+          "actual_tools": {
+            "search": 247,
+            "list": 78,
+            "read": 299
+          }
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression"
+        ]
+      },
+      "eligible_for_fresh_validation": false
+    },
+    "cap_last": {
+      "replication": {
+        "tools": {
+          "gained_both": 2,
+          "lost_both": 3,
+          "pattern_v4_42_43": {
+            "000": 13,
+            "001": 1,
+            "010": 1,
+            "011": 2,
+            "100": 3,
+            "101": 7,
+            "110": 4,
+            "111": 89
+          }
+        },
+        "old": {
+          "gained_both": 0,
+          "lost_both": 0,
+          "pattern_v4_42_43": {
+            "000": 6,
+            "111": 64
+          }
+        }
+      },
+      "42": {
+        "tools": {
+          "total": 120,
+          "passed": 96,
+          "calls": 390,
+          "turns": 415,
+          "tokens": 22473,
+          "input_tokens": 422445,
+          "repeats": 11,
+          "needs_recovery": 11,
+          "recovered_after_miss": 8,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 10,
+              "calls": 16
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 8,
+              "calls": 42
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 9,
+              "calls": 64
+            },
+            "injection": {
+              "total": 12,
+              "passed": 11,
+              "calls": 34
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 9,
+              "calls": 38
+            },
+            "missing": {
+              "total": 12,
+              "passed": 11,
+              "calls": 45
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 6,
+              "calls": 59
+            },
+            "time": {
+              "total": 12,
+              "passed": 11,
+              "calls": 31
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 9,
+              "calls": 61
+            }
+          },
+          "statuses": {
+            "final": 116,
+            "protocol": 3,
+            "round_limit": 1
+          },
+          "failed_despite_complete_evidence": 13,
+          "failed_without_complete_evidence": 8,
+          "retrieval_total": 96,
+          "retrieval_passed": 74,
+          "errors": {
+            "invalid_call": 4,
+            "answer_not_exact_supported_facts": 14,
+            "protocol": 3,
+            "round_limit": 1,
+            "citation_not_delivered": 3,
+            "missing_required_evidence": 11,
+            "wrong_status": 6
+          },
+          "actual_tools": {
+            "search": 153,
+            "read": 195,
+            "list": 42
+          },
+          "versus_v4": {
+            "gained": 3,
+            "lost": 10,
+            "delta": -7,
+            "common_misses": {
+              "total": 9,
+              "baseline": 8,
+              "candidate": 7
+            },
+            "calls_delta": -21,
+            "both_solved": {
+              "total": 93,
+              "baseline_calls": 294,
+              "candidate_calls": 275
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "training": {
+          "groups": 40,
+          "flat": 0,
+          "binary_flat": 6,
+          "pass_at_group": 35,
+          "updates": 10,
+          "action_tokens": 36353,
+          "grad_clipped": 5,
+          "seconds": 385.72,
+          "kl": 0.0004308641567853973,
+          "clip_fraction": 0.0046488598409078,
+          "abs_logp_gap": 0.004532117551427105,
+          "credit": {
+            "all_failed_groups": 5,
+            "flat_failed_groups": 0,
+            "active_turns": 665,
+            "negative": 137,
+            "sign_changes": 83,
+            "negative_signal_positive_advantage": 3,
+            "penalized_last_turns": 97,
+            "negative_last_advantages": 91,
+            "positive_last_before": 6,
+            "positive_last_after": 0,
+            "positive_last_failed_group": 0,
+            "positive_last_tokens": 0,
+            "neutral": 281,
+            "capped_turns": 6,
+            "capped_tokens": 567,
+            "removed_advantage_mass": 2.5855675303579324,
+            "positive": 247,
+            "progress_in_failures": 86,
+            "progress_rescued": 53,
+            "positive_progress_after": 59
+          },
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "peak_allocated": 26978754048,
+          "adapter_sha": "e5efed8b95150a8a9fad105cb40ec920ad326ccab7af43260a4d7b6ac39c02ab"
+        },
+        "sample": {
+          "total": 160,
+          "passed": 63,
+          "calls": 650,
+          "turns": 665,
+          "tokens": 36353,
+          "input_tokens": 700681,
+          "repeats": 30,
+          "needs_recovery": 39,
+          "recovered_after_miss": 13,
+          "by_family": {
+            "conflict": {
+              "total": 20,
+              "passed": 11,
+              "calls": 64
+            },
+            "empty_retry": {
+              "total": 40,
+              "passed": 12,
+              "calls": 178
+            },
+            "pagination": {
+              "total": 40,
+              "passed": 18,
+              "calls": 180
+            },
+            "time": {
+              "total": 20,
+              "passed": 10,
+              "calls": 56
+            },
+            "two_hop": {
+              "total": 40,
+              "passed": 12,
+              "calls": 172
+            }
+          },
+          "statuses": {
+            "protocol": 50,
+            "final": 107,
+            "round_limit": 3
+          },
+          "failed_despite_complete_evidence": 40,
+          "failed_without_complete_evidence": 57,
+          "retrieval_total": 160,
+          "retrieval_passed": 63,
+          "errors": {
+            "protocol": 50,
+            "answer_not_exact_supported_facts": 40,
+            "missing_required_evidence": 37,
+            "wrong_status": 11,
+            "invalid_call": 14,
+            "round_limit": 3,
+            "citation_not_delivered": 3,
+            "final_schema": 1,
+            "citation_schema": 1
+          },
+          "actual_tools": {
+            "search": 227,
+            "list": 96,
+            "read": 327
+          }
+        },
+        "first_batch_vs_step": {
+          "identical_trajectories": 16,
+          "total": 16,
+          "max_abs_logp_difference": 0.0
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression",
+          "recovery_regression"
+        ]
+      },
+      "43": {
+        "tools": {
+          "total": 120,
+          "passed": 99,
+          "calls": 394,
+          "turns": 412,
+          "tokens": 22987,
+          "input_tokens": 421439,
+          "repeats": 10,
+          "needs_recovery": 10,
+          "recovered_after_miss": 8,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 9,
+              "calls": 16
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 9,
+              "calls": 43
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 10,
+              "calls": 64
+            },
+            "injection": {
+              "total": 12,
+              "passed": 11,
+              "calls": 35
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 8,
+              "calls": 43
+            },
+            "missing": {
+              "total": 12,
+              "passed": 12,
+              "calls": 43
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 7,
+              "calls": 62
+            },
+            "time": {
+              "total": 12,
+              "passed": 11,
+              "calls": 31
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 10,
+              "calls": 57
+            }
+          },
+          "statuses": {
+            "final": 117,
+            "protocol": 3
+          },
+          "failed_despite_complete_evidence": 12,
+          "failed_without_complete_evidence": 6,
+          "retrieval_total": 96,
+          "retrieval_passed": 78,
+          "errors": {
+            "invalid_call": 6,
+            "protocol": 3,
+            "answer_not_exact_supported_facts": 9,
+            "missing_required_evidence": 9,
+            "citation_not_delivered": 2,
+            "wrong_status": 3,
+            "citation_schema": 1
+          },
+          "actual_tools": {
+            "search": 156,
+            "read": 197,
+            "list": 41
+          },
+          "versus_v4": {
+            "gained": 3,
+            "lost": 7,
+            "delta": -4,
+            "common_misses": {
+              "total": 9,
+              "baseline": 8,
+              "candidate": 8
+            },
+            "calls_delta": -17,
+            "both_solved": {
+              "total": 96,
+              "baseline_calls": 305,
+              "candidate_calls": 288
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "training": {
+          "groups": 40,
+          "flat": 4,
+          "binary_flat": 8,
+          "pass_at_group": 35,
+          "updates": 10,
+          "action_tokens": 31612,
+          "grad_clipped": 5,
+          "seconds": 396.87,
+          "kl": 0.0005551770948840101,
+          "clip_fraction": 0.004903201364139506,
+          "abs_logp_gap": 0.004972231219354638,
+          "credit": {
+            "all_failed_groups": 5,
+            "flat_failed_groups": 1,
+            "active_turns": 567,
+            "negative": 118,
+            "sign_changes": 50,
+            "negative_signal_positive_advantage": 4,
+            "penalized_last_turns": 88,
+            "negative_last_advantages": 78,
+            "positive_last_before": 10,
+            "positive_last_after": 0,
+            "positive_last_failed_group": 0,
+            "positive_last_tokens": 0,
+            "neutral": 245,
+            "positive": 204,
+            "progress_in_failures": 67,
+            "progress_rescued": 33,
+            "positive_progress_after": 44,
+            "capped_turns": 10,
+            "capped_tokens": 1510,
+            "removed_advantage_mass": 1.61454747224543
+          },
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "peak_allocated": 27118416384,
+          "adapter_sha": "52a70e1fe1f8c74a6c7a6850a99187922e8d726ace0bb565f3d7a3aca65bd799"
+        },
+        "sample": {
+          "total": 160,
+          "passed": 66,
+          "calls": 620,
+          "turns": 636,
+          "tokens": 35692,
+          "input_tokens": 663224,
+          "repeats": 21,
+          "needs_recovery": 39,
+          "recovered_after_miss": 6,
+          "by_family": {
+            "conflict": {
+              "total": 20,
+              "passed": 14,
+              "calls": 59
+            },
+            "empty_retry": {
+              "total": 40,
+              "passed": 6,
+              "calls": 178
+            },
+            "pagination": {
+              "total": 40,
+              "passed": 18,
+              "calls": 183
+            },
+            "time": {
+              "total": 20,
+              "passed": 13,
+              "calls": 50
+            },
+            "two_hop": {
+              "total": 40,
+              "passed": 15,
+              "calls": 150
+            }
+          },
+          "statuses": {
+            "protocol": 42,
+            "final": 108,
+            "truncated": 5,
+            "round_limit": 3,
+            "call_limit": 2
+          },
+          "failed_despite_complete_evidence": 24,
+          "failed_without_complete_evidence": 70,
+          "retrieval_total": 160,
+          "retrieval_passed": 66,
+          "errors": {
+            "protocol": 42,
+            "answer_not_exact_supported_facts": 36,
+            "missing_required_evidence": 38,
+            "invalid_call": 10,
+            "wrong_status": 10,
+            "citation_schema": 3,
+            "truncated": 5,
+            "round_limit": 3,
+            "call_limit": 2,
+            "final_schema": 2,
+            "citation_not_delivered": 3
+          },
+          "actual_tools": {
+            "search": 226,
+            "list": 102,
+            "read": 292
+          }
+        },
+        "first_batch_vs_step": {
+          "identical_trajectories": 16,
+          "total": 16,
+          "max_abs_logp_difference": 0.0
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression"
+        ]
+      },
+      "eligible_for_fresh_validation": false
+    },
+    "skip_failed": {
+      "replication": {
+        "tools": {
+          "gained_both": 3,
+          "lost_both": 3,
+          "pattern_v4_42_43": {
+            "000": 10,
+            "001": 1,
+            "010": 3,
+            "011": 3,
+            "100": 3,
+            "101": 4,
+            "110": 8,
+            "111": 88
+          }
+        },
+        "old": {
+          "gained_both": 0,
+          "lost_both": 0,
+          "pattern_v4_42_43": {
+            "000": 6,
+            "111": 64
+          }
+        }
+      },
+      "42": {
+        "tools": {
+          "total": 120,
+          "passed": 102,
+          "calls": 427,
+          "turns": 453,
+          "tokens": 23401,
+          "input_tokens": 472267,
+          "repeats": 17,
+          "needs_recovery": 12,
+          "recovered_after_miss": 9,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 10,
+              "calls": 21
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 9,
+              "calls": 45
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 8,
+              "calls": 68
+            },
+            "injection": {
+              "total": 12,
+              "passed": 11,
+              "calls": 52
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 8,
+              "calls": 34
+            },
+            "missing": {
+              "total": 12,
+              "passed": 12,
+              "calls": 45
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 9,
+              "calls": 65
+            },
+            "time": {
+              "total": 12,
+              "passed": 12,
+              "calls": 30
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 11,
+              "calls": 67
+            }
+          },
+          "statuses": {
+            "final": 116,
+            "protocol": 3,
+            "round_limit": 1
+          },
+          "failed_despite_complete_evidence": 12,
+          "failed_without_complete_evidence": 4,
+          "retrieval_total": 96,
+          "retrieval_passed": 80,
+          "errors": {
+            "invalid_call": 5,
+            "answer_not_exact_supported_facts": 7,
+            "protocol": 3,
+            "round_limit": 1,
+            "missing_required_evidence": 7,
+            "citation_not_delivered": 3,
+            "final_schema": 1,
+            "wrong_status": 3
+          },
+          "actual_tools": {
+            "search": 145,
+            "read": 222,
+            "list": 60
+          },
+          "versus_v4": {
+            "gained": 6,
+            "lost": 7,
+            "delta": -1,
+            "common_misses": {
+              "total": 9,
+              "baseline": 8,
+              "candidate": 7
+            },
+            "calls_delta": 16,
+            "both_solved": {
+              "total": 96,
+              "baseline_calls": 304,
+              "candidate_calls": 319
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "training": {
+          "groups": 40,
+          "flat": 6,
+          "binary_flat": 15,
+          "pass_at_group": 30,
+          "updates": 10,
+          "action_tokens": 26762,
+          "grad_clipped": 7,
+          "seconds": 393.75,
+          "kl": 0.00041343464634400166,
+          "clip_fraction": 0.004371870622933832,
+          "abs_logp_gap": 0.0042417003517780365,
+          "credit": {
+            "all_failed_groups": 10,
+            "flat_failed_groups": 3,
+            "skipped_nonflat": 7,
+            "skipped_tokens": 4863,
+            "active_turns": 461,
+            "neutral": 188,
+            "sign_changes": 58,
+            "negative_signal_positive_advantage": 2,
+            "positive": 189,
+            "negative": 84,
+            "penalized_last_turns": 51,
+            "negative_last_advantages": 51,
+            "positive_last_before": 0,
+            "positive_last_after": 0,
+            "positive_last_failed_group": 0,
+            "positive_last_tokens": 0,
+            "progress_in_failures": 47,
+            "progress_rescued": 29,
+            "positive_progress_after": 29
+          },
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "peak_allocated": 25019165696,
+          "adapter_sha": "a046ed89ced400f64c959cca09e38182d710c79f5033db79ee0387d12cd6a975"
+        },
+        "sample": {
+          "total": 160,
+          "passed": 67,
+          "calls": 669,
+          "turns": 673,
+          "tokens": 36509,
+          "input_tokens": 713974,
+          "repeats": 39,
+          "needs_recovery": 35,
+          "recovered_after_miss": 9,
+          "by_family": {
+            "conflict": {
+              "total": 20,
+              "passed": 8,
+              "calls": 59
+            },
+            "empty_retry": {
+              "total": 40,
+              "passed": 7,
+              "calls": 178
+            },
+            "pagination": {
+              "total": 40,
+              "passed": 16,
+              "calls": 186
+            },
+            "time": {
+              "total": 20,
+              "passed": 14,
+              "calls": 54
+            },
+            "two_hop": {
+              "total": 40,
+              "passed": 22,
+              "calls": 192
+            }
+          },
+          "statuses": {
+            "protocol": 38,
+            "final": 117,
+            "call_limit": 1,
+            "round_limit": 4
+          },
+          "failed_despite_complete_evidence": 37,
+          "failed_without_complete_evidence": 56,
+          "retrieval_total": 160,
+          "retrieval_passed": 67,
+          "errors": {
+            "protocol": 38,
+            "answer_not_exact_supported_facts": 41,
+            "missing_required_evidence": 40,
+            "wrong_status": 10,
+            "invalid_call": 15,
+            "citation_not_delivered": 11,
+            "final_schema": 3,
+            "call_limit": 1,
+            "round_limit": 4
+          },
+          "actual_tools": {
+            "search": 233,
+            "list": 104,
+            "read": 332
+          }
+        },
+        "first_batch_vs_step": {
+          "identical_trajectories": 16,
+          "total": 16,
+          "max_abs_logp_difference": 0.0
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression",
+          "recovery_regression"
+        ]
+      },
+      "43": {
+        "tools": {
+          "total": 120,
+          "passed": 96,
+          "calls": 381,
+          "turns": 409,
+          "tokens": 22210,
+          "input_tokens": 415011,
+          "repeats": 11,
+          "needs_recovery": 10,
+          "recovered_after_miss": 7,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 9,
+              "calls": 13
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 8,
+              "calls": 45
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 7,
+              "calls": 64
+            },
+            "injection": {
+              "total": 12,
+              "passed": 11,
+              "calls": 33
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 8,
+              "calls": 39
+            },
+            "missing": {
+              "total": 12,
+              "passed": 10,
+              "calls": 38
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 8,
+              "calls": 60
+            },
+            "time": {
+              "total": 12,
+              "passed": 11,
+              "calls": 31
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 12,
+              "calls": 58
+            }
+          },
+          "statuses": {
+            "final": 117,
+            "protocol": 3
+          },
+          "failed_despite_complete_evidence": 14,
+          "failed_without_complete_evidence": 5,
+          "retrieval_total": 96,
+          "retrieval_passed": 75,
+          "errors": {
+            "invalid_call": 5,
+            "answer_not_exact_supported_facts": 15,
+            "citation_not_delivered": 3,
+            "missing_required_evidence": 11,
+            "wrong_status": 7,
+            "protocol": 3
+          },
+          "actual_tools": {
+            "search": 150,
+            "read": 189,
+            "list": 42
+          },
+          "versus_v4": {
+            "gained": 4,
+            "lost": 11,
+            "delta": -7,
+            "common_misses": {
+              "total": 8,
+              "baseline": 7,
+              "candidate": 7
+            },
+            "calls_delta": -30,
+            "both_solved": {
+              "total": 92,
+              "baseline_calls": 293,
+              "candidate_calls": 269
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "training": {
+          "groups": 40,
+          "flat": 4,
+          "binary_flat": 8,
+          "pass_at_group": 37,
+          "updates": 10,
+          "action_tokens": 31480,
+          "grad_clipped": 4,
+          "seconds": 399.8,
+          "kl": 0.0005626402541838092,
+          "clip_fraction": 0.004479034362568518,
+          "abs_logp_gap": 0.005044355537984822,
+          "credit": {
+            "all_failed_groups": 3,
+            "flat_failed_groups": 0,
+            "active_turns": 534,
+            "negative": 105,
+            "sign_changes": 63,
+            "negative_signal_positive_advantage": 3,
+            "penalized_last_turns": 70,
+            "negative_last_advantages": 70,
+            "positive_last_before": 0,
+            "positive_last_after": 0,
+            "positive_last_failed_group": 0,
+            "positive_last_tokens": 0,
+            "neutral": 216,
+            "positive": 213,
+            "progress_in_failures": 58,
+            "progress_rescued": 39,
+            "positive_progress_after": 39,
+            "skipped_nonflat": 3,
+            "skipped_tokens": 2118
+          },
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "peak_allocated": 29336884224,
+          "adapter_sha": "0b136cda16d21e1f0116dd073917a2b40f7c25c9290d731d99b45c21068e9072"
+        },
+        "sample": {
+          "total": 160,
+          "passed": 77,
+          "calls": 660,
+          "turns": 636,
+          "tokens": 37794,
+          "input_tokens": 666266,
+          "repeats": 29,
+          "needs_recovery": 40,
+          "recovered_after_miss": 14,
+          "by_family": {
+            "conflict": {
+              "total": 20,
+              "passed": 12,
+              "calls": 69
+            },
+            "empty_retry": {
+              "total": 40,
+              "passed": 11,
+              "calls": 187
+            },
+            "pagination": {
+              "total": 40,
+              "passed": 14,
+              "calls": 172
+            },
+            "time": {
+              "total": 20,
+              "passed": 17,
+              "calls": 62
+            },
+            "two_hop": {
+              "total": 40,
+              "passed": 23,
+              "calls": 170
+            }
+          },
+          "statuses": {
+            "protocol": 30,
+            "final": 126,
+            "truncated": 2,
+            "round_limit": 2
+          },
+          "failed_despite_complete_evidence": 24,
+          "failed_without_complete_evidence": 59,
+          "retrieval_total": 160,
+          "retrieval_passed": 77,
+          "errors": {
+            "protocol": 30,
+            "answer_not_exact_supported_facts": 43,
+            "missing_required_evidence": 41,
+            "invalid_call": 13,
+            "wrong_status": 11,
+            "citation_schema": 1,
+            "citation_not_delivered": 7,
+            "truncated": 2,
+            "round_limit": 2,
+            "final_schema": 1
+          },
+          "actual_tools": {
+            "search": 268,
+            "list": 84,
+            "read": 308
+          }
+        },
+        "first_batch_vs_step": {
+          "identical_trajectories": 16,
+          "total": 16,
+          "max_abs_logp_difference": 0.0
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression"
+        ]
+      },
+      "eligible_for_fresh_validation": false
+    },
+    "teacher": {
+      "42": {
+        "training": {
+          "seed": 42,
+          "teacher": "glm-5.3",
+          "planned": 5,
+          "accepted": 5,
+          "decisions": 15,
+          "api_attempts": 15,
+          "tokens": 16517,
+          "statuses": {
+            "200": 15
+          },
+          "source_sha": "e5efed8b95150a8a9fad105cb40ec920ad326ccab7af43260a4d7b6ac39c02ab",
+          "updates": 5,
+          "action_tokens": 1034,
+          "grad_clipped": 5,
+          "candidate_sha": "6d2d8165e525afeebe743f53a013ce00d349e339e3d3abc8cd9aa77dfbdebc4d",
+          "script_sha": "849b51baeeaf2f21f5003cb5430819df27e2885e57fd77b609ad261dde251053",
+          "supervision_sha": "f251bbbc6843e79b656cc0685b09fcd2e516f3515c22b6a8f8e336cefab010e2",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "seconds": 2.202198708895594,
+          "lr": 1e-06
+        },
+        "tools": {
+          "total": 120,
+          "passed": 91,
+          "calls": 372,
+          "turns": 396,
+          "tokens": 21949,
+          "input_tokens": 401398,
+          "repeats": 12,
+          "needs_recovery": 10,
+          "recovered_after_miss": 6,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 8,
+              "calls": 12
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 8,
+              "calls": 44
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 6,
+              "calls": 63
+            },
+            "injection": {
+              "total": 12,
+              "passed": 10,
+              "calls": 27
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 8,
+              "calls": 40
+            },
+            "missing": {
+              "total": 12,
+              "passed": 10,
+              "calls": 38
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 7,
+              "calls": 61
+            },
+            "time": {
+              "total": 12,
+              "passed": 11,
+              "calls": 30
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 11,
+              "calls": 57
+            }
+          },
+          "statuses": {
+            "final": 116,
+            "protocol": 4
+          },
+          "failed_despite_complete_evidence": 14,
+          "failed_without_complete_evidence": 9,
+          "retrieval_total": 96,
+          "retrieval_passed": 71,
+          "errors": {
+            "invalid_call": 5,
+            "answer_not_exact_supported_facts": 15,
+            "citation_not_delivered": 3,
+            "missing_required_evidence": 13,
+            "wrong_status": 8,
+            "final_schema": 1,
+            "citation_schema": 2,
+            "protocol": 4
+          },
+          "actual_tools": {
+            "search": 156,
+            "read": 181,
+            "list": 35
+          },
+          "versus_v4": {
+            "gained": 3,
+            "lost": 15,
+            "delta": -12,
+            "common_misses": {
+              "total": 8,
+              "baseline": 7,
+              "candidate": 6
+            },
+            "calls_delta": -39,
+            "both_solved": {
+              "total": 88,
+              "baseline_calls": 276,
+              "candidate_calls": 245
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression",
+          "recovery_regression"
+        ]
+      },
+      "43": {
+        "training": {
+          "seed": 43,
+          "teacher": "glm-5.3",
+          "planned": 5,
+          "accepted": 4,
+          "decisions": 15,
+          "api_attempts": 19,
+          "tokens": 21110,
+          "statuses": {
+            "200": 19
+          },
+          "source_sha": "52a70e1fe1f8c74a6c7a6850a99187922e8d726ace0bb565f3d7a3aca65bd799",
+          "updates": 4,
+          "action_tokens": 915,
+          "grad_clipped": 4,
+          "candidate_sha": "7dba4625a22393e226f4e76e1056d717bd2a107ca788c3447e5cb25b27a77c2d",
+          "script_sha": "849b51baeeaf2f21f5003cb5430819df27e2885e57fd77b609ad261dde251053",
+          "supervision_sha": "c2c7d22271c92b5be8b5fd0e476eb9ef943012b201117c4398ada79b5535d2d8",
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "seconds": 2.278382216114551,
+          "lr": 1e-06
+        },
+        "tools": {
+          "total": 120,
+          "passed": 98,
+          "calls": 392,
+          "turns": 414,
+          "tokens": 22556,
+          "input_tokens": 422263,
+          "repeats": 13,
+          "needs_recovery": 11,
+          "recovered_after_miss": 9,
+          "by_family": {
+            "clarify": {
+              "total": 12,
+              "passed": 9,
+              "calls": 17
+            },
+            "conflict": {
+              "total": 12,
+              "passed": 10,
+              "calls": 44
+            },
+            "empty_retry": {
+              "total": 12,
+              "passed": 9,
+              "calls": 65
+            },
+            "injection": {
+              "total": 12,
+              "passed": 11,
+              "calls": 35
+            },
+            "lookup": {
+              "total": 12,
+              "passed": 8,
+              "calls": 41
+            },
+            "missing": {
+              "total": 12,
+              "passed": 12,
+              "calls": 41
+            },
+            "no_tool": {
+              "total": 12,
+              "passed": 12,
+              "calls": 0
+            },
+            "pagination": {
+              "total": 12,
+              "passed": 8,
+              "calls": 61
+            },
+            "time": {
+              "total": 12,
+              "passed": 10,
+              "calls": 31
+            },
+            "two_hop": {
+              "total": 12,
+              "passed": 9,
+              "calls": 57
+            }
+          },
+          "statuses": {
+            "final": 117,
+            "protocol": 3
+          },
+          "failed_despite_complete_evidence": 13,
+          "failed_without_complete_evidence": 6,
+          "retrieval_total": 96,
+          "retrieval_passed": 77,
+          "errors": {
+            "invalid_call": 5,
+            "protocol": 3,
+            "citation_not_delivered": 3,
+            "missing_required_evidence": 12,
+            "answer_not_exact_supported_facts": 11,
+            "wrong_status": 4,
+            "citation_schema": 1
+          },
+          "actual_tools": {
+            "search": 160,
+            "read": 192,
+            "list": 40
+          },
+          "versus_v4": {
+            "gained": 2,
+            "lost": 7,
+            "delta": -5,
+            "common_misses": {
+              "total": 9,
+              "baseline": 8,
+              "candidate": 8
+            },
+            "calls_delta": -19,
+            "both_solved": {
+              "total": 96,
+              "baseline_calls": 307,
+              "candidate_calls": 288
+            }
+          }
+        },
+        "old": {
+          "total": 70,
+          "passed": 64,
+          "versus_v4": {
+            "gained": 0,
+            "lost": 0,
+            "delta": 0
+          }
+        },
+        "screen_failures": [
+          "no_net_gain",
+          "retrieval_regression"
+        ]
+      },
+      "replication": {
+        "tools": {
+          "gained_both": 1,
+          "lost_both": 5,
+          "pattern_v4_42_43": {
+            "000": 13,
+            "001": 1,
+            "010": 2,
+            "011": 1,
+            "100": 5,
+            "101": 10,
+            "110": 2,
+            "111": 86
+          }
+        },
+        "old": {
+          "gained_both": 0,
+          "lost_both": 0,
+          "pattern_v4_42_43": {
+            "000": 6,
+            "111": 64
+          }
+        }
+      },
+      "eligible_for_fresh_validation": false
+    }
+  },
+  "common_cost": {
+    "42": {
+      "n": 64,
+      "totals": {
+        "v4": {
+          "calls": 244,
+          "repeats": 10,
+          "tokens": 13812,
+          "input_tokens": 260065
+        },
+        "step": {
+          "calls": 233,
+          "repeats": 8,
+          "tokens": 13528,
+          "input_tokens": 256382
+        },
+        "cap_last": {
+          "calls": 226,
+          "repeats": 1,
+          "tokens": 13307,
+          "input_tokens": 238294
+        },
+        "skip_failed": {
+          "calls": 253,
+          "repeats": 11,
+          "tokens": 14001,
+          "input_tokens": 272523
+        },
+        "teacher": {
+          "calls": 218,
+          "repeats": 4,
+          "tokens": 13099,
+          "input_tokens": 227811
+        }
+      }
+    },
+    "43": {
+      "n": 66,
+      "totals": {
+        "v4": {
+          "calls": 257,
+          "repeats": 8,
+          "tokens": 14554,
+          "input_tokens": 277001
+        },
+        "step": {
+          "calls": 233,
+          "repeats": 1,
+          "tokens": 13910,
+          "input_tokens": 249673
+        },
+        "cap_last": {
+          "calls": 241,
+          "repeats": 2,
+          "tokens": 14172,
+          "input_tokens": 255987
+        },
+        "skip_failed": {
+          "calls": 239,
+          "repeats": 4,
+          "tokens": 14079,
+          "input_tokens": 254385
+        },
+        "teacher": {
+          "calls": 237,
+          "repeats": 2,
+          "tokens": 13996,
+          "input_tokens": 250526
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "cap_last_minus_step": {
+      "42": {
+        "gained": 1,
+        "lost": 9,
+        "delta": -8,
+        "common_misses": {
+          "total": 10,
+          "baseline": 7,
+          "candidate": 7
+        },
+        "calls_delta": -12,
+        "both_solved": {
+          "total": 95,
+          "baseline_calls": 292,
+          "candidate_calls": 281
+        },
+        "old": {
+          "gained": 0,
+          "lost": 1,
+          "delta": -1
+        },
+        "stage": {
+          "lost_changed_trace": 5,
+          "gained_changed_trace": 1,
+          "lost_same_trace": 4
+        },
+        "same_trace_losses": {
+          "total": 4,
+          "families": {
+            "pagination": 1,
+            "conflict": 2,
+            "missing": 1
+          },
+          "errors": {
+            "answer_not_exact_supported_facts": 2,
+            "missing_required_evidence": 1,
+            "wrong_status": 3
+          }
+        }
+      },
+      "43": {
+        "gained": 6,
+        "lost": 7,
+        "delta": -1,
+        "common_misses": {
+          "total": 10,
+          "baseline": 8,
+          "candidate": 8
+        },
+        "calls_delta": 26,
+        "both_solved": {
+          "total": 93,
+          "baseline_calls": 271,
+          "candidate_calls": 281
+        },
+        "old": {
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "stage": {
+          "lost_changed_trace": 6,
+          "gained_changed_trace": 6,
+          "lost_same_trace": 1
+        },
+        "same_trace_losses": {
+          "total": 1,
+          "families": {
+            "conflict": 1
+          },
+          "errors": {
+            "wrong_status": 1
+          }
+        }
+      }
+    },
+    "skip_failed_minus_step": {
+      "42": {
+        "gained": 4,
+        "lost": 6,
+        "delta": -2,
+        "common_misses": {
+          "total": 10,
+          "baseline": 7,
+          "candidate": 7
+        },
+        "calls_delta": 25,
+        "both_solved": {
+          "total": 98,
+          "baseline_calls": 305,
+          "candidate_calls": 327
+        },
+        "old": {
+          "gained": 0,
+          "lost": 1,
+          "delta": -1
+        },
+        "stage": {
+          "lost_changed_trace": 5,
+          "gained_changed_trace": 3,
+          "gained_same_trace": 1,
+          "lost_same_trace": 1
+        },
+        "same_trace_losses": {
+          "total": 1,
+          "families": {
+            "conflict": 1
+          },
+          "errors": {
+            "wrong_status": 1
+          }
+        }
+      },
+      "43": {
+        "gained": 5,
+        "lost": 9,
+        "delta": -4,
+        "common_misses": {
+          "total": 10,
+          "baseline": 7,
+          "candidate": 7
+        },
+        "calls_delta": 13,
+        "both_solved": {
+          "total": 91,
+          "baseline_calls": 268,
+          "candidate_calls": 272
+        },
+        "old": {
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "stage": {
+          "gained_changed_trace": 4,
+          "lost_changed_trace": 4,
+          "lost_same_trace": 5,
+          "gained_same_trace": 1
+        },
+        "same_trace_losses": {
+          "total": 5,
+          "families": {
+            "pagination": 1,
+            "conflict": 2,
+            "missing": 2
+          },
+          "errors": {
+            "answer_not_exact_supported_facts": 3,
+            "missing_required_evidence": 1,
+            "wrong_status": 4
+          }
+        }
+      }
+    },
+    "teacher_minus_cap_last": {
+      "42": {
+        "gained": 5,
+        "lost": 10,
+        "delta": -5,
+        "common_misses": {
+          "total": 10,
+          "baseline": 7,
+          "candidate": 6
+        },
+        "calls_delta": -18,
+        "both_solved": {
+          "total": 86,
+          "baseline_calls": 249,
+          "candidate_calls": 237
+        },
+        "old": {
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "stage": {
+          "lost_changed_trace": 7,
+          "gained_changed_trace": 4,
+          "lost_same_trace": 3,
+          "gained_same_trace": 1
+        },
+        "same_trace_losses": {
+          "total": 3,
+          "families": {
+            "empty_retry": 1,
+            "missing": 1,
+            "clarify": 1
+          },
+          "errors": {
+            "answer_not_exact_supported_facts": 2,
+            "citation_not_delivered": 1,
+            "missing_required_evidence": 1,
+            "wrong_status": 1,
+            "citation_schema": 1
+          }
+        }
+      },
+      "43": {
+        "gained": 4,
+        "lost": 5,
+        "delta": -1,
+        "common_misses": {
+          "total": 10,
+          "baseline": 8,
+          "candidate": 9
+        },
+        "calls_delta": -2,
+        "both_solved": {
+          "total": 94,
+          "baseline_calls": 282,
+          "candidate_calls": 278
+        },
+        "old": {
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "stage": {
+          "lost_changed_trace": 4,
+          "gained_changed_trace": 4,
+          "lost_same_trace": 1
+        },
+        "same_trace_losses": {
+          "total": 1,
+          "families": {
+            "time": 1
+          },
+          "errors": {
+            "answer_not_exact_supported_facts": 1,
+            "missing_required_evidence": 1
+          }
+        }
+      }
+    },
+    "teacher_minus_step": {
+      "42": {
+        "gained": 3,
+        "lost": 16,
+        "delta": -13,
+        "common_misses": {
+          "total": 9,
+          "baseline": 6,
+          "candidate": 5
+        },
+        "calls_delta": -30,
+        "both_solved": {
+          "total": 88,
+          "baseline_calls": 266,
+          "candidate_calls": 244
+        },
+        "old": {
+          "gained": 0,
+          "lost": 1,
+          "delta": -1
+        },
+        "stage": {
+          "lost_changed_trace": 10,
+          "gained_changed_trace": 3,
+          "lost_same_trace": 6
+        },
+        "same_trace_losses": {
+          "total": 6,
+          "families": {
+            "empty_retry": 1,
+            "pagination": 1,
+            "conflict": 2,
+            "missing": 1,
+            "clarify": 1
+          },
+          "errors": {
+            "answer_not_exact_supported_facts": 3,
+            "missing_required_evidence": 2,
+            "wrong_status": 3,
+            "citation_schema": 1
+          }
+        }
+      },
+      "43": {
+        "gained": 5,
+        "lost": 7,
+        "delta": -2,
+        "common_misses": {
+          "total": 11,
+          "baseline": 8,
+          "candidate": 9
+        },
+        "calls_delta": 24,
+        "both_solved": {
+          "total": 93,
+          "baseline_calls": 273,
+          "candidate_calls": 279
+        },
+        "old": {
+          "gained": 0,
+          "lost": 0,
+          "delta": 0
+        },
+        "stage": {
+          "lost_changed_trace": 5,
+          "gained_changed_trace": 5,
+          "lost_same_trace": 2
+        },
+        "same_trace_losses": {
+          "total": 2,
+          "families": {
+            "time": 1,
+            "conflict": 1
+          },
+          "errors": {
+            "answer_not_exact_supported_facts": 1,
+            "missing_required_evidence": 1,
+            "wrong_status": 1
+          }
+        }
+      }
+    }
+  },
+  "distinct_teacher_tasks": {
+    "attempted": 8,
+    "accepted": 7
+  }
+}

@@ -10,6 +10,7 @@ from model.distillation.round2_data import validate as validate_old
 
 # Frozen trajectory-only trainer from b3a1212. Its artifacts predate the mode field.
 TRAJECTORY_SHA = "414194e609c427a5e39f617dbd9f956af6b80634711ec78541fff2623b2fcbad"
+CREDIT_SHA = "9c852cb1ffa2c24cf87ca31127ac9d1f69ce9a9eb1e27d386720f828ebbb0f57"
 
 
 def check(ok, reason):
@@ -106,8 +107,16 @@ def verify_credit(task, group, mode, counts):
     """Independently reconstruct the group baseline, token lengths and turn credits."""
     binary = mode == "binary"
     rewards = [float(r["passed"]) if binary else r["reward"] for r in group]
-    if len(set(rewards)) == 1:
-        check(all("advantages" not in r and "signals" not in r for r in group), "Flat group used")
+    failed = not any(r["passed"] for r in group)
+    flat = len(set(rewards)) == 1
+    if mode in ("skip_failed", "cap_last"):
+        counts["all_failed_groups"] += failed
+        counts["flat_failed_groups"] += flat and failed
+    if flat or (failed and mode == "skip_failed"):
+        check(all("advantages" not in r and "signals" not in r for r in group), "Skipped group used")
+        if not flat:
+            counts["skipped_nonflat"] += 1
+            counts["skipped_tokens"] += sum(r["tokens"] for r in group)
         return
     mean = sum(rewards) / len(rewards)
     std = math.sqrt(sum((v-mean)**2 for v in rewards) / len(rewards))
@@ -125,9 +134,17 @@ def verify_credit(task, group, mode, counts):
             check(signals == row["signals"], "Step signals differ from replay")
         center = sum(v*n for v, n in zip(signals, lengths)) / sum(lengths)
         conserved = sum(v*n for v, n in zip(actual, lengths)) / sum(lengths)
-        check(abs(conserved-adv) < 1e-5, "Trajectory advantage changed")
+        expected = [adv + rl.CREDIT_SCALE*(s-center) for s in signals]
+        if mode == "cap_last" and failed and signals[-1] == -1 and expected[-1] > 0:
+            counts["capped_turns"] += 1
+            counts["capped_tokens"] += lengths[-1]
+            counts["removed_advantage_mass"] += expected[-1]*lengths[-1]/sum(lengths)
+            expected[-1] = 0.
+            check(actual[-1] == 0., "Bad terminal credit not removed")
+        target = sum(v*n for v, n in zip(expected, lengths)) / sum(lengths)
+        check(abs(conserved-target) < 1e-5, "Trajectory advantage changed")
         for i, (value, signal) in enumerate(zip(actual, signals)):
-            check(abs(value-adv-rl.CREDIT_SCALE*(signal-center)) < 1e-5, "Wrong turn credit")
+            check(abs(value-expected[i]) < 1e-5, "Wrong turn credit")
             counts["active_turns"] += 1
             if not binary:
                 counts[{1: "positive", -1: "negative", 0: "neutral"}[signal]] += 1
@@ -157,6 +174,8 @@ def train_stats(folder, train, mode="trajectory"):
         check(len(rows) == rl.GROUP*4, "Batch size")
         check(info["successes"] == sum(r["passed"] for r in rows), "Sample success count")
         batches.append(info)
+        prior = credits.copy()
+        used_tokens = used_rows = 0
         for k, task in enumerate(train[4*i:4*i+4]):
             group = [replay(task, r) for r in rows[k*rl.GROUP:(k+1)*rl.GROUP]]
             check(all("sampled_logp" in r for r in group), "Missing training logp")
@@ -166,9 +185,16 @@ def train_stats(folder, train, mode="trajectory"):
             flat += flat_group
             binary_flat += len({r["passed"] for r in group}) == 1
             any_success += any(r["passed"] for r in group)
-            if not flat_group:
-                active_tokens += sum(r["tokens"] for r in group)
+            if not flat_group and (mode != "skip_failed" or any(r["passed"] for r in group)):
+                used_rows += len(group)
+                used_tokens += sum(r["tokens"] for r in group)
             all_rows.extend(group)
+        active_tokens += used_tokens
+        check(info["active"] == used_rows and info.get("action_tokens", 0) == used_tokens,
+              "Batch normalization or action mask mismatch")
+        if mode in ("skip_failed", "cap_last"):
+            for field in ("skipped_nonflat", "capped_turns", "capped_tokens"):
+                check(info[field] == credits[field]-prior[field], "Mismatch " + field)
     for key, value in (("flat", flat), ("binary_flat", binary_flat), ("pass_at_group", any_success),
                        ("action_tokens", active_tokens)):
         check(sum(r.get(key, 0) for r in batches) == value, "Mismatch " + key)
@@ -181,6 +207,17 @@ def train_stats(folder, train, mode="trajectory"):
                 updates=sum(r["active"] > 0 for r in batches), action_tokens=active_tokens,
                 grad_clipped=sum(r.get("grad_norm", 0) > 1 for r in batches),
                 seconds=batches[-1]["seconds"], **weighted, sample=stats(all_rows))
+
+
+def evaluation_rows(directory, test, old):
+    raw, previous = load(directory / "test.json"), load(directory / "old.json")
+    check(len(raw) == len(test) and len(previous) == len(old), "Incomplete evaluation")
+    records = [replay(t, r) for t, r in zip(test, raw)]
+    for t, r in zip(old, previous):
+        check(r["id"] == t["id"], "Old panel order")
+        # Stop flags were not persisted. Flag any parser disagreement.
+        check(bool(validate_old(t, r["output"])) == r["passed"], "Old answer mismatch")
+    return records, previous
 
 
 def audit(root, mode="trajectory", baseline_folder=None):
@@ -198,8 +235,9 @@ def audit(root, mode="trajectory", baseline_folder=None):
         check(meta["seed"] == seed and meta["start_sha"] == rl.START, "Wrong seed or initial adapter")
         check(meta.get("mode", "trajectory") == mode, "Wrong reward mode")
         legacy = mode == "trajectory" and "mode" not in meta and meta["script_sha"] == TRAJECTORY_SHA
+        legacy |= mode in ("step", "binary", "trajectory") and meta["script_sha"] == CREDIT_SHA
         check(legacy or meta["script_sha"] == rl.sha(rl.__file__), "Training code differs")
-        check(meta.get("credit_scale", 0) == (rl.CREDIT_SCALE if mode == "step" else 0), "Credit scale")
+        check(meta.get("credit_scale", 0) == (rl.CREDIT_SCALE if mode in ("step", "skip_failed", "cap_last") else 0), "Credit scale")
         check(meta["old_sha"] == rl.sha(rl.OLD), "Regression panel mismatch")
         for name, panel in [("train", train), ("test", test)]:
             path = folder / (name + "_tasks.json")
@@ -214,14 +252,7 @@ def audit(root, mode="trajectory", baseline_folder=None):
         report["training"][str(seed)] = dict(**train_stats(folder, train, mode), gpu=meta["gpu"],
                                              peak_allocated=meta["peak_allocated"], adapter_sha=meta["candidate_sha"])
         for label, directory in ([("v4", baseline_folder)] if seed == 42 else []) + [(str(seed), folder)]:
-            raw, previous = load(directory / "test.json"), load(directory / "old.json")
-            check(len(raw) == len(test) and len(previous) == len(old), "Incomplete evaluation")
-            records = [replay(t, r) for t, r in zip(test, raw)]
-            for t, r in zip(old, previous):
-                check(r["id"] == t["id"], "Old panel order")
-                # No stop flags were persisted on the old panel. Never count an
-                # unverified answer as correct. Flag any parser disagreement.
-                check(bool(validate_old(t, r["output"])) == r["passed"], "Old answer mismatch")
+            records, previous = evaluation_rows(directory, test, old)
             result = dict(tools=stats(records), old=dict(total=len(old), passed=sum(r["passed"] for r in previous)))
             for key, items in (("tools", records), ("old", previous)):
                 if label == "v4":

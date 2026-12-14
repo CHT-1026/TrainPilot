@@ -63,7 +63,9 @@ def compare(trajectory_root, experiment_root):
     baseline = previous["evaluation"]["v4"]
     config = dict(previous["configuration"])
     historical_sha = config.pop("script_sha")
-    config.update(trajectory_script_sha=historical_sha, new_script_sha=rl.sha(rl.__file__),
+    check(bundles["binary"]["configuration"]["script_sha"] == bundles["step"]["configuration"]["script_sha"],
+          "Training revisions differ")
+    config.update(trajectory_script_sha=historical_sha, new_script_sha=bundles["step"]["configuration"]["script_sha"],
                   step_scale=rl.CREDIT_SCALE)
     result = dict(config=config, baseline=baseline, arms={}, contrasts={}, common_cost={})
     _, tasks = rl.panels()
