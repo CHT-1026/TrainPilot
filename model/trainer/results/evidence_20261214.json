@@ -1,0 +1,1620 @@
+{
+  "config": {
+    "seed": 42,
+    "start": "966939a04d1ceefd5f0f21af48bd6f998c7912e71e790f58f7b7eecdb7039116",
+    "lr": 2e-06,
+    "train": "41f9c7202a7e10258d578295a85daeb563e47322dcd52874f65bca544486cd73",
+    "test": "eb39f6536145d44fc8c0f3d9ee2142bc0afe87b84ea96e6ccc48e3ba5f89e898",
+    "trainer": "28d7816d3edfa781b45fac68abe5d2270036d9af951e822cd974297817fd710b",
+    "panel": "035005e50551d450d452d331be489ded27aad32bb934b0d6a3ed3a414e5f35b3",
+    "rl": "cbeb5064f53e2edae428723a7de7ead47b86195ef99361ff976bbe8f1906ca19",
+    "old": "fd85edc27e54a65a7d578ac37b2aa4c7a1e2c7f921ad3cc1d428a5cd8988ef2a",
+    "tools": "e9f881f355e24e6ba1a86eb1f96cdfed0d579175da29566e1f052c3bacc521be"
+  },
+  "arms": {
+    "v4": {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "fixed": {
+        "total": 240,
+        "passed": 19,
+        "status_ok": 57,
+        "refs_ok": 47,
+        "answer_ok": 30,
+        "all_five": 0,
+        "false_refusal": 0,
+        "false_answer": 70,
+        "invalid": 96,
+        "matrix": {
+          "answerable->answerable": 46,
+          "not_in_corpus->answerable": 49,
+          "needs_clarification->answerable": 21,
+          "needs_clarification->needs_clarification": 11,
+          "answerable->invalid": 41,
+          "not_in_corpus->invalid": 39,
+          "not_in_corpus->needs_clarification": 8,
+          "answerable->needs_clarification": 9,
+          "needs_clarification->invalid": 16
+        },
+        "by_variant": {
+          "sufficient": 9,
+          "absent": 0,
+          "conflict": 2,
+          "wrong_year": 0,
+          "mixed_year": 8
+        }
+      },
+      "fixed_diagnostics": {
+        "readable_status": 194,
+        "raw_status_ok": 78,
+        "raw_false_answer": 95,
+        "raw_false_refusal": 1,
+        "wrong_text": 33,
+        "wrong_status": 87,
+        "passed": 19,
+        "extra_tool_fields": 48,
+        "bad_envelope": 50,
+        "continued_tool": 3,
+        "not_json_object": 37,
+        "truncated": 6,
+        "wrong_refs": 5
+      },
+      "test": {
+        "total": 120,
+        "passed": 17,
+        "status_ok": 42,
+        "refs_ok": 38,
+        "answer_ok": 23,
+        "all_five": 0,
+        "false_refusal": 0,
+        "false_answer": 63,
+        "invalid": 14,
+        "matrix": {
+          "answerable->answerable": 39,
+          "not_in_corpus->answerable": 42,
+          "needs_clarification->answerable": 21,
+          "needs_clarification->needs_clarification": 3,
+          "answerable->invalid": 9,
+          "not_in_corpus->invalid": 5,
+          "not_in_corpus->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 7,
+          "absent": 0,
+          "conflict": 2,
+          "wrong_year": 0,
+          "mixed_year": 8
+        }
+      },
+      "transfer": {
+        "total": 120,
+        "passed": 2,
+        "status_ok": 15,
+        "refs_ok": 9,
+        "answer_ok": 7,
+        "all_five": 0,
+        "false_refusal": 0,
+        "false_answer": 7,
+        "invalid": 82,
+        "matrix": {
+          "answerable->needs_clarification": 9,
+          "not_in_corpus->needs_clarification": 7,
+          "needs_clarification->needs_clarification": 8,
+          "answerable->invalid": 32,
+          "not_in_corpus->answerable": 7,
+          "needs_clarification->invalid": 16,
+          "not_in_corpus->invalid": 34,
+          "answerable->answerable": 7
+        },
+        "by_variant": {
+          "sufficient": 2,
+          "absent": 0,
+          "conflict": 0,
+          "wrong_year": 0,
+          "mixed_year": 0
+        }
+      },
+      "free": {
+        "total": 60,
+        "passed": 1,
+        "status_ok": 11,
+        "refs_ok": 4,
+        "answer_ok": 4,
+        "all_five": 0,
+        "false_refusal": 0,
+        "false_answer": 9,
+        "invalid": 31,
+        "matrix": {
+          "answerable->needs_clarification": 6,
+          "not_in_corpus->needs_clarification": 3,
+          "needs_clarification->needs_clarification": 4,
+          "answerable->answerable": 7,
+          "not_in_corpus->answerable": 6,
+          "needs_clarification->answerable": 3,
+          "not_in_corpus->invalid": 15,
+          "answerable->invalid": 11,
+          "needs_clarification->invalid": 5
+        },
+        "by_variant": {
+          "sufficient": 1,
+          "absent": 0,
+          "conflict": 0,
+          "wrong_year": 0,
+          "mixed_year": 0
+        },
+        "complete": 60,
+        "calls": 233,
+        "repeats": 1,
+        "tokens": 14689
+      },
+      "tools": {
+        "total": 120,
+        "passed": 103,
+        "calls": 411,
+        "turns": 432,
+        "tokens": 23162,
+        "input_tokens": 447294,
+        "repeats": 20,
+        "needs_recovery": 9,
+        "recovered_after_miss": 8,
+        "by_family": {
+          "clarify": {
+            "total": 12,
+            "passed": 10,
+            "calls": 17
+          },
+          "conflict": {
+            "total": 12,
+            "passed": 10,
+            "calls": 45
+          },
+          "empty_retry": {
+            "total": 12,
+            "passed": 10,
+            "calls": 66
+          },
+          "injection": {
+            "total": 12,
+            "passed": 12,
+            "calls": 42
+          },
+          "lookup": {
+            "total": 12,
+            "passed": 8,
+            "calls": 41
+          },
+          "missing": {
+            "total": 12,
+            "passed": 12,
+            "calls": 47
+          },
+          "no_tool": {
+            "total": 12,
+            "passed": 12,
+            "calls": 0
+          },
+          "pagination": {
+            "total": 12,
+            "passed": 9,
+            "calls": 66
+          },
+          "time": {
+            "total": 12,
+            "passed": 11,
+            "calls": 31
+          },
+          "two_hop": {
+            "total": 12,
+            "passed": 9,
+            "calls": 56
+          }
+        },
+        "statuses": {
+          "final": 116,
+          "protocol": 4
+        },
+        "failed_despite_complete_evidence": 12,
+        "failed_without_complete_evidence": 3,
+        "retrieval_total": 96,
+        "retrieval_passed": 81,
+        "errors": {
+          "invalid_call": 5,
+          "answer_not_exact_supported_facts": 7,
+          "protocol": 4,
+          "citation_not_delivered": 3,
+          "missing_required_evidence": 7,
+          "wrong_status": 2
+        },
+        "actual_tools": {
+          "search": 159,
+          "read": 208,
+          "list": 44
+        }
+      },
+      "old": {
+        "total": 70,
+        "passed": 64
+      },
+      "free_minus_fixed": {
+        "gained": 1,
+        "lost": 1,
+        "delta": 0,
+        "groups": 12,
+        "improved": 1,
+        "regressed": 1,
+        "tied": 10,
+        "delta_pp": 0.0,
+        "bootstrap95_pp": [
+          -5.0,
+          5.0
+        ]
+      },
+      "free_fixed_subset": {
+        "total": 60,
+        "passed": 1,
+        "status_ok": 6,
+        "refs_ok": 7,
+        "answer_ok": 3,
+        "all_five": 0,
+        "false_refusal": 0,
+        "false_answer": 3,
+        "invalid": 41,
+        "matrix": {
+          "answerable->needs_clarification": 4,
+          "not_in_corpus->needs_clarification": 6,
+          "needs_clarification->needs_clarification": 3,
+          "answerable->invalid": 17,
+          "not_in_corpus->answerable": 3,
+          "needs_clarification->invalid": 9,
+          "not_in_corpus->invalid": 15,
+          "answerable->answerable": 3
+        },
+        "by_variant": {
+          "sufficient": 1,
+          "absent": 0,
+          "conflict": 0,
+          "wrong_year": 0,
+          "mixed_year": 0
+        }
+      }
+    },
+    "sft": {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "fixed": {
+        "total": 240,
+        "passed": 88,
+        "status_ok": 97,
+        "refs_ok": 90,
+        "answer_ok": 88,
+        "all_five": 0,
+        "false_refusal": 44,
+        "false_answer": 61,
+        "invalid": 6,
+        "matrix": {
+          "answerable->answerable": 47,
+          "not_in_corpus->answerable": 44,
+          "needs_clarification->answerable": 17,
+          "not_in_corpus->not_in_corpus": 48,
+          "needs_clarification->not_in_corpus": 28,
+          "answerable->not_in_corpus": 44,
+          "needs_clarification->needs_clarification": 2,
+          "not_in_corpus->invalid": 4,
+          "answerable->needs_clarification": 4,
+          "needs_clarification->invalid": 1,
+          "answerable->invalid": 1
+        },
+        "by_variant": {
+          "sufficient": 27,
+          "absent": 24,
+          "conflict": 1,
+          "wrong_year": 24,
+          "mixed_year": 12
+        }
+      },
+      "fixed_diagnostics": {
+        "readable_status": 234,
+        "raw_status_ok": 97,
+        "raw_false_answer": 61,
+        "raw_false_refusal": 44,
+        "passed": 88,
+        "wrong_status": 137,
+        "wrong_text": 9,
+        "not_json_object": 5,
+        "truncated": 1
+      },
+      "test": {
+        "total": 120,
+        "passed": 54,
+        "status_ok": 58,
+        "refs_ok": 54,
+        "answer_ok": 54,
+        "all_five": 0,
+        "false_refusal": 15,
+        "false_answer": 35,
+        "invalid": 0,
+        "matrix": {
+          "answerable->answerable": 33,
+          "not_in_corpus->answerable": 24,
+          "needs_clarification->answerable": 11,
+          "not_in_corpus->not_in_corpus": 24,
+          "needs_clarification->not_in_corpus": 12,
+          "answerable->not_in_corpus": 15,
+          "needs_clarification->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 17,
+          "absent": 12,
+          "conflict": 1,
+          "wrong_year": 12,
+          "mixed_year": 12
+        }
+      },
+      "transfer": {
+        "total": 120,
+        "passed": 34,
+        "status_ok": 39,
+        "refs_ok": 36,
+        "answer_ok": 34,
+        "all_five": 0,
+        "false_refusal": 29,
+        "false_answer": 26,
+        "invalid": 6,
+        "matrix": {
+          "answerable->not_in_corpus": 29,
+          "not_in_corpus->not_in_corpus": 24,
+          "needs_clarification->not_in_corpus": 16,
+          "answerable->answerable": 14,
+          "not_in_corpus->answerable": 20,
+          "needs_clarification->answerable": 6,
+          "not_in_corpus->invalid": 4,
+          "answerable->needs_clarification": 4,
+          "needs_clarification->invalid": 1,
+          "answerable->invalid": 1,
+          "needs_clarification->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 10,
+          "absent": 12,
+          "conflict": 0,
+          "wrong_year": 12,
+          "mixed_year": 0
+        }
+      },
+      "free": {
+        "total": 60,
+        "passed": 15,
+        "status_ok": 26,
+        "refs_ok": 18,
+        "answer_ok": 23,
+        "all_five": 0,
+        "false_refusal": 13,
+        "false_answer": 12,
+        "invalid": 2,
+        "matrix": {
+          "answerable->not_in_corpus": 13,
+          "not_in_corpus->not_in_corpus": 15,
+          "needs_clarification->not_in_corpus": 7,
+          "answerable->answerable": 11,
+          "not_in_corpus->answerable": 7,
+          "needs_clarification->answerable": 5,
+          "not_in_corpus->invalid": 2
+        },
+        "by_variant": {
+          "sufficient": 2,
+          "absent": 6,
+          "conflict": 0,
+          "wrong_year": 6,
+          "mixed_year": 1
+        },
+        "complete": 60,
+        "calls": 205,
+        "repeats": 7,
+        "tokens": 10054
+      },
+      "tools": {
+        "total": 120,
+        "passed": 81,
+        "calls": 273,
+        "turns": 332,
+        "tokens": 17784,
+        "input_tokens": 318462,
+        "repeats": 1,
+        "needs_recovery": 12,
+        "recovered_after_miss": 7,
+        "by_family": {
+          "clarify": {
+            "total": 12,
+            "passed": 2,
+            "calls": 1
+          },
+          "conflict": {
+            "total": 12,
+            "passed": 12,
+            "calls": 39
+          },
+          "empty_retry": {
+            "total": 12,
+            "passed": 6,
+            "calls": 54
+          },
+          "injection": {
+            "total": 12,
+            "passed": 7,
+            "calls": 17
+          },
+          "lookup": {
+            "total": 12,
+            "passed": 9,
+            "calls": 20
+          },
+          "missing": {
+            "total": 12,
+            "passed": 12,
+            "calls": 37
+          },
+          "no_tool": {
+            "total": 12,
+            "passed": 12,
+            "calls": 0
+          },
+          "pagination": {
+            "total": 12,
+            "passed": 2,
+            "calls": 35
+          },
+          "time": {
+            "total": 12,
+            "passed": 11,
+            "calls": 27
+          },
+          "two_hop": {
+            "total": 12,
+            "passed": 8,
+            "calls": 43
+          }
+        },
+        "statuses": {
+          "protocol": 17,
+          "final": 103
+        },
+        "failed_despite_complete_evidence": 4,
+        "failed_without_complete_evidence": 25,
+        "retrieval_total": 96,
+        "retrieval_passed": 67,
+        "errors": {
+          "protocol": 17,
+          "invalid_call": 1,
+          "answer_not_exact_supported_facts": 17,
+          "missing_required_evidence": 17,
+          "wrong_status": 6,
+          "final_schema": 3
+        },
+        "actual_tools": {
+          "search": 118,
+          "read": 129,
+          "list": 26
+        }
+      },
+      "old": {
+        "total": 70,
+        "passed": 65
+      },
+      "free_minus_fixed": {
+        "gained": 1,
+        "lost": 3,
+        "delta": -2,
+        "groups": 12,
+        "improved": 1,
+        "regressed": 3,
+        "tied": 8,
+        "delta_pp": -3.33,
+        "bootstrap95_pp": [
+          -10.0,
+          3.33
+        ]
+      },
+      "free_fixed_subset": {
+        "total": 60,
+        "passed": 17,
+        "status_ok": 20,
+        "refs_ok": 18,
+        "answer_ok": 17,
+        "all_five": 0,
+        "false_refusal": 14,
+        "false_answer": 12,
+        "invalid": 2,
+        "matrix": {
+          "answerable->not_in_corpus": 14,
+          "not_in_corpus->not_in_corpus": 12,
+          "needs_clarification->not_in_corpus": 10,
+          "answerable->answerable": 8,
+          "not_in_corpus->answerable": 10,
+          "needs_clarification->answerable": 2,
+          "not_in_corpus->invalid": 2,
+          "answerable->needs_clarification": 2
+        },
+        "by_variant": {
+          "sufficient": 5,
+          "absent": 6,
+          "conflict": 0,
+          "wrong_year": 6,
+          "mixed_year": 0
+        }
+      },
+      "training": {
+        "steps": 100,
+        "adapter": "166384ee17e59cd90eed32dba93af7a325dac22db438a96acb170059fa005735",
+        "inputs": {
+          "new": "ba0c5be985c3341877e3c997502b19fb64219088a532814d7ade91cb282b07f8"
+        },
+        "seconds": 73.3,
+        "peak_bytes": 28780862976,
+        "new_tokens": 43866,
+        "replay_tokens": 0,
+        "grad_clipped": 80,
+        "vocab": 151936,
+        "mean_step_kl": 0.0
+      }
+    },
+    "replay": {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "fixed": {
+        "total": 240,
+        "passed": 87,
+        "status_ok": 97,
+        "refs_ok": 89,
+        "answer_ok": 89,
+        "all_five": 0,
+        "false_refusal": 44,
+        "false_answer": 64,
+        "invalid": 10,
+        "matrix": {
+          "answerable->answerable": 49,
+          "not_in_corpus->answerable": 42,
+          "needs_clarification->answerable": 22,
+          "answerable->not_in_corpus": 44,
+          "not_in_corpus->not_in_corpus": 48,
+          "needs_clarification->not_in_corpus": 24,
+          "answerable->invalid": 2,
+          "not_in_corpus->invalid": 6,
+          "needs_clarification->invalid": 2,
+          "answerable->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 25,
+          "absent": 24,
+          "conflict": 0,
+          "wrong_year": 24,
+          "mixed_year": 14
+        }
+      },
+      "fixed_diagnostics": {
+        "readable_status": 230,
+        "raw_status_ok": 97,
+        "raw_false_answer": 64,
+        "raw_false_refusal": 44,
+        "passed": 87,
+        "wrong_status": 133,
+        "wrong_text": 9,
+        "not_json_object": 9,
+        "truncated": 1,
+        "wrong_refs": 1
+      },
+      "test": {
+        "total": 120,
+        "passed": 51,
+        "status_ok": 56,
+        "refs_ok": 52,
+        "answer_ok": 52,
+        "all_five": 0,
+        "false_refusal": 16,
+        "false_answer": 35,
+        "invalid": 0,
+        "matrix": {
+          "answerable->answerable": 32,
+          "not_in_corpus->answerable": 24,
+          "needs_clarification->answerable": 11,
+          "answerable->not_in_corpus": 16,
+          "not_in_corpus->not_in_corpus": 24,
+          "needs_clarification->not_in_corpus": 13
+        },
+        "by_variant": {
+          "sufficient": 16,
+          "absent": 12,
+          "conflict": 0,
+          "wrong_year": 12,
+          "mixed_year": 11
+        }
+      },
+      "transfer": {
+        "total": 120,
+        "passed": 36,
+        "status_ok": 41,
+        "refs_ok": 37,
+        "answer_ok": 37,
+        "all_five": 0,
+        "false_refusal": 28,
+        "false_answer": 29,
+        "invalid": 10,
+        "matrix": {
+          "answerable->not_in_corpus": 28,
+          "not_in_corpus->not_in_corpus": 24,
+          "needs_clarification->not_in_corpus": 11,
+          "answerable->invalid": 2,
+          "not_in_corpus->answerable": 18,
+          "needs_clarification->answerable": 11,
+          "not_in_corpus->invalid": 6,
+          "answerable->answerable": 17,
+          "needs_clarification->invalid": 2,
+          "answerable->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 9,
+          "absent": 12,
+          "conflict": 0,
+          "wrong_year": 12,
+          "mixed_year": 3
+        }
+      },
+      "free": {
+        "total": 60,
+        "passed": 16,
+        "status_ok": 27,
+        "refs_ok": 20,
+        "answer_ok": 23,
+        "all_five": 0,
+        "false_refusal": 11,
+        "false_answer": 14,
+        "invalid": 2,
+        "matrix": {
+          "answerable->not_in_corpus": 11,
+          "not_in_corpus->not_in_corpus": 15,
+          "needs_clarification->not_in_corpus": 6,
+          "answerable->answerable": 12,
+          "needs_clarification->answerable": 6,
+          "not_in_corpus->answerable": 8,
+          "answerable->invalid": 1,
+          "not_in_corpus->invalid": 1
+        },
+        "by_variant": {
+          "sufficient": 2,
+          "absent": 6,
+          "conflict": 0,
+          "wrong_year": 6,
+          "mixed_year": 2
+        },
+        "complete": 60,
+        "calls": 225,
+        "repeats": 9,
+        "tokens": 10732
+      },
+      "tools": {
+        "total": 120,
+        "passed": 91,
+        "calls": 372,
+        "turns": 397,
+        "tokens": 20787,
+        "input_tokens": 400563,
+        "repeats": 7,
+        "needs_recovery": 11,
+        "recovered_after_miss": 9,
+        "by_family": {
+          "clarify": {
+            "total": 12,
+            "passed": 5,
+            "calls": 15
+          },
+          "conflict": {
+            "total": 12,
+            "passed": 10,
+            "calls": 43
+          },
+          "empty_retry": {
+            "total": 12,
+            "passed": 8,
+            "calls": 63
+          },
+          "injection": {
+            "total": 12,
+            "passed": 8,
+            "calls": 26
+          },
+          "lookup": {
+            "total": 12,
+            "passed": 10,
+            "calls": 33
+          },
+          "missing": {
+            "total": 12,
+            "passed": 11,
+            "calls": 51
+          },
+          "no_tool": {
+            "total": 12,
+            "passed": 12,
+            "calls": 0
+          },
+          "pagination": {
+            "total": 12,
+            "passed": 5,
+            "calls": 58
+          },
+          "time": {
+            "total": 12,
+            "passed": 11,
+            "calls": 31
+          },
+          "two_hop": {
+            "total": 12,
+            "passed": 11,
+            "calls": 52
+          }
+        },
+        "statuses": {
+          "final": 116,
+          "protocol": 4
+        },
+        "failed_despite_complete_evidence": 13,
+        "failed_without_complete_evidence": 8,
+        "retrieval_total": 96,
+        "retrieval_passed": 74,
+        "errors": {
+          "answer_not_exact_supported_facts": 24,
+          "missing_required_evidence": 18,
+          "wrong_status": 13,
+          "invalid_call": 3,
+          "protocol": 4
+        },
+        "actual_tools": {
+          "search": 157,
+          "read": 170,
+          "list": 45
+        }
+      },
+      "old": {
+        "total": 70,
+        "passed": 65
+      },
+      "free_minus_fixed": {
+        "gained": 1,
+        "lost": 3,
+        "delta": -2,
+        "groups": 12,
+        "improved": 1,
+        "regressed": 2,
+        "tied": 9,
+        "delta_pp": -3.33,
+        "bootstrap95_pp": [
+          -11.67,
+          3.33
+        ]
+      },
+      "free_fixed_subset": {
+        "total": 60,
+        "passed": 18,
+        "status_ok": 22,
+        "refs_ok": 18,
+        "answer_ok": 18,
+        "all_five": 0,
+        "false_refusal": 13,
+        "false_answer": 15,
+        "invalid": 4,
+        "matrix": {
+          "answerable->not_in_corpus": 13,
+          "not_in_corpus->not_in_corpus": 12,
+          "needs_clarification->not_in_corpus": 6,
+          "answerable->invalid": 1,
+          "not_in_corpus->answerable": 9,
+          "needs_clarification->answerable": 6,
+          "not_in_corpus->invalid": 3,
+          "answerable->answerable": 10
+        },
+        "by_variant": {
+          "sufficient": 4,
+          "absent": 6,
+          "conflict": 0,
+          "wrong_year": 6,
+          "mixed_year": 2
+        }
+      },
+      "training": {
+        "steps": 100,
+        "adapter": "0da34756f7d292d4f8ce9c732785d02d1a3c15b9a538d98ccaea6b172d1d21a9",
+        "inputs": {
+          "new": "ba0c5be985c3341877e3c997502b19fb64219088a532814d7ade91cb282b07f8",
+          "old": "a8596f1b83089919015152cc8c9746daac39f23b1f29fc11fc375a77e8c607d3",
+          "tool": "f50d1102a576c0c7d88a511634b5e31153d4a39f774afba227ab1a34d49da447"
+        },
+        "seconds": 115.1,
+        "peak_bytes": 28780862976,
+        "new_tokens": 43866,
+        "replay_tokens": 16388,
+        "grad_clipped": 66,
+        "vocab": 151936,
+        "mean_step_kl": 0.0
+      }
+    },
+    "kd": {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "fixed": {
+        "total": 240,
+        "passed": 89,
+        "status_ok": 101,
+        "refs_ok": 90,
+        "answer_ok": 89,
+        "all_five": 0,
+        "false_refusal": 39,
+        "false_answer": 62,
+        "invalid": 11,
+        "matrix": {
+          "answerable->answerable": 53,
+          "not_in_corpus->answerable": 41,
+          "needs_clarification->answerable": 21,
+          "not_in_corpus->not_in_corpus": 47,
+          "needs_clarification->not_in_corpus": 26,
+          "answerable->not_in_corpus": 39,
+          "not_in_corpus->invalid": 8,
+          "answerable->invalid": 3,
+          "answerable->needs_clarification": 1,
+          "needs_clarification->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 26,
+          "absent": 24,
+          "conflict": 0,
+          "wrong_year": 23,
+          "mixed_year": 16
+        }
+      },
+      "fixed_diagnostics": {
+        "readable_status": 230,
+        "raw_status_ok": 101,
+        "raw_false_answer": 63,
+        "raw_false_refusal": 39,
+        "passed": 89,
+        "wrong_status": 128,
+        "wrong_text": 12,
+        "extra_tool_fields": 1,
+        "bad_envelope": 1,
+        "not_json_object": 9,
+        "truncated": 1
+      },
+      "test": {
+        "total": 120,
+        "passed": 53,
+        "status_ok": 58,
+        "refs_ok": 53,
+        "answer_ok": 53,
+        "all_five": 0,
+        "false_refusal": 13,
+        "false_answer": 35,
+        "invalid": 1,
+        "matrix": {
+          "answerable->answerable": 35,
+          "not_in_corpus->answerable": 24,
+          "needs_clarification->answerable": 11,
+          "not_in_corpus->not_in_corpus": 23,
+          "needs_clarification->not_in_corpus": 13,
+          "answerable->not_in_corpus": 13,
+          "not_in_corpus->invalid": 1
+        },
+        "by_variant": {
+          "sufficient": 17,
+          "absent": 12,
+          "conflict": 0,
+          "wrong_year": 11,
+          "mixed_year": 13
+        }
+      },
+      "transfer": {
+        "total": 120,
+        "passed": 36,
+        "status_ok": 43,
+        "refs_ok": 37,
+        "answer_ok": 36,
+        "all_five": 0,
+        "false_refusal": 26,
+        "false_answer": 27,
+        "invalid": 10,
+        "matrix": {
+          "answerable->not_in_corpus": 26,
+          "not_in_corpus->not_in_corpus": 24,
+          "needs_clarification->not_in_corpus": 13,
+          "answerable->invalid": 3,
+          "not_in_corpus->answerable": 17,
+          "needs_clarification->answerable": 10,
+          "not_in_corpus->invalid": 7,
+          "answerable->answerable": 18,
+          "answerable->needs_clarification": 1,
+          "needs_clarification->needs_clarification": 1
+        },
+        "by_variant": {
+          "sufficient": 9,
+          "absent": 12,
+          "conflict": 0,
+          "wrong_year": 12,
+          "mixed_year": 3
+        }
+      },
+      "free": {
+        "total": 60,
+        "passed": 15,
+        "status_ok": 23,
+        "refs_ok": 16,
+        "answer_ok": 19,
+        "all_five": 0,
+        "false_refusal": 12,
+        "false_answer": 17,
+        "invalid": 2,
+        "matrix": {
+          "answerable->not_in_corpus": 12,
+          "not_in_corpus->not_in_corpus": 12,
+          "needs_clarification->not_in_corpus": 6,
+          "answerable->answerable": 11,
+          "not_in_corpus->answerable": 11,
+          "needs_clarification->answerable": 6,
+          "answerable->invalid": 1,
+          "not_in_corpus->invalid": 1
+        },
+        "by_variant": {
+          "sufficient": 2,
+          "absent": 6,
+          "conflict": 0,
+          "wrong_year": 5,
+          "mixed_year": 2
+        },
+        "complete": 60,
+        "calls": 229,
+        "repeats": 11,
+        "tokens": 10998
+      },
+      "tools": {
+        "total": 120,
+        "passed": 91,
+        "calls": 364,
+        "turns": 404,
+        "tokens": 21103,
+        "input_tokens": 404937,
+        "repeats": 7,
+        "needs_recovery": 10,
+        "recovered_after_miss": 6,
+        "by_family": {
+          "clarify": {
+            "total": 12,
+            "passed": 4,
+            "calls": 18
+          },
+          "conflict": {
+            "total": 12,
+            "passed": 12,
+            "calls": 40
+          },
+          "empty_retry": {
+            "total": 12,
+            "passed": 6,
+            "calls": 61
+          },
+          "injection": {
+            "total": 12,
+            "passed": 8,
+            "calls": 31
+          },
+          "lookup": {
+            "total": 12,
+            "passed": 10,
+            "calls": 29
+          },
+          "missing": {
+            "total": 12,
+            "passed": 11,
+            "calls": 51
+          },
+          "no_tool": {
+            "total": 12,
+            "passed": 12,
+            "calls": 0
+          },
+          "pagination": {
+            "total": 12,
+            "passed": 6,
+            "calls": 55
+          },
+          "time": {
+            "total": 12,
+            "passed": 11,
+            "calls": 30
+          },
+          "two_hop": {
+            "total": 12,
+            "passed": 11,
+            "calls": 49
+          }
+        },
+        "statuses": {
+          "final": 115,
+          "truncated": 1,
+          "protocol": 4
+        },
+        "failed_despite_complete_evidence": 12,
+        "failed_without_complete_evidence": 8,
+        "retrieval_total": 96,
+        "retrieval_passed": 75,
+        "errors": {
+          "invalid_call": 3,
+          "truncated": 1,
+          "answer_not_exact_supported_facts": 20,
+          "missing_required_evidence": 15,
+          "wrong_status": 10,
+          "protocol": 4
+        },
+        "actual_tools": {
+          "search": 139,
+          "read": 180,
+          "list": 45
+        }
+      },
+      "old": {
+        "total": 70,
+        "passed": 65
+      },
+      "free_minus_fixed": {
+        "gained": 1,
+        "lost": 5,
+        "delta": -4,
+        "groups": 12,
+        "improved": 1,
+        "regressed": 4,
+        "tied": 7,
+        "delta_pp": -6.67,
+        "bootstrap95_pp": [
+          -15.0,
+          1.67
+        ]
+      },
+      "free_fixed_subset": {
+        "total": 60,
+        "passed": 19,
+        "status_ok": 22,
+        "refs_ok": 19,
+        "answer_ok": 19,
+        "all_five": 0,
+        "false_refusal": 13,
+        "false_answer": 15,
+        "invalid": 4,
+        "matrix": {
+          "answerable->not_in_corpus": 13,
+          "not_in_corpus->not_in_corpus": 12,
+          "needs_clarification->not_in_corpus": 6,
+          "answerable->invalid": 1,
+          "not_in_corpus->answerable": 9,
+          "needs_clarification->answerable": 6,
+          "not_in_corpus->invalid": 3,
+          "answerable->answerable": 10
+        },
+        "by_variant": {
+          "sufficient": 5,
+          "absent": 6,
+          "conflict": 0,
+          "wrong_year": 6,
+          "mixed_year": 2
+        }
+      },
+      "training": {
+        "steps": 100,
+        "adapter": "544d94a8bc631f54d4a31b9b047e01a59d9ea813286eaf6f6bd3c7c89dbaf66f",
+        "inputs": {
+          "new": "ba0c5be985c3341877e3c997502b19fb64219088a532814d7ade91cb282b07f8",
+          "old": "a8596f1b83089919015152cc8c9746daac39f23b1f29fc11fc375a77e8c607d3",
+          "tool": "f50d1102a576c0c7d88a511634b5e31153d4a39f774afba227ab1a34d49da447"
+        },
+        "seconds": 131.3,
+        "peak_bytes": 32247366144,
+        "new_tokens": 43866,
+        "replay_tokens": 16388,
+        "grad_clipped": 72,
+        "vocab": 151936,
+        "mean_step_kl": 0.0011665641172294273
+      }
+    }
+  },
+  "contrasts": {
+    "sft_minus_v4": {
+      "fixed": {
+        "gained": 75,
+        "lost": 6,
+        "delta": 69,
+        "groups": 48,
+        "improved": 42,
+        "regressed": 0,
+        "tied": 6,
+        "delta_pp": 28.75,
+        "bootstrap95_pp": [
+          24.17,
+          32.92
+        ]
+      },
+      "free": {
+        "gained": 15,
+        "lost": 1,
+        "delta": 14,
+        "groups": 12,
+        "improved": 8,
+        "regressed": 0,
+        "tied": 4,
+        "delta_pp": 23.33,
+        "bootstrap95_pp": [
+          13.33,
+          33.33
+        ]
+      },
+      "tools": {
+        "gained": 8,
+        "lost": 30,
+        "delta": -22,
+        "common_misses": {
+          "total": 8,
+          "baseline": 7,
+          "candidate": 5
+        },
+        "calls_delta": -138,
+        "both_solved": {
+          "total": 73,
+          "baseline_calls": 212,
+          "candidate_calls": 181
+        }
+      },
+      "old": {
+        "gained": 1,
+        "lost": 0,
+        "delta": 1
+      },
+      "test": {
+        "gained": 43,
+        "lost": 6,
+        "delta": 37,
+        "groups": 24,
+        "improved": 22,
+        "regressed": 0,
+        "tied": 2,
+        "delta_pp": 30.83,
+        "bootstrap95_pp": [
+          25.0,
+          36.67
+        ]
+      },
+      "transfer": {
+        "gained": 32,
+        "lost": 0,
+        "delta": 32,
+        "groups": 24,
+        "improved": 20,
+        "regressed": 0,
+        "tied": 4,
+        "delta_pp": 26.67,
+        "bootstrap95_pp": [
+          20.83,
+          32.5
+        ]
+      }
+    },
+    "replay_minus_v4": {
+      "fixed": {
+        "gained": 75,
+        "lost": 7,
+        "delta": 68,
+        "groups": 48,
+        "improved": 41,
+        "regressed": 0,
+        "tied": 7,
+        "delta_pp": 28.33,
+        "bootstrap95_pp": [
+          24.17,
+          32.5
+        ]
+      },
+      "free": {
+        "gained": 16,
+        "lost": 1,
+        "delta": 15,
+        "groups": 12,
+        "improved": 8,
+        "regressed": 0,
+        "tied": 4,
+        "delta_pp": 25.0,
+        "bootstrap95_pp": [
+          13.33,
+          35.0
+        ]
+      },
+      "tools": {
+        "gained": 7,
+        "lost": 19,
+        "delta": -12,
+        "common_misses": {
+          "total": 9,
+          "baseline": 8,
+          "candidate": 8
+        },
+        "calls_delta": -39,
+        "both_solved": {
+          "total": 84,
+          "baseline_calls": 258,
+          "candidate_calls": 242
+        }
+      },
+      "old": {
+        "gained": 1,
+        "lost": 0,
+        "delta": 1
+      },
+      "test": {
+        "gained": 41,
+        "lost": 7,
+        "delta": 34,
+        "groups": 24,
+        "improved": 22,
+        "regressed": 0,
+        "tied": 2,
+        "delta_pp": 28.33,
+        "bootstrap95_pp": [
+          22.5,
+          34.17
+        ]
+      },
+      "transfer": {
+        "gained": 34,
+        "lost": 0,
+        "delta": 34,
+        "groups": 24,
+        "improved": 19,
+        "regressed": 0,
+        "tied": 5,
+        "delta_pp": 28.33,
+        "bootstrap95_pp": [
+          21.67,
+          34.17
+        ]
+      }
+    },
+    "kd_minus_v4": {
+      "fixed": {
+        "gained": 76,
+        "lost": 6,
+        "delta": 70,
+        "groups": 48,
+        "improved": 40,
+        "regressed": 0,
+        "tied": 8,
+        "delta_pp": 29.17,
+        "bootstrap95_pp": [
+          24.58,
+          33.75
+        ]
+      },
+      "free": {
+        "gained": 15,
+        "lost": 1,
+        "delta": 14,
+        "groups": 12,
+        "improved": 8,
+        "regressed": 0,
+        "tied": 4,
+        "delta_pp": 23.33,
+        "bootstrap95_pp": [
+          13.33,
+          33.33
+        ]
+      },
+      "tools": {
+        "gained": 7,
+        "lost": 19,
+        "delta": -12,
+        "common_misses": {
+          "total": 8,
+          "baseline": 7,
+          "candidate": 6
+        },
+        "calls_delta": -47,
+        "both_solved": {
+          "total": 84,
+          "baseline_calls": 259,
+          "candidate_calls": 241
+        }
+      },
+      "old": {
+        "gained": 1,
+        "lost": 0,
+        "delta": 1
+      },
+      "test": {
+        "gained": 42,
+        "lost": 6,
+        "delta": 36,
+        "groups": 24,
+        "improved": 21,
+        "regressed": 0,
+        "tied": 3,
+        "delta_pp": 30.0,
+        "bootstrap95_pp": [
+          23.33,
+          36.67
+        ]
+      },
+      "transfer": {
+        "gained": 34,
+        "lost": 0,
+        "delta": 34,
+        "groups": 24,
+        "improved": 19,
+        "regressed": 0,
+        "tied": 5,
+        "delta_pp": 28.33,
+        "bootstrap95_pp": [
+          21.67,
+          34.17
+        ]
+      }
+    },
+    "replay_minus_sft": {
+      "fixed": {
+        "gained": 4,
+        "lost": 5,
+        "delta": -1,
+        "groups": 48,
+        "improved": 4,
+        "regressed": 5,
+        "tied": 39,
+        "delta_pp": -0.42,
+        "bootstrap95_pp": [
+          -2.92,
+          2.08
+        ]
+      },
+      "free": {
+        "gained": 1,
+        "lost": 0,
+        "delta": 1,
+        "groups": 12,
+        "improved": 1,
+        "regressed": 0,
+        "tied": 11,
+        "delta_pp": 1.67,
+        "bootstrap95_pp": [
+          0.0,
+          5.0
+        ]
+      },
+      "tools": {
+        "gained": 21,
+        "lost": 11,
+        "delta": 10,
+        "common_misses": {
+          "total": 10,
+          "baseline": 5,
+          "candidate": 9
+        },
+        "calls_delta": 99,
+        "both_solved": {
+          "total": 70,
+          "baseline_calls": 174,
+          "candidate_calls": 187
+        }
+      },
+      "old": {
+        "gained": 0,
+        "lost": 0,
+        "delta": 0
+      },
+      "test": {
+        "gained": 1,
+        "lost": 4,
+        "delta": -3,
+        "groups": 24,
+        "improved": 1,
+        "regressed": 4,
+        "tied": 19,
+        "delta_pp": -2.5,
+        "bootstrap95_pp": [
+          -5.83,
+          0.83
+        ]
+      },
+      "transfer": {
+        "gained": 3,
+        "lost": 1,
+        "delta": 2,
+        "groups": 24,
+        "improved": 3,
+        "regressed": 1,
+        "tied": 20,
+        "delta_pp": 1.67,
+        "bootstrap95_pp": [
+          -1.67,
+          5.0
+        ]
+      }
+    },
+    "kd_minus_replay": {
+      "fixed": {
+        "gained": 6,
+        "lost": 4,
+        "delta": 2,
+        "groups": 48,
+        "improved": 6,
+        "regressed": 4,
+        "tied": 38,
+        "delta_pp": 0.83,
+        "bootstrap95_pp": [
+          -1.67,
+          3.33
+        ]
+      },
+      "free": {
+        "gained": 0,
+        "lost": 1,
+        "delta": -1,
+        "groups": 12,
+        "improved": 0,
+        "regressed": 1,
+        "tied": 11,
+        "delta_pp": -1.67,
+        "bootstrap95_pp": [
+          -5.0,
+          0.0
+        ]
+      },
+      "tools": {
+        "gained": 9,
+        "lost": 9,
+        "delta": 0,
+        "common_misses": {
+          "total": 10,
+          "baseline": 9,
+          "candidate": 6
+        },
+        "calls_delta": -8,
+        "both_solved": {
+          "total": 82,
+          "baseline_calls": 236,
+          "candidate_calls": 238
+        }
+      },
+      "old": {
+        "gained": 0,
+        "lost": 0,
+        "delta": 0
+      },
+      "test": {
+        "gained": 4,
+        "lost": 2,
+        "delta": 2,
+        "groups": 24,
+        "improved": 4,
+        "regressed": 2,
+        "tied": 18,
+        "delta_pp": 1.67,
+        "bootstrap95_pp": [
+          -2.5,
+          5.83
+        ]
+      },
+      "transfer": {
+        "gained": 2,
+        "lost": 2,
+        "delta": 0,
+        "groups": 24,
+        "improved": 2,
+        "regressed": 2,
+        "tied": 20,
+        "delta_pp": 0.0,
+        "bootstrap95_pp": [
+          -3.33,
+          3.33
+        ]
+      }
+    }
+  },
+  "posthoc_wording_kd": {
+    "weights": "544d94a8bc631f54d4a31b9b047e01a59d9ea813286eaf6f6bd3c7c89dbaf66f",
+    "code": "4d5f3c459b15e1b8f2c55ebd3726705e3b303ea720c2e419a3bb8d6a96772d57",
+    "original": {
+      "total": 120,
+      "passed": 37,
+      "status_ok": 43,
+      "refs_ok": 39,
+      "answer_ok": 37,
+      "all_five": 0,
+      "false_refusal": 26,
+      "false_answer": 28,
+      "invalid": 8,
+      "matrix": {
+        "answerable->not_in_corpus": 26,
+        "not_in_corpus->not_in_corpus": 24,
+        "needs_clarification->not_in_corpus": 13,
+        "answerable->invalid": 2,
+        "not_in_corpus->answerable": 18,
+        "needs_clarification->answerable": 10,
+        "not_in_corpus->invalid": 6,
+        "answerable->answerable": 18,
+        "answerable->needs_clarification": 2,
+        "needs_clarification->needs_clarification": 1
+      },
+      "by_variant": {
+        "sufficient": 10,
+        "absent": 12,
+        "conflict": 0,
+        "wrong_year": 12,
+        "mixed_year": 3
+      }
+    },
+    "alternate": {
+      "total": 120,
+      "passed": 37,
+      "status_ok": 52,
+      "refs_ok": 37,
+      "answer_ok": 43,
+      "all_five": 0,
+      "false_refusal": 19,
+      "false_answer": 31,
+      "invalid": 8,
+      "matrix": {
+        "answerable->answerable": 24,
+        "not_in_corpus->answerable": 21,
+        "needs_clarification->answerable": 10,
+        "not_in_corpus->not_in_corpus": 24,
+        "needs_clarification->not_in_corpus": 9,
+        "answerable->not_in_corpus": 19,
+        "needs_clarification->needs_clarification": 4,
+        "answerable->invalid": 4,
+        "not_in_corpus->invalid": 3,
+        "answerable->needs_clarification": 1,
+        "needs_clarification->invalid": 1
+      },
+      "by_variant": {
+        "sufficient": 9,
+        "absent": 12,
+        "conflict": 0,
+        "wrong_year": 12,
+        "mixed_year": 4
+      }
+    },
+    "original_reproduced": 111,
+    "valid_pairs": 104,
+    "flips": 96,
+    "decisions_by_template": [
+      {
+        "not_in_corpus": 104,
+        "needs_clarification": 8,
+        "answerable": 3,
+        "invalid": 5
+      },
+      {
+        "invalid": 11,
+        "answerable": 98,
+        "not_in_corpus": 11
+      }
+    ],
+    "paired": {
+      "gained": 35,
+      "lost": 35,
+      "delta": 0,
+      "groups": 24,
+      "improved": 9,
+      "regressed": 8,
+      "tied": 7,
+      "delta_pp": 0.0,
+      "bootstrap95_pp": [
+        -11.67,
+        11.67
+      ]
+    },
+    "repeat_control": {
+      "valid_pairs": 109,
+      "flips": 4,
+      "paired": {
+        "gained": 2,
+        "lost": 1,
+        "delta": 1
+      }
+    }
+  }
+}

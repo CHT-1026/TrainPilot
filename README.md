@@ -4,6 +4,8 @@
 
 ## 当前本地演示
 
+2026-12-14 完成[证据判断、旧例回放和全词表蒸馏对照](model/trainer/EVIDENCE_DECISIONS.md)。固定问题切换证据，再固定证据切换问法。学生在新题上改善，原工具任务仍有退化，保留 V4。可用[离线报告生成器](model/trainer/evidence_dashboard.py)查看配对样例和分项结果。
+
 2026-12-14 完成[全失败组的 GRPO 与教师纠错对照](model/trainer/FAILED_GROUPS.md)。两种子均未获得稳定提升，演示继续使用工具 V4。报告含任务成功、配对恢复、调用成本和旧业务逐题回归。
 
 2026-12-14 新增[多轮 GRPO 的三种奖励对照](model/trainer/CREDIT_ASSIGNMENT.md)与[离线对照页生成器](model/trainer/credit_dashboard.py)。基于同一起点和问题，按两个随机种子比较终态成败、整条轨迹评分和逐轮分配优势。公开统计可直接生成交互报告，无需模型权重。
